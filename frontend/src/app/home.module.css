@@ -81,6 +81,9 @@
   display: flex;
   align-items: baseline;
   gap: 10px;
+  /* Sin esto, el elemento flex no se encoge bajo el ancho de su contenido y
+     el nombre largo empuja el layout fuera de la pantalla en vez de cortarse. */
+  min-width: 0;
 }
 
 .trendingRank {
@@ -91,6 +94,8 @@
 }
 
 .trendingName {
+  flex: 1;
+  min-width: 0;
   overflow: hidden;
   color: rgb(247 241 232 / 88%);
   font-size: .98rem;
