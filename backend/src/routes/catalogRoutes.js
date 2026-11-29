@@ -13,5 +13,6 @@ router.get("/featured", catalogController.featuredProducts);
 router.get("/deals-of-day", catalogController.dealsOfDay);
 router.get("/deal-of-day", catalogController.dealOfDay);
 router.get("/price-drops", catalogController.priceDrops);
+router.get("/trending-cyber", catalogController.trendingCyber);
 
 module.exports = router;

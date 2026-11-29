@@ -1,6 +1,7 @@
 const catalogRepository = require("../models/catalogRepository");
 const catalogSearch = require("../models/catalogSearch");
 const { getPriceDrops } = require("../models/priceDrops");
+const { getTrendingCyberPerfumes } = require("../models/trendingPerfumes");
 
 // El catálogo se refresca por cron cada varias horas, así que el navegador y el
 // CDN pueden servirlo sin volver a golpear el backend durante la navegación.
@@ -88,6 +89,17 @@ async function priceDrops(_req, res, next) {
     const drops = await getPriceDrops();
     catalogCacheHeader(res);
     res.json({ drops });
+  } catch (err) {
+    next(err);
+  }
+}
+
+// Perfumes más vistos desde que empezó el Cyber (fichas de producto visitadas).
+async function trendingCyber(_req, res, next) {
+  try {
+    const trending = await getTrendingCyberPerfumes();
+    res.set("Cache-Control", "public, max-age=60, stale-while-revalidate=120");
+    res.json({ trending });
   } catch (err) {
     next(err);
   }
@@ -208,4 +220,4 @@ async function stats(_req, res, next) {
   }
 }
 
-module.exports = { listNotes, listProducts, featuredProducts, dealOfDay, dealsOfDay, priceDrops, searchProducts, suggest, productIds, stats, similarProducts, catalogCacheHeader };
+module.exports = { listNotes, listProducts, featuredProducts, dealOfDay, dealsOfDay, priceDrops, trendingCyber, searchProducts, suggest, productIds, stats, similarProducts, catalogCacheHeader };

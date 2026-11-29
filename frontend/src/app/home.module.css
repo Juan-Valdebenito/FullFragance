@@ -66,6 +66,38 @@
   background: radial-gradient(circle at 76% 45%, rgb(70 132 97 / .3), transparent 42%), linear-gradient(115deg, transparent 48%, rgb(70 132 97 / .1));
 }
 
+.slide[data-slide="cyber-top"] {
+  background: radial-gradient(circle at 78% 44%, rgb(184 59 50 / .28), transparent 42%), linear-gradient(115deg, transparent 50%, rgb(var(--gold-rgb) / .1));
+}
+
+.trendingList {
+  display: grid;
+  gap: 8px;
+  max-width: 34ch;
+  margin-top: 18px;
+}
+
+.trendingList li {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+}
+
+.trendingRank {
+  flex: none;
+  color: var(--gold);
+  font-family: var(--font-display);
+  font-weight: 700;
+}
+
+.trendingName {
+  overflow: hidden;
+  color: rgb(247 241 232 / 88%);
+  font-size: .98rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
 .slideActive {
   z-index: 1;
   opacity: 1;
