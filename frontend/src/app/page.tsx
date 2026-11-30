@@ -55,8 +55,8 @@ export default async function HomePage() {
   const { features } = await homeData();
   return (
     <>
-      <NewsTicker />
       <Header />
+      <NewsTicker />
       <main>
         <div className="container">
           <HeroBanner />
