@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Footer } from "@/shared/components/Footer";
 import { Header } from "@/shared/components/Header";
+import { NewsTicker } from "@/shared/components/NewsTicker";
 import { Icon } from "@/shared/components/Icon";
 import { LandingFeatured } from "@/features/catalog/components/LandingFeatured";
 import { DealOfDay } from "@/features/catalog/components/DealOfDay";
@@ -54,6 +55,7 @@ export default async function HomePage() {
   const { features } = await homeData();
   return (
     <>
+      <NewsTicker />
       <Header />
       <main>
         <div className="container">
