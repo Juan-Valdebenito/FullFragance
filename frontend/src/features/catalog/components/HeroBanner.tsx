@@ -39,11 +39,11 @@ function useTrendingCyber() {
 }
 
 const SLIDES: Slide[] = [
+  { id: "cyber-gracias", title: "Muchas gracias por el Cyber", text: "Tuvimos cerca de 4.500 vistas gracias a ustedes. El equipo de FullFragance les agradece por confiar siempre en nosotros.", cta: "Ver catálogo completo", href: "/dashboard" },
   { id: "brand", title: "Compara perfumes originales en las tiendas de Chile", text: "El mismo perfume, ordenado de más barato a más caro.", cta: "Abrir comparador", href: "/dashboard" },
   { id: "deals", title: "Ofertas de hoy", text: "Los perfumes con más diferencia de precio entre tiendas.", cta: "Ver ofertas", href: "/dashboard?sort=savings" },
   { id: "arabic", title: "Perfumería árabe", text: "Lattafa, Armaf, Afnan y más, comparados en todas las tiendas.", cta: "Ver perfumes árabes", href: "/dashboard?segment=arabic" },
   { id: "niche", title: "Perfumería de nicho", text: "Xerjoff, Creed, Parfums de Marly y Mancera al mejor precio.", cta: "Ver perfumes de nicho", href: "/dashboard?segment=niche" },
-  { id: "cyber-gracias", title: "Muchas gracias por el Cyber", text: "Tuvimos cerca de 4.500 vistas gracias a ustedes. El equipo de FullFragance les agradece por confiar siempre en nosotros.", cta: "Ver catálogo completo", href: "/dashboard" },
 ];
 
 function useSlidePhotos() {
