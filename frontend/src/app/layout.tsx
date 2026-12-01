@@ -6,6 +6,7 @@ import { GoogleAdsense } from "@/shared/components/GoogleAdsense";
 import { PageViewTracker } from "@/shared/analytics/PageViewTracker";
 import { SkipToContent } from "@/shared/components/SkipToContent";
 import { Snowfall } from "@/shared/components/Snowfall";
+import { ChristmasLights } from "@/shared/components/ChristmasLights";
 import "./globals.css";
 
 // Fuentes servidas desde el propio dominio por next/font: no dependen de
@@ -110,6 +111,7 @@ export default function RootLayout({
       </head>
       <body>
         <SkipToContent />
+        <ChristmasLights />
         <Snowfall />
         <ThemeProvider>
           <OptionalSessionProvider>{children}</OptionalSessionProvider>
