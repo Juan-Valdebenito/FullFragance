@@ -48,6 +48,7 @@ export function Footer({ compact = false }: { compact?: boolean }) {
             </li>
             <li>Temuco, Chile</li>
           </ul>
+          <ChristmasTree className={styles.footerTree} />
         </section>
 
         <nav className={styles.footerColumn} aria-label="Explorar">
@@ -66,8 +67,6 @@ export function Footer({ compact = false }: { compact?: boolean }) {
           <Link href="/politica-de-datos">Política de datos</Link>
           <Link href="/politica-de-uso">Política de uso</Link>
         </nav>
-
-        <ChristmasTree className={styles.footerTree} />
       </div>
 
       <div className={styles.footerBottom}>

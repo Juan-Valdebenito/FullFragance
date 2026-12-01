@@ -436,7 +436,6 @@
 }
 
 .footerInner {
-  position: relative;
   display: grid;
   grid-template-columns: minmax(280px, 1.6fr) minmax(150px, .7fr) minmax(170px, .7fr);
   gap: clamp(28px, 4vw, 58px);
@@ -444,21 +443,8 @@
   align-items: start;
 }
 
-/* Solo cabe cómodo en pantallas muy anchas, donde el fondo oscuro del footer
-   deja aire libre a la derecha del container centrado. */
 .footerTree {
-  display: none;
-}
-
-@media (min-width: 1600px) {
-  .footerTree {
-    display: block;
-    position: absolute;
-    top: 50%;
-    left: 100%;
-    margin-left: 28px;
-    transform: translateY(-58%);
-  }
+  margin-top: 8px;
 }
 
 .footer .brand { color: var(--footer-strong); }
