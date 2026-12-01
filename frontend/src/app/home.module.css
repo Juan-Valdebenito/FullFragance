@@ -292,6 +292,27 @@
   background: var(--gold);
 }
 
+.featuresWrap {
+  position: relative;
+}
+
+/* El árbol solo cabe cómodo cuando el container (1280px) deja aire a los
+   costados de la franja de 900px; en pantallas más chicas se oculta. */
+.featuresTree {
+  display: none;
+}
+
+@media (min-width: 1300px) {
+  .featuresTree {
+    display: block;
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    margin-left: 478px;
+    transform: translateY(-62%);
+  }
+}
+
 /* ─── Franja de beneficios montada sobre el banner ─── */
 .features {
   position: relative;

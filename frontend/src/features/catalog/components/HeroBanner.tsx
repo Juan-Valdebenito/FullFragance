@@ -117,6 +117,8 @@ export function HeroBanner() {
             </div>
             {slide.id === BLACK_FRIDAY_SLIDE.id
               ? <BlackFridayVisual state={blackFriday} />
+              : slide.id === "navidad"
+              ? <LogoVisual />
               : <SlideVisual products={slide.id === CYBER_TOP_SLIDE.id ? trending.map(entry => entry.product) : (photos[slide.id] ?? [])} eager={index === 0} />}
           </article>
         ))}
@@ -148,6 +150,18 @@ function TrendingCyberCopy({ trending }: { trending: TrendingPerfume[] }) {
       </ol>
       <Link className={styles.slideCta} href={CYBER_TOP_SLIDE.href}>Ver catálogo completo <Icon name="arrow" size={18} /></Link>
     </>
+  );
+}
+
+// Diciembre: muestra el logo navideño que reemplazó a public/logo.jpeg en vez
+// de las fotos de producto que usan las demás diapositivas.
+function LogoVisual() {
+  return (
+    <div className={styles.slideVisual} aria-hidden="true">
+      <span className={styles.slidePhoto} data-position="0">
+        <Image src="/logo.jpeg" alt="" fill sizes="260px" priority />
+      </span>
+    </div>
   );
 }
 
