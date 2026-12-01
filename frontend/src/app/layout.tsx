@@ -5,6 +5,7 @@ import { ThemeProvider } from "@/shared/theme/ThemeContext";
 import { GoogleAdsense } from "@/shared/components/GoogleAdsense";
 import { PageViewTracker } from "@/shared/analytics/PageViewTracker";
 import { SkipToContent } from "@/shared/components/SkipToContent";
+import { Snowfall } from "@/shared/components/Snowfall";
 import "./globals.css";
 
 // Fuentes servidas desde el propio dominio por next/font: no dependen de
@@ -109,6 +110,7 @@ export default function RootLayout({
       </head>
       <body>
         <SkipToContent />
+        <Snowfall />
         <ThemeProvider>
           <OptionalSessionProvider>{children}</OptionalSessionProvider>
           <PageViewTracker />

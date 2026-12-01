@@ -62,8 +62,8 @@
   background: radial-gradient(circle at 78% 42%, rgb(83 104 151 / .36), transparent 42%), linear-gradient(115deg, transparent 48%, rgb(83 104 151 / .1));
 }
 
-.slide[data-slide="cyber-gracias"] {
-  background: radial-gradient(circle at 76% 45%, rgb(70 132 97 / .3), transparent 42%), linear-gradient(115deg, transparent 48%, rgb(70 132 97 / .1));
+.slide[data-slide="navidad"] {
+  background: radial-gradient(circle at 82% 36%, rgb(184 59 50 / .22), transparent 38%), radial-gradient(circle at 70% 55%, rgb(70 132 97 / .32), transparent 44%), linear-gradient(115deg, transparent 48%, rgb(70 132 97 / .1));
 }
 
 .slide[data-slide="cyber-top"] {
