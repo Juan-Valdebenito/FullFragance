@@ -3,6 +3,7 @@ import { Brand } from "./Brand";
 import { FooterPlatformLinks } from "./FooterPlatformLinks";
 import { AdBanner } from "./AdBanner";
 import { Icon } from "./Icon";
+import { ChristmasTree } from "./ChristmasTree";
 import styles from "./shared.module.css";
 
 const EXPLORE_LINKS = [
@@ -65,6 +66,8 @@ export function Footer({ compact = false }: { compact?: boolean }) {
           <Link href="/politica-de-datos">Política de datos</Link>
           <Link href="/politica-de-uso">Política de uso</Link>
         </nav>
+
+        <ChristmasTree className={styles.footerTree} />
       </div>
 
       <div className={styles.footerBottom}>

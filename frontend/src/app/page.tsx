@@ -3,7 +3,6 @@ import Link from "next/link";
 import { Footer } from "@/shared/components/Footer";
 import { Header } from "@/shared/components/Header";
 import { Icon } from "@/shared/components/Icon";
-import { ChristmasTree } from "@/shared/components/ChristmasTree";
 import { LandingFeatured } from "@/features/catalog/components/LandingFeatured";
 import { DealOfDay } from "@/features/catalog/components/DealOfDay";
 import { PriceDrops } from "@/features/catalog/components/PriceDrops";
@@ -59,20 +58,17 @@ export default async function HomePage() {
       <main>
         <div className="container">
           <HeroBanner />
-          <div className={styles.featuresWrap}>
-            <ul className={styles.features} aria-label="Qué hace FullFragance">
-              {features.map(feature => (
-                <li key={feature.title}>
-                  <Icon name={feature.icon} size={26} />
-                  <span>
-                    <strong>{feature.title}</strong>
-                    {feature.text}
-                  </span>
-                </li>
-              ))}
-            </ul>
-            <ChristmasTree className={styles.featuresTree} />
-          </div>
+          <ul className={styles.features} aria-label="Qué hace FullFragance">
+            {features.map(feature => (
+              <li key={feature.title}>
+                <Icon name={feature.icon} size={26} />
+                <span>
+                  <strong>{feature.title}</strong>
+                  {feature.text}
+                </span>
+              </li>
+            ))}
+          </ul>
         </div>
 
         <TrendingCyberRail />
