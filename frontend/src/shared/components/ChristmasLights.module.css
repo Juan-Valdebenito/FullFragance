@@ -4,7 +4,10 @@
   align-items: flex-start;
   width: 100%;
   padding: 10px 12px 8px;
-  background: var(--surface-inverse);
+  /* Toma el fondo del tema activo (claro, oscuro u OLED) en vez de uno fijo,
+     así no queda una franja negra pegada sobre una página clara. */
+  background: var(--surface);
+  border-bottom: 1px solid var(--border-subtle);
   overflow: hidden;
 }
 
@@ -32,7 +35,7 @@
   left: 50%;
   width: 1px;
   height: 7px;
-  background: rgb(247 241 232 / 20%);
+  background: color-mix(in srgb, var(--on-surface) 25%, transparent);
   transform: translateX(-50%);
 }
 
