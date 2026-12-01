@@ -699,6 +699,61 @@
   font-size: 1rem;
 }
 
+.doubleArrow {
+  display: flex;
+}
+
+.doubleArrow svg:last-child {
+  margin-left: -8px;
+}
+
+.pageJump {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-left: 6px;
+}
+
+.pageJump input {
+  width: 64px;
+  height: 40px;
+  border: 1px solid var(--border-subtle);
+  border-radius: 999px;
+  background: var(--surface-lowest);
+  color: var(--on-surface);
+  padding: 0 14px;
+  font-weight: 600;
+  text-align: center;
+}
+
+.pageJump input:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: 2px;
+}
+
+.pageJump button {
+  display: inline-flex;
+  height: 40px;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--border-subtle);
+  border-radius: 999px;
+  background: var(--surface-lowest);
+  color: var(--on-surface);
+  padding: 0 16px;
+  font-weight: 600;
+  transition: border-color var(--transition), background var(--transition);
+}
+
+.pageJump button:hover:not(:disabled) {
+  border-color: var(--gold);
+}
+
+.pageJump button:disabled {
+  cursor: not-allowed;
+  opacity: .35;
+}
+
 /* ─── Estado vacío (favoritos) ─── */
 .emptyState {
   display: grid;
@@ -853,5 +908,9 @@
 
   .pageIndicator {
     display: flex;
+  }
+
+  .pageJump {
+    display: none;
   }
 }

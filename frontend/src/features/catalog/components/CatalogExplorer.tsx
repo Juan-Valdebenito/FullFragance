@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState, type FormEvent } from "react";
 import Link from "next/link";
 import { useSearchParams, usePathname, useRouter } from "next/navigation";
 import { api, ApiError, productImageCandidates, productImageUrl } from "@/shared/api/client";
@@ -100,6 +100,7 @@ export function CatalogExplorer({
   const [loading, setLoading] = useState(!initialResult);
   const [error, setError] = useState("");
   const [filtersOpen, setFiltersOpen] = useState(false);
+  const [pageInput, setPageInput] = useState("");
 
   // Filtros, orden y paginación se resuelven en el backend: sólo viaja la página
   // visible. La clave reúne los parámetros de la URL que afectan el resultado.
@@ -163,6 +164,14 @@ export function CatalogExplorer({
     const clamped = Math.min(Math.max(nextPage, 1), totalPages);
     applyParams({ page: clamped === 1 ? null : String(clamped) }, "push");
     window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+
+  /** Buscador de página: salta directo al número que escriba la persona */
+  function submitPageJump(e: FormEvent) {
+    e.preventDefault();
+    const target = Number.parseInt(pageInput, 10);
+    if (Number.isFinite(target) && target > 0) goToPage(target);
+    setPageInput("");
   }
 
   /** El filtro de comparación sólo queda en la URL si difiere del valor por defecto */
@@ -242,6 +251,24 @@ export function CatalogExplorer({
         <button className={styles.pageArrow} onClick={() => goToPage(currentPage + 1)} disabled={currentPage === totalPages} aria-label="Página siguiente">
           <Icon name="arrow" size={16} />
         </button>
+        <button className={styles.pageArrow} onClick={() => goToPage(totalPages)} disabled={currentPage === totalPages} aria-label="Ir a la última página">
+          <span className={styles.doubleArrow}><Icon name="arrow" size={14} /><Icon name="arrow" size={14} /></span>
+        </button>
+        <form className={styles.pageJump} onSubmit={submitPageJump}>
+          <label>
+            <span className="srOnly">Ir a la página</span>
+            <input
+              type="number"
+              inputMode="numeric"
+              min={1}
+              max={totalPages}
+              placeholder="Ir a…"
+              value={pageInput}
+              onChange={e => setPageInput(e.target.value)}
+            />
+          </label>
+          <button type="submit" disabled={!pageInput}>Ir</button>
+        </form>
       </nav>
     );
   }
