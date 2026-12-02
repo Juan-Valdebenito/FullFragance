@@ -7,7 +7,10 @@ import { SeasonFooter } from "@/features/seasons/components/SeasonScene";
 import styles from "./shared.module.css";
 
 const EXPLORE_LINKS = [
-  { href: "/dashboard?sort=savings", label: "Ofertas de hoy" },
+  { href: "/ofertas", label: "Ofertas de hoy" },
+  { href: "/ofertas/navidad", label: "Perfumes para Navidad" },
+  { href: "/ofertas/black-friday", label: "Black Friday perfumes" },
+  { href: "/ofertas/cyberday", label: "CyberDay perfumes" },
   { href: "/dashboard?segment=designer", label: "Diseñador" },
   { href: "/dashboard?segment=niche", label: "Nicho" },
   { href: "/dashboard?segment=arabic", label: "Árabes" },

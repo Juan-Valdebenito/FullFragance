@@ -43,6 +43,11 @@ export const metadata: Metadata = {
     "perfumes baratos chile",
     "perfumes originales chile",
     "ofertas perfumes",
+    "perfumes en oferta",
+    "precio perfumes chile",
+    "perfumes para regalar",
+    "perfumes árabes chile",
+    "perfumes de nicho chile",
   ],
   openGraph: {
     type: "website",

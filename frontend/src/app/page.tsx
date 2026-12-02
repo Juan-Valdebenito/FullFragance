@@ -10,12 +10,13 @@ import { TrendingCyberRail } from "@/features/catalog/components/TrendingCyberRa
 import { HeroBanner } from "@/features/catalog/components/HeroBanner";
 import { Reviews } from "@/features/reviews/components/Reviews";
 import { api } from "@/shared/api/client";
+import { activeCampaign } from "@/features/campaigns/campaigns";
 import styles from "./home.module.css";
 
 export const metadata: Metadata = {
   title: "FullFragance | Comparador de precios de perfumes en Chile",
   description:
-    "FullFragance compara precios de perfumes originales en Falabella, Ripley, Paris, Preunic y más tiendas de Chile. Encuentra el más barato, actualizado a diario.",
+    "Compara precios de perfumes originales en Falabella, Ripley, Paris, Preunic y más tiendas de Chile. Ofertas actualizadas a diario para encontrar el perfume más barato.",
   alternates: { canonical: "/" },
 };
 
@@ -52,6 +53,11 @@ const popularSearches = [
 
 export default async function HomePage() {
   const { features } = await homeData();
+  // En fechas de ofertas, el primer acceso rápido lleva a su página de temporada.
+  const campaign = activeCampaign(new Date());
+  const searches = campaign
+    ? [{ label: `Ofertas de ${campaign.name}`, href: `/ofertas/${campaign.slug}`, icon: "heart" as const }, ...popularSearches]
+    : popularSearches;
   return (
     <>
       <Header />
@@ -81,7 +87,7 @@ export default async function HomePage() {
           <h2 id="popular-searches-title">Empieza por una búsqueda</h2>
           <p>Explora el catálogo con una marca, una familia o el presupuesto que tienes en mente.</p>
           <ul>
-            {popularSearches.map(search => <li key={search.label}><Link href={search.href}><span><Icon name={search.icon} size={19} /></span>{search.label}<Icon name="arrow" size={16} /></Link></li>)}
+            {searches.map(search => <li key={search.label}><Link href={search.href}><span><Icon name={search.icon} size={19} /></span>{search.label}<Icon name="arrow" size={16} /></Link></li>)}
           </ul>
         </section>
 

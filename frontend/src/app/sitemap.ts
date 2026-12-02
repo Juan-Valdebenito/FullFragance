@@ -1,5 +1,6 @@
 import type { MetadataRoute } from "next";
 import { GUIDES } from "@/features/guides/guides";
+import { CAMPAIGNS, campaignStatus } from "@/features/campaigns/campaigns";
 import { MIN_INDEXED_STORES } from "@/features/catalog/domain/indexing";
 
 const SITE_URL = "https://fullfragance.cl";
@@ -29,6 +30,13 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const staticEntries: MetadataRoute.Sitemap = [
     { url: SITE_URL, changeFrequency: "daily", priority: 1 },
     { url: `${SITE_URL}/dashboard`, changeFrequency: "daily", priority: 0.9 },
+    { url: `${SITE_URL}/ofertas`, changeFrequency: "daily", priority: 0.9 },
+    // La campaña en curso sube de prioridad para que Google la recorra más.
+    ...CAMPAIGNS.map(campaign => ({
+      url: `${SITE_URL}/ofertas/${campaign.slug}`,
+      changeFrequency: "daily" as const,
+      priority: campaignStatus(campaign, new Date()).active ? 0.9 : 0.6,
+    })),
     { url: `${SITE_URL}/guias`, changeFrequency: "weekly", priority: 0.8 },
     ...GUIDES.map(guide => ({
       url: `${SITE_URL}/guias/${guide.slug}`,

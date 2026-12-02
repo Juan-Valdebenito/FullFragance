@@ -81,7 +81,7 @@ export const SEASONS: Season[] = [
     palette: ["#d6336c", "#f783ac", "#c0392b", "#fcc2d7"],
     garland: ["heart", "bulb", "heart", "sparkle"],
     particles: "hearts",
-    slide: { title: "Regala un perfume este San Valentín", text: "Encuentra el aroma perfecto para esa persona y cómpralo donde está más barato.", cta: "Buscar un regalo", href: "/dashboard" },
+    slide: { title: "Regala un perfume este San Valentín", text: "Encuentra el aroma perfecto para esa persona y cómpralo donde está más barato.", cta: "Buscar un regalo", href: "/ofertas/san-valentin" },
     ranges: [year => [day(year, 1, 7), day(year, 1, 14)]],
   },
   {
@@ -103,7 +103,7 @@ export const SEASONS: Season[] = [
     palette: ["#e75480", "#f8bbd0", "#9c6ade", "#f6d365"],
     garland: ["flower", "heart", "flower", "bulb"],
     particles: "petals",
-    slide: { title: "Para la mejor mamá", text: "Sorpréndela con su perfume favorito: compara precios en todas las tiendas y ahorra en el regalo.", cta: "Ver perfumes de mujer", href: "/dashboard?q=mujer" },
+    slide: { title: "Para la mejor mamá", text: "Sorpréndela con su perfume favorito: compara precios en todas las tiendas y ahorra en el regalo.", cta: "Ver perfumes de mujer", href: "/ofertas/dia-de-la-madre" },
     ranges: [year => { const sunday = nthSunday(year, 4, 2); return [addDays(sunday, -7), sunday]; }],
   },
   {
@@ -136,7 +136,7 @@ export const SEASONS: Season[] = [
     palette: ["#c0392b", "#2f7d4f", "#c9a227", "#2f6fae"],
     garland: ["bulb", "star", "ball", "snowflake", "bulb", "bell"],
     particles: "snow",
-    slide: { title: "¡Feliz Navidad!", text: "Gracias por acompañarnos este año. Todo el equipo de FullFragance les desea una muy Feliz Navidad.", cta: "Ver catálogo completo", href: "/dashboard" },
+    slide: { title: "¡Feliz Navidad!", text: "Gracias por acompañarnos este año. Todo el equipo de FullFragance les desea una muy Feliz Navidad.", cta: "Ver regalos de Navidad", href: "/ofertas/navidad" },
     ranges: [year => [day(year, 11, 1), day(year, 11, 30)]],
   },
 ];

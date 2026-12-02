@@ -9,6 +9,8 @@ Rutas de https://fullfragance.cl, para qué sirven y cómo las trata Google. Si 
 | `/` | Home: buscador, ofertas del día, categorías y cifras del catálogo en vivo | Sí | `Organization`, `WebSite` (todas las páginas) |
 | `/dashboard` | Catálogo y comparador con filtros. Las variantes con `?q=`, `?brand=`, etc. apuntan su canónica a `/dashboard` | Sí | — |
 | `/perfumes/[id]` | Ficha de un perfume con precios por tienda | Sólo si está en 4+ tiendas | `Product`, `BreadcrumbList` |
+| `/ofertas` | Ofertas de hoy (mayor ahorro entre tiendas) e índice de fechas de ofertas | Sí | `BreadcrumbList` |
+| `/ofertas/[slug]` | Landing por fecha comercial (navidad, black-friday, cyberday, cyber-monday, dia-de-la-madre, dia-del-padre, san-valentin), definida en `frontend/src/features/campaigns/campaigns.ts`. URL fija todo el año; el año del título se calcula solo | Sí (prioridad 0.9 si está activa) | `BreadcrumbList`, `FAQPage`, `ItemList` |
 | `/guias` | Índice de guías | Sí | — |
 | `/guias/[slug]` | Guía editorial con perfumes en vivo | Sí | `Article`, `BreadcrumbList` |
 | `/como-comparamos` | Metodología: tiendas, agrupación, orden | Sí | — |

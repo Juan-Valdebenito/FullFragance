@@ -65,7 +65,8 @@ export async function generateMetadata({
   const url = `/perfumes/${id}`;
   const storeCount = productStoreCount(data);
   return {
-    title,
+    // "<perfume> precio" es la búsqueda más común de quien ya eligió perfume.
+    title: `${title}: precio en Chile`,
     description,
     alternates: { canonical: url },
     robots: storeCount < MIN_INDEXED_STORES ? { index: false, follow: true } : undefined,

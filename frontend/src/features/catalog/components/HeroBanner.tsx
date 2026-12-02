@@ -42,7 +42,7 @@ function useTrendingCyber() {
 
 const SLIDES: Slide[] = [
   { id: "brand", title: "Compara perfumes originales en las tiendas de Chile", text: "El mismo perfume, ordenado de más barato a más caro.", cta: "Abrir comparador", href: "/dashboard" },
-  { id: "deals", title: "Ofertas de hoy", text: "Los perfumes con más diferencia de precio entre tiendas.", cta: "Ver ofertas", href: "/dashboard?sort=savings" },
+  { id: "deals", title: "Ofertas de hoy", text: "Los perfumes con más diferencia de precio entre tiendas.", cta: "Ver ofertas", href: "/ofertas" },
   { id: "arabic", title: "Perfumería árabe", text: "Lattafa, Armaf, Afnan y más, comparados en todas las tiendas.", cta: "Ver perfumes árabes", href: "/dashboard?segment=arabic" },
   { id: "niche", title: "Perfumería de nicho", text: "Xerjoff, Creed, Parfums de Marly y Mancera al mejor precio.", cta: "Ver perfumes de nicho", href: "/dashboard?segment=niche" },
 ];

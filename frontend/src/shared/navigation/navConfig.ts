@@ -13,7 +13,7 @@ export type NavItem = {
 
 /** Enlaces principales del header (clientes). El mega menú de perfumes se inserta aparte. */
 export const HEADER_NAV_ITEMS: NavItem[] = [
-  { href: "/dashboard?sort=savings", label: "Mejores Ofertas" },
+  { href: "/ofertas", label: "Mejores Ofertas" },
   { href: "/dashboard?segment=designer", label: "Diseñador" },
   { href: "/dashboard?segment=niche", label: "Nicho" },
   { href: "/dashboard?segment=arabic", label: "Árabes" },
