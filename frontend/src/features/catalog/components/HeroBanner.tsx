@@ -7,6 +7,8 @@ import { api, productImageCandidates } from "@/shared/api/client";
 import type { ApiProduct, TrendingPerfume } from "@/shared/api/types";
 import { BrandIcon } from "@/shared/components/BrandIcon";
 import { Icon } from "@/shared/components/Icon";
+import { useSeason } from "@/features/seasons/SeasonContext";
+import { SeasonScene } from "@/features/seasons/components/SeasonScene";
 import { BLACK_FRIDAY_TITLE, BlackFridayCopy, BlackFridayVisual, useBlackFriday } from "@/features/promo/components/BlackFridayPromo";
 import { loadDeals, loadSegment } from "../domain/homeData";
 import styles from "@/app/home.module.css";
@@ -39,7 +41,6 @@ function useTrendingCyber() {
 }
 
 const SLIDES: Slide[] = [
-  { id: "navidad", title: "¡Feliz Navidad!", text: "Gracias por acompañarnos este año. Todo el equipo de FullFragance les desea una muy Feliz Navidad.", cta: "Ver catálogo completo", href: "/dashboard" },
   { id: "brand", title: "Compara perfumes originales en las tiendas de Chile", text: "El mismo perfume, ordenado de más barato a más caro.", cta: "Abrir comparador", href: "/dashboard" },
   { id: "deals", title: "Ofertas de hoy", text: "Los perfumes con más diferencia de precio entre tiendas.", cta: "Ver ofertas", href: "/dashboard?sort=savings" },
   { id: "arabic", title: "Perfumería árabe", text: "Lattafa, Armaf, Afnan y más, comparados en todas las tiendas.", cta: "Ver perfumes árabes", href: "/dashboard?segment=arabic" },
@@ -72,7 +73,10 @@ export function HeroBanner() {
   // Antes de que empiece el Cyber no hay vistas que mostrar y, si ya terminó,
   // el ranking se retira junto con el resto de la campaña.
   const showTrending = blackFriday.phase !== "over" && trending.length >= 3;
-  const baseSlides = showTrending ? [CYBER_TOP_SLIDE, ...SLIDES] : SLIDES;
+  // La festividad activa (si hay) abre el carrusel con su saludo.
+  const { season } = useSeason();
+  const seasonSlides = season ? [{ id: `season-${season.id}`, ...season.slide }, ...SLIDES] : SLIDES;
+  const baseSlides = showTrending ? [CYBER_TOP_SLIDE, ...seasonSlides] : seasonSlides;
   const slides = blackFriday.phase === "over" ? baseSlides : [BLACK_FRIDAY_SLIDE, ...baseSlides];
   const total = slides.length;
 
@@ -117,6 +121,8 @@ export function HeroBanner() {
             </div>
             {slide.id === BLACK_FRIDAY_SLIDE.id
               ? <BlackFridayVisual state={blackFriday} />
+              : season && slide.id === `season-${season.id}`
+              ? <SeasonScene id={season.id} />
               : <SlideVisual products={slide.id === CYBER_TOP_SLIDE.id ? trending.map(entry => entry.product) : (photos[slide.id] ?? [])} eager={index === 0} />}
           </article>
         ))}

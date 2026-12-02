@@ -1,0 +1,176 @@
+/* Escenas del banner de la home (fondo oscuro en todos los temas). */
+
+.scene {
+  position: relative;
+  height: clamp(220px, 26vw, 320px);
+}
+
+.scene > svg,
+.scene > strong {
+  position: absolute;
+}
+
+.scene > svg {
+  filter: drop-shadow(0 14px 22px rgb(0 0 0 / .45));
+}
+
+.glow {
+  position: absolute;
+  inset: 8% 14%;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgb(247 241 232 / .16), transparent 68%);
+}
+
+/* ---------- Posiciones ---------- */
+
+.center     { left: 50%; bottom: 6%; translate: -50% 0; }
+.centerLow  { left: 50%; bottom: 2%; translate: -50% 0; }
+.at1        { top: 6%;  left: 14%; }
+.at2        { top: 2%;  right: 12%; }
+.at3        { top: 30%; right: 30%; }
+.at4        { top: 12%; right: 6%; }
+.at5        { top: 34%; left: 6%; }
+.ground1    { bottom: 6%; left: 14%; }
+.ground2    { bottom: 4%; right: 16%; }
+.ground3    { bottom: 8%; right: 6%; }
+.bouquet1   { bottom: 4%; left: 30%; rotate: -14deg; }
+.bouquet2   { bottom: 4%; left: 50%; translate: -50% 0; }
+.bouquet3   { bottom: 4%; right: 28%; rotate: 14deg; }
+.glassLeft  { bottom: 6%; left: 30%; }
+.glassRight { bottom: 6%; right: 30%; }
+
+/* ---------- Animaciones ---------- */
+
+.float  { animation: float 3.4s ease-in-out infinite; }
+.at2.float, .at4.float { animation-delay: -1.3s; }
+.at3.float { animation-delay: -2.2s; }
+
+.beat   { animation: beat 1.6s ease-in-out infinite; }
+.hop    { animation: hop 2.8s ease-in-out infinite; }
+.wobble { transform-origin: 50% 100%; animation: wobble 2.6s ease-in-out infinite; }
+.ground2.wobble { animation-delay: -.9s; }
+.ground3.wobble { animation-delay: -1.7s; }
+.sway   { transform-origin: 50% 100%; animation: sway 4s ease-in-out infinite; }
+.bouquet2.sway { animation-delay: -1.4s; }
+.bouquet3.sway { animation-delay: -2.6s; }
+
+.burst  { transform-origin: 50% 50%; animation: burst 2.4s ease-out infinite; filter: drop-shadow(0 0 12px currentColor); }
+.at2.burst { animation-delay: -.8s; }
+.at3.burst { animation-delay: -1.6s; }
+
+.toastLeft  { transform-origin: 50% 100%; animation: toast-left 3s ease-in-out infinite; }
+.toastRight { transform-origin: 50% 100%; animation: toast-right 3s ease-in-out infinite; }
+
+.kite   { animation: kite 4.5s ease-in-out infinite; }
+.at4.kite { animation-delay: -2s; }
+
+.flag [data-flag="cloth"] { transform-box: fill-box; transform-origin: 0 50%; animation: flag 2.4s ease-in-out infinite; }
+
+.bat    { animation: bat 5s ease-in-out infinite; }
+.at3.bat { animation-delay: -2.4s; }
+
+.pumpkin [data-glow="face"] { animation: flicker 2.2s steps(1, end) infinite; }
+
+@keyframes float  { 0%, 100% { transform: translateY(0) rotate(-5deg); } 50% { transform: translateY(-12px) rotate(6deg); } }
+@keyframes beat   { 0%, 40%, 100% { transform: scale(1); } 15% { transform: scale(1.1); } 28% { transform: scale(.97); } }
+@keyframes hop    { 0%, 60%, 100% { transform: translateY(0); } 70% { transform: translateY(-14px); } 80% { transform: translateY(0); } 88% { transform: translateY(-5px); } }
+@keyframes wobble { 0%, 100% { transform: rotate(-6deg); } 50% { transform: rotate(6deg); } }
+@keyframes sway   { 0%, 100% { transform: rotate(-4deg); } 50% { transform: rotate(4deg); } }
+@keyframes burst  { 0% { transform: scale(.2); opacity: 0; } 20% { opacity: 1; } 70% { transform: scale(1); opacity: 1; } 100% { transform: scale(1.1); opacity: 0; } }
+@keyframes toast-left  { 0%, 55%, 100% { transform: rotate(0deg); } 70%, 80% { transform: rotate(16deg) translateX(14px); } }
+@keyframes toast-right { 0%, 55%, 100% { transform: rotate(0deg); } 70%, 80% { transform: rotate(-16deg) translateX(-14px); } }
+@keyframes kite   { 0%, 100% { transform: translate(0, 0) rotate(-8deg); } 50% { transform: translate(12px, -14px) rotate(10deg); } }
+@keyframes flag   { 0%, 100% { transform: skewY(0deg) scaleX(1); } 50% { transform: skewY(-3deg) scaleX(.97); } }
+@keyframes bat    { 0%, 100% { transform: translate(0, 0) scaleY(1); } 25% { transform: translate(-14px, -8px) scaleY(.6); } 50% { transform: translate(-6px, 6px) scaleY(1); } 75% { transform: translate(8px, -6px) scaleY(.6); } }
+@keyframes flicker { 0%, 100% { opacity: 1; } 47% { opacity: .7; } 52% { opacity: 1; } 78% { opacity: .85; } }
+
+/* ---------- Detalles propios ---------- */
+
+.year {
+  left: 50%;
+  top: 30%;
+  translate: -50% 0;
+  color: #d4af37;
+  font-family: var(--font-display);
+  font-size: clamp(2.6rem, 6vw, 4.6rem);
+  font-weight: 700;
+  letter-spacing: .04em;
+  text-shadow: 0 0 22px rgb(212 175 55 / .55);
+}
+
+.grass {
+  position: absolute;
+  right: 4%;
+  bottom: 0;
+  left: 4%;
+  height: 22px;
+  border-radius: 50% 50% 10px 10px / 100% 100% 10px 10px;
+  background: linear-gradient(#6ab04c, #3c9a5f);
+  opacity: .85;
+}
+
+/* Banderines tricolor colgando arriba de la escena */
+.bunting {
+  position: absolute;
+  top: 0;
+  right: 2%;
+  left: 2%;
+  display: flex;
+  justify-content: space-between;
+  border-top: 2px solid rgb(247 241 232 / 50%);
+}
+
+.bunting i {
+  width: 22px;
+  height: 26px;
+  clip-path: polygon(0 0, 100% 0, 50% 100%);
+  transform-origin: 50% 0;
+  animation: wobble 2.8s ease-in-out infinite;
+}
+
+.bunting i:nth-child(even) { animation-delay: -1.4s; }
+
+.moon {
+  position: absolute;
+  top: 4%;
+  right: 14%;
+  width: 70px;
+  height: 70px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, #fff7d6, #f6d365 70%);
+  box-shadow: 0 0 40px 10px rgb(246 211 101 / .35);
+}
+
+/* ---------- Footer ---------- */
+
+.footerScene {
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  gap: 10px;
+  padding: 0 14px 6px;
+}
+
+.footerScene > svg {
+  position: relative;
+  z-index: 1;
+}
+
+/* Base donde se apoyan las figuras, como la nieve de Navidad */
+.footerScene::after {
+  content: "";
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  height: 18px;
+  border-radius: 50% 50% 8px 8px / 100% 100% 8px 8px;
+  background: linear-gradient(rgb(247 241 232 / 16%), rgb(247 241 232 / 4%));
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .scene *,
+  .scene > svg {
+    animation: none !important;
+  }
+}

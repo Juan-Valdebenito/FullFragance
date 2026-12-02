@@ -443,10 +443,6 @@
   align-items: start;
 }
 
-.footerTree {
-  margin-top: 8px;
-}
-
 .footer .brand { color: var(--footer-strong); }
 /* El recorte de la etiqueta del ícono toma el fondo del footer */
 .footer .brand svg { --surface: var(--surface-inverse); }
@@ -503,6 +499,58 @@
 }
 
 /* Barra final: derechos y créditos de los autores */
+.footerStudio {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 28px 40px;
+  padding-block: 28px 32px;
+  border-top: 1px solid rgb(247 241 232 / 8%);
+}
+
+/* Fuera de diciembre la firma queda sola: margin-left la mantiene a la derecha */
+.footerStudio a {
+  margin-left: auto;
+  display: inline-grid;
+  justify-items: start;
+  gap: 6px;
+  padding: 18px 28px;
+  border: 1px solid rgb(var(--gold-rgb) / 30%);
+  border-radius: var(--radius-xl);
+  background: radial-gradient(circle at 50% 0%, rgb(var(--gold-rgb) / 16%), transparent 70%);
+  transition: border-color var(--transition), transform var(--transition);
+}
+
+.footerStudio a:hover {
+  border-color: rgb(var(--gold-rgb) / 70%);
+  transform: translateY(-2px);
+}
+
+.footerStudioLabel {
+  font-size: .8rem;
+  letter-spacing: .14em;
+  text-transform: uppercase;
+}
+
+.footerStudioName {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--footer-strong);
+  font-family: var(--font-display);
+  font-size: clamp(1.8rem, 5vw, 3rem);
+  font-weight: 700;
+  line-height: 1.1;
+}
+
+.footerStudioName svg {
+  color: var(--gold);
+  transition: translate var(--transition);
+}
+
+.footerStudio a:hover .footerStudioName svg { translate: 4px 0; }
+
 .footerBottom {
   border-top: 1px solid rgb(247 241 232 / 10%);
 }
@@ -611,6 +659,8 @@
   .footerInner { grid-template-columns: 1fr 1fr; padding-block: 36px 28px; }
   .footerProfile { grid-column: 1 / -1; }
   .footerBottom > div { flex-direction: column; align-items: flex-start; }
+  .footerStudio { flex-direction: column; align-items: center; }
+  .footerStudio a { margin-left: 0; justify-items: center; text-align: center; }
   .megaGrid {
     grid-template-columns: 1fr;
     padding-top: 24px;

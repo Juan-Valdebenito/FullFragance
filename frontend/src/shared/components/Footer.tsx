@@ -3,7 +3,7 @@ import { Brand } from "./Brand";
 import { FooterPlatformLinks } from "./FooterPlatformLinks";
 import { AdBanner } from "./AdBanner";
 import { Icon } from "./Icon";
-import { ChristmasTree } from "./ChristmasTree";
+import { SeasonFooter } from "@/features/seasons/components/SeasonScene";
 import styles from "./shared.module.css";
 
 const EXPLORE_LINKS = [
@@ -14,6 +14,8 @@ const EXPLORE_LINKS = [
 ];
 
 const SITE_INSTAGRAM = { handle: "fullfragance67", href: "https://www.instagram.com/fullfragance67/" };
+
+const STUDIO = { name: "Cosmo Software", href: "https://portafolioweb-inky.vercel.app/" };
 
 const AUTHORS = [
   { name: "Benjamin Cantero", href: "https://www.instagram.com/0benjx_/" },
@@ -48,7 +50,6 @@ export function Footer({ compact = false }: { compact?: boolean }) {
             </li>
             <li>Temuco, Chile</li>
           </ul>
-          <ChristmasTree className={styles.footerTree} />
         </section>
 
         <nav className={styles.footerColumn} aria-label="Explorar">
@@ -67,6 +68,18 @@ export function Footer({ compact = false }: { compact?: boolean }) {
           <Link href="/politica-de-datos">Política de datos</Link>
           <Link href="/politica-de-uso">Política de uso</Link>
         </nav>
+      </div>
+
+      {/* Franja final: decoración de temporada a un lado y la firma del estudio al otro */}
+      <div className={`container ${styles.footerStudio}`}>
+        <SeasonFooter />
+        <a href={STUDIO.href} target="_blank" rel="noopener noreferrer" aria-label={`${STUDIO.name}: sitio web del estudio que diseñó y desarrolló FullFragance (se abre en otra pestaña)`}>
+          <span className={styles.footerStudioLabel}>Software diseñado y desarrollado por</span>
+          <span className={styles.footerStudioName}>
+            {STUDIO.name}
+            <Icon name="arrow" size={22} />
+          </span>
+        </a>
       </div>
 
       <div className={styles.footerBottom}>

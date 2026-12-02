@@ -5,8 +5,8 @@ import { ThemeProvider } from "@/shared/theme/ThemeContext";
 import { GoogleAdsense } from "@/shared/components/GoogleAdsense";
 import { PageViewTracker } from "@/shared/analytics/PageViewTracker";
 import { SkipToContent } from "@/shared/components/SkipToContent";
-import { Snowfall } from "@/shared/components/Snowfall";
-import { ChristmasLights } from "@/shared/components/ChristmasLights";
+import { SeasonProvider } from "@/features/seasons/SeasonContext";
+import { SeasonalDecor } from "@/features/seasons/components/SeasonalDecor";
 import "./globals.css";
 
 // Fuentes servidas desde el propio dominio por next/font: no dependen de
@@ -111,12 +111,15 @@ export default function RootLayout({
       </head>
       <body>
         <SkipToContent />
-        <ChristmasLights />
-        <Snowfall />
-        <ThemeProvider>
-          <OptionalSessionProvider>{children}</OptionalSessionProvider>
-          <PageViewTracker />
-        </ThemeProvider>
+        {/* Decoración de la festividad activa (Navidad, Fiestas Patrias, etc.):
+            se elige desde /admin/temporadas o sola según el calendario. */}
+        <SeasonProvider>
+          <SeasonalDecor />
+          <ThemeProvider>
+            <OptionalSessionProvider>{children}</OptionalSessionProvider>
+            <PageViewTracker />
+          </ThemeProvider>
+        </SeasonProvider>
       </body>
     </html>
   );

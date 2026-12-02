@@ -25,7 +25,7 @@ function hasSession() {
 async function request<T>(path: string, options: RequestOptions = {}): Promise<T> {
   const headers = new Headers(options.headers); headers.set("Content-Type", "application/json");
   const privateEndpoint = /^\/(auth|users|scrapers)\//.test(path) ||
-    /^\/analytics\/(metrics|ad-revenue)/.test(path) || /^\/reviews\/admin/.test(path) || path === "/prices?q=";
+    /^\/analytics\/(metrics|ad-revenue)/.test(path) || /^\/reviews\/admin/.test(path) || /^\/season\/admin/.test(path) || path === "/prices?q=";
   const browserSession = typeof window !== "undefined" && options.authenticated !== false && privateEndpoint;
   if (browserSession) headers.set("x-fullfragance-request", "1");
   let response: Response;
@@ -104,5 +104,8 @@ export const api = {
   adminReviews: () => request<{ pending: import("./types").Review[]; approved: import("./types").Review[] }>("/reviews/admin"),
   approveReview: (id: string) => request<{ review: import("./types").Review }>(`/reviews/admin/${encodeURIComponent(id)}/approve`, { method: "POST", body: "{}" }),
   deleteReview: (id: string) => request<void>(`/reviews/admin/${encodeURIComponent(id)}`, { method: "DELETE", body: "{}" }),
+  // Temporada festiva del sitio: la lee cualquiera, sólo el admin la cambia.
+  season: () => request<{ season: import("@/features/seasons/domain/seasons").SeasonSetting }>("/season", { authenticated: false, cache: "no-store" }).then(data => data.season),
+  saveSeason: (body: { mode: import("@/features/seasons/domain/seasons").SeasonMode; theme: import("@/features/seasons/domain/seasons").SeasonChoice }) => request<{ season: import("@/features/seasons/domain/seasons").SeasonSetting }>("/season/admin", { method: "PUT", body: JSON.stringify(body) }).then(data => data.season),
   toggleFavorite: (productId: string) => request<{ favorites: string[] }>(`/users/me/favorites/${productId}`, { method: "POST" }),
 };

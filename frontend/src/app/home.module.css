@@ -62,8 +62,32 @@
   background: radial-gradient(circle at 78% 42%, rgb(83 104 151 / .36), transparent 42%), linear-gradient(115deg, transparent 48%, rgb(83 104 151 / .1));
 }
 
-.slide[data-slide="navidad"] {
+.slide[data-slide="season-navidad"] {
   background: radial-gradient(circle at 82% 36%, rgb(184 59 50 / .22), transparent 38%), radial-gradient(circle at 70% 55%, rgb(70 132 97 / .32), transparent 44%), linear-gradient(115deg, transparent 48%, rgb(70 132 97 / .1));
+}
+
+.slide[data-slide="season-ano-nuevo"] {
+  background: radial-gradient(circle at 78% 40%, rgb(212 175 55 / .34), transparent 42%), radial-gradient(circle at 60% 20%, rgb(47 111 174 / .22), transparent 36%), linear-gradient(115deg, transparent 48%, rgb(212 175 55 / .1));
+}
+
+.slide[data-slide="season-san-valentin"] {
+  background: radial-gradient(circle at 76% 46%, rgb(214 51 108 / .38), transparent 44%), linear-gradient(115deg, transparent 48%, rgb(247 131 172 / .1));
+}
+
+.slide[data-slide="season-pascua"] {
+  background: radial-gradient(circle at 78% 40%, rgb(142 202 230 / .26), transparent 42%), radial-gradient(circle at 66% 70%, rgb(181 228 140 / .2), transparent 40%), linear-gradient(115deg, transparent 48%, rgb(244 162 97 / .1));
+}
+
+.slide[data-slide="season-dia-madre"] {
+  background: radial-gradient(circle at 76% 44%, rgb(231 84 128 / .32), transparent 44%), radial-gradient(circle at 64% 70%, rgb(156 106 222 / .2), transparent 40%);
+}
+
+.slide[data-slide="season-fiestas-patrias"] {
+  background: radial-gradient(circle at 80% 36%, rgb(213 43 30 / .3), transparent 40%), radial-gradient(circle at 66% 64%, rgb(0 57 166 / .32), transparent 44%), linear-gradient(115deg, transparent 48%, rgb(255 255 255 / .05));
+}
+
+.slide[data-slide="season-halloween"] {
+  background: radial-gradient(circle at 76% 60%, rgb(247 127 0 / .34), transparent 40%), radial-gradient(circle at 84% 20%, rgb(123 44 191 / .3), transparent 40%);
 }
 
 .slide[data-slide="cyber-top"] {
