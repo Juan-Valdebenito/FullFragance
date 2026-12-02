@@ -126,7 +126,7 @@ export const CAMPAIGNS: Campaign[] = [
       },
       ...COMMON_FAQ,
     ],
-    guides: ["como-elegir-un-perfume-para-regalo", "como-saber-si-un-perfume-es-original", "comparar-precio-por-ml-perfume"],
+    guides: ["como-elegir-un-perfume-para-regalo", "sets-de-perfume-cuando-conviene", "perfumes-de-hombre-baratos", "perfumes-de-mujer-baratos"],
     window: year => [day(year, 11, 1), day(year, 11, 24)],
   },
   {
@@ -228,7 +228,7 @@ export const CAMPAIGNS: Campaign[] = [
       { question: "¿Cuándo es el Cyber Monday en Chile?", answer: "Suele realizarse a comienzos de octubre, organizado por la Cámara de Comercio de Santiago. La fecha exacta se anuncia cada año." },
       ...COMMON_FAQ,
     ],
-    guides: ["comparar-precio-por-ml-perfume", "tiendas-de-perfumes-en-chile", "perfumes-arabes-en-chile"],
+    guides: ["comparar-precio-por-ml-perfume", "perfumes-lattafa-en-chile", "perfumes-arabes-en-chile"],
     window: year => [day(year, 8, 25), day(year, 9, 12)],
   },
   {
@@ -256,7 +256,7 @@ export const CAMPAIGNS: Campaign[] = [
       { question: "¿Cuándo es el Día de la Madre en Chile?", answer: "Se celebra el segundo domingo de mayo." },
       ...COMMON_FAQ,
     ],
-    guides: ["como-elegir-un-perfume-para-regalo", "notas-olfativas-salida-corazon-fondo", "edt-edp-parfum-diferencias"],
+    guides: ["como-elegir-un-perfume-para-regalo", "perfumes-de-mujer-baratos", "sets-de-perfume-cuando-conviene"],
     window: year => { const sunday = nthWeekday(year, 4, 0, 2); return [addDays(sunday, -21), sunday]; },
   },
   {
@@ -284,7 +284,7 @@ export const CAMPAIGNS: Campaign[] = [
       { question: "¿Cuándo es el Día del Padre en Chile?", answer: "Se celebra el tercer domingo de junio." },
       ...COMMON_FAQ,
     ],
-    guides: ["como-elegir-un-perfume-para-regalo", "edt-edp-parfum-diferencias", "perfumes-arabes-inspirados-en-disenador"],
+    guides: ["como-elegir-un-perfume-para-regalo", "perfumes-de-hombre-baratos", "perfumes-arabes-inspirados-en-disenador"],
     window: year => { const sunday = nthWeekday(year, 5, 0, 3); return [addDays(sunday, -21), sunday]; },
   },
   {

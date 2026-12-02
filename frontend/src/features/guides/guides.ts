@@ -659,6 +659,224 @@ export const GUIDES: Guide[] = [
       },
     ],
   },
+  {
+    slug: "perfumes-de-hombre-baratos",
+    title: "Perfumes de hombre baratos que valen la pena en Chile",
+    description:
+      "Perfumes de hombre originales por menos de $20.000, $30.000 y $40.000: qué marcas aparecen en ese rango, qué revisar antes de comprar y dónde están más baratos hoy.",
+    published: "2026-12-01",
+    authors: GUIDE_AUTHORS,
+    intro:
+      "Un perfume de hombre original no tiene por qué costar más de $50.000. En el comparador hay cientos de perfumes masculinos que se venden en varias tiendas por menos de $30.000, y el mismo frasco puede costar el doble en una tienda que en otra. Esta guía junta lo que vemos en ese rango de precio y cómo elegir sin pagar de más.",
+    sections: [
+      {
+        heading: "Qué marcas aparecen bajo $30.000",
+        paragraphs: [
+          "En este rango se repiten tres grupos. Las marcas de perfumería árabe, como Lattafa, Armaf o French Avenue, venden frascos de 100 ml en Eau de Parfum. Las marcas de diseñador de precio medio, como Antonio Banderas, Diesel o Guy Laroche, tienen clásicos que llevan años en las tiendas. Y algunas fragancias de diseñador más caras entran en el rango sólo en tamaños de 30 o 35 ml.",
+          "Abajo están los perfumes de hombre bajo $30.000 que hoy se venden en más tiendas a la vez: son los que más se pueden comparar.",
+        ],
+        rail: {
+          title: "Perfumes de hombre bajo $30.000 en más tiendas",
+          params: { gender: "Masculino", maxPrice: "30000", comparison: "multiple", sort: "stores" },
+          href: "/dashboard?gender=Masculino&maxPrice=30000&sort=stores",
+        },
+      },
+      {
+        heading: "Barato no es lo mismo que buena oferta",
+        paragraphs: [
+          "Un perfume de $18.000 puede estar caro si en otra tienda cuesta $12.000. Por eso conviene mirar dos cosas: el precio más bajo entre tiendas y cuánto se aleja del más alto. Si la diferencia es grande, vale la pena comparar antes de comprar.",
+          "También revisa el tamaño. Un frasco de 30 ml a $25.000 sale más caro por ml que uno de 100 ml a $30.000. En la guía de precio por ml explicamos cómo hacer la cuenta.",
+        ],
+        list: [
+          "Compara el mismo volumen y la misma concentración (EDT o EDP).",
+          "Revisa que la tienda tenga stock antes de decidir.",
+          "Desconfía de precios muy por debajo del resto en tiendas que no conoces.",
+        ],
+        rail: {
+          title: "Perfumes de hombre con mayor diferencia entre tiendas",
+          params: { gender: "Masculino", maxPrice: "40000", comparison: "multiple", sort: "savings" },
+          href: "/dashboard?gender=Masculino&maxPrice=40000&sort=savings",
+        },
+      },
+      {
+        heading: "Frescos para el día, intensos para la noche",
+        paragraphs: [
+          "Los perfumes cítricos, acuáticos y aromáticos son los más fáciles de usar todos los días y en verano. Los amaderados, ambarados y con notas dulces como vainilla o tabaco duran más en la piel y suelen funcionar mejor de noche o en invierno.",
+          "Si es tu primer perfume, un fresco aromático es la apuesta más segura. Si ya tienes uno fresco, un ambarado o dulce completa bien la colección.",
+        ],
+      },
+      {
+        heading: "Hasta $20.000",
+        paragraphs: [
+          "Bajo $20.000 todavía hay perfumes originales de 100 ml, sobre todo clásicos de diseñador que llevan años en el mercado. Son buena opción para uso diario o como segundo perfume.",
+        ],
+        rail: {
+          title: "Perfumes de hombre bajo $20.000",
+          params: { gender: "Masculino", maxPrice: "20000", comparison: "multiple", sort: "stores" },
+          href: "/dashboard?gender=Masculino&maxPrice=20000&sort=stores",
+        },
+      },
+    ],
+  },
+  {
+    slug: "perfumes-de-mujer-baratos",
+    title: "Perfumes de mujer baratos que valen la pena en Chile",
+    description:
+      "Perfumes de mujer originales por menos de $20.000, $30.000 y $40.000: qué marcas hay en ese rango, cómo elegir según el estilo y dónde están más baratos hoy.",
+    published: "2026-12-01",
+    authors: GUIDE_AUTHORS,
+    intro:
+      "La perfumería femenina es la categoría con más perfumes en el comparador, y también una de las que más varía de precio entre tiendas. Por menos de $30.000 hay cientos de perfumes de mujer originales a la venta en varias tiendas. Esta guía ordena ese rango y explica cómo encontrar la oferta real.",
+    sections: [
+      {
+        heading: "Qué marcas aparecen bajo $30.000",
+        paragraphs: [
+          "Lattafa domina el rango con su línea Yara y sus variaciones, en frascos de 100 ml. Junto a ella aparecen marcas de diseñador de precio medio como Antonio Banderas, Agatha Ruiz de la Prada, Paris Hilton o Tommy Hilfiger, con perfumes que llevan años en las tiendas chilenas.",
+          "Estos son los perfumes de mujer bajo $30.000 que hoy se venden en más tiendas:",
+        ],
+        rail: {
+          title: "Perfumes de mujer bajo $30.000 en más tiendas",
+          params: { gender: "Femenino", maxPrice: "30000", comparison: "multiple", sort: "stores" },
+          href: "/dashboard?gender=Femenino&maxPrice=30000&sort=stores",
+        },
+      },
+      {
+        heading: "Cómo elegir según el estilo",
+        paragraphs: [
+          "Los florales y florales frutales son los más versátiles: funcionan de día, en la oficina y como regalo. Los gourmand, con notas de vainilla, caramelo o frutos dulces, son los más populares de la perfumería árabe y duran más en la piel. Los cítricos y acuáticos son ideales para el verano, aunque se van antes.",
+        ],
+        list: [
+          "Para uso diario: floral, floral frutal o cítrico.",
+          "Para la noche o el invierno: gourmand, ámbar u oriental.",
+          "Para regalar sin conocer sus gustos: un floral suave es lo más seguro.",
+        ],
+      },
+      {
+        heading: "Dónde está la oferta real",
+        paragraphs: [
+          "En perfumes de mujer es común que el mismo frasco tenga una diferencia de más de $10.000 entre la tienda más cara y la más barata. Antes de comprar, compara el mismo volumen y la misma concentración, y revisa el stock.",
+        ],
+        rail: {
+          title: "Perfumes de mujer con mayor diferencia entre tiendas",
+          params: { gender: "Femenino", maxPrice: "40000", comparison: "multiple", sort: "savings" },
+          href: "/dashboard?gender=Femenino&maxPrice=40000&sort=savings",
+        },
+      },
+      {
+        heading: "Hasta $20.000",
+        paragraphs: [
+          "Bajo $20.000 todavía hay perfumes de diseñador originales, muchos en Eau de Toilette y en tamaños más pequeños. Son una buena opción para tener un perfume de uso diario o para un regalo de amigo secreto.",
+        ],
+        rail: {
+          title: "Perfumes de mujer bajo $20.000",
+          params: { gender: "Femenino", maxPrice: "20000", comparison: "multiple", sort: "stores" },
+          href: "/dashboard?gender=Femenino&maxPrice=20000&sort=stores",
+        },
+      },
+    ],
+  },
+  {
+    slug: "perfumes-lattafa-en-chile",
+    title: "Perfumes Lattafa en Chile: los más vendidos y dónde comprarlos más baratos",
+    description:
+      "Khamrah, Yara, Asad y más: qué perfumes Lattafa se venden en Chile, por qué cambian tanto de precio entre tiendas y cómo distinguir sus muchas versiones.",
+    published: "2026-12-01",
+    authors: GUIDE_AUTHORS,
+    intro:
+      "Lattafa es la marca árabe con más perfumes en el comparador: más de doscientos que se venden en dos o más tiendas a la vez. Sus perfumes más conocidos están en casi todas las perfumerías especializadas de Chile, y la diferencia de precio entre tiendas suele ser grande. Esta guía resume qué vemos al comparar Lattafa todos los días.",
+    sections: [
+      {
+        heading: "Los Lattafa que están en más tiendas",
+        paragraphs: [
+          "Khamrah, Yara y Asad son las líneas que más se repiten. En nuestra revisión de diciembre de 2026, Khamrah EDP de 100 ml aparecía en diez tiendas y la diferencia entre el precio más bajo y el más alto superaba los $15.000. Con Yara y Asad pasaba algo parecido.",
+          "Estos son los perfumes Lattafa que hoy se venden en más tiendas a la vez:",
+        ],
+        rail: {
+          title: "Lattafa en más tiendas hoy",
+          params: { q: "Lattafa", comparison: "multiple", sort: "stores" },
+          href: "/dashboard?q=Lattafa&sort=stores",
+        },
+      },
+      {
+        heading: "Las líneas más conocidas",
+        paragraphs: [
+          "Cada línea de Lattafa tiene varias versiones con nombres parecidos. Antes de comprar, confirma el nombre completo en la ficha:",
+        ],
+        list: [
+          "Khamrah: dulce y especiado, con notas de dátil y canela. Tiene versiones como Khamrah Qahwa, con café.",
+          "Yara: gourmand femenino, dulce y cremoso. Existen Yara, Yara Moi, Yara Tous, Yara Candy y Yara Elixir, que son perfumes distintos.",
+          "Asad: masculino, especiado y ambarado. También hay Asad Bourbon y Asad Elixir.",
+          "The Kingdom, Eclaire y otras líneas aparecen en menos tiendas, pero también se pueden comparar.",
+        ],
+      },
+      {
+        heading: "Por qué el precio cambia tanto",
+        paragraphs: [
+          "Las perfumerías especializadas importan Lattafa directamente y ajustan sus precios con frecuencia, mientras que las multitiendas tienen precios más estables con descuentos puntuales. Por eso la tienda más barata cambia de una semana a otra.",
+          "Si ves un Lattafa muy por debajo del resto, revisa que sea el mismo perfume, el mismo tamaño y que la tienda tenga stock. En nuestra guía para saber si un perfume es original están las señales a revisar.",
+        ],
+        rail: {
+          title: "Lattafa con mayor diferencia entre tiendas",
+          params: { q: "Lattafa", comparison: "multiple", sort: "savings" },
+          href: "/dashboard?q=Lattafa&sort=savings",
+        },
+      },
+      {
+        heading: "¿Lattafa es una buena compra?",
+        paragraphs: [
+          "Lattafa ofrece perfumes de 100 ml en Eau de Parfum a precios que una marca de diseñador sólo alcanza en tamaños pequeños. Muchos de sus perfumes se inspiran en fragancias de diseñador y de nicho, aunque no son copias exactas. Si te interesa ese tema, revisa la guía de perfumes árabes inspirados en perfumes de diseñador.",
+        ],
+      },
+    ],
+  },
+  {
+    slug: "sets-de-perfume-cuando-conviene",
+    title: "Sets de perfume: cuándo conviene comprarlos en vez del frasco solo",
+    description:
+      "Qué trae un set o estuche de perfume, cómo calcular si sale más barato que el frasco solo y por qué son una buena opción para regalar en Navidad.",
+    published: "2026-12-01",
+    authors: GUIDE_AUTHORS,
+    intro:
+      "Los sets o estuches de perfume se multiplican en las tiendas antes de Navidad y del Día de la Madre. Traen el frasco junto a una miniatura, una loción corporal, un gel de ducha o un desodorante. A veces cuestan casi lo mismo que el frasco solo; otras, bastante más. Esta guía explica cómo saber cuándo conviene.",
+    sections: [
+      {
+        heading: "Qué trae un set",
+        paragraphs: [
+          "Un set suele incluir el perfume en su tamaño habitual y uno o dos productos de la misma línea: una miniatura de 10 a 15 ml, una loción corporal, un gel de ducha o un desodorante. Algunos sets traen dos frascos de perfume de distinto tamaño.",
+          "En FullFragance los sets se comparan aparte del frasco individual, porque no son el mismo producto aunque contengan el mismo perfume.",
+        ],
+      },
+      {
+        heading: "Cómo saber si el set conviene",
+        paragraphs: [
+          "Compara el precio del set con el del frasco solo, del mismo tamaño y concentración, en la tienda más barata. Si la diferencia es pequeña y vas a usar los productos extra, el set conviene. Si cuesta mucho más, estás pagando por productos que quizás no necesitas.",
+        ],
+        list: [
+          "Busca el mismo perfume en frasco individual y compara el precio más bajo de cada uno.",
+          "Suma sólo los ml de perfume si quieres comparar el precio por ml.",
+          "Una loción o un gel no equivalen a perfume, aunque tengan el mismo aroma.",
+          "Revisa que el set sea de la misma concentración: algunos traen EDT aunque el frasco suelto más vendido sea EDP.",
+        ],
+        rail: {
+          title: "Sets con mayor diferencia de precio entre tiendas",
+          params: { presentation: "set", comparison: "multiple", sort: "savings" },
+          href: "/dashboard?presentation=set&sort=savings",
+        },
+      },
+      {
+        heading: "Por qué son buenos para regalar",
+        paragraphs: [
+          "Un set ya viene en una caja de regalo y trae más de un producto, así que se ve más completo que un frasco solo. La miniatura además es práctica para llevar en la cartera o en un viaje.",
+          "Muchos sets aparecen en las tiendas sólo en fechas como Navidad o el Día de la Madre y desaparecen después, así que su precio puede cambiar rápido. Si encuentras uno a buen precio, no esperes demasiado.",
+        ],
+        rail: {
+          title: "Sets de perfume en más tiendas",
+          params: { presentation: "set", comparison: "multiple", sort: "stores" },
+          href: "/dashboard?presentation=set&sort=stores",
+        },
+      },
+    ],
+  },
 ];
 
 export function guideBySlug(slug: string) {
