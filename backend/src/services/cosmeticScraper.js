@@ -175,7 +175,10 @@ function brandFromCollections(collections) {
 
 function brandFromDescription(description) {
   const text = stripHtml(description);
-  const labelled = text.match(/\bmarca\s*:\s*([^\n.]+?)(?=\s+(?:género|genero|tipo|tamañ|aroma|notas)\s*:|$)/i);
+  // La ficha técnica viene como "Marca: X Nombre: Y Concentración: Z" sin
+  // separadores: la marca termina en la siguiente etiqueta "Palabra:", sea
+  // cual sea (Nombre, Línea, Concentración, Familia olfativa…).
+  const labelled = text.match(/\b[Mm]arca\s*:\s*([^\n.]+?)(?=\s+(?:\p{Lu}\p{L}*(?:\s+\p{Ll}+)?|género|genero|tipo|tamañ\p{L}*|aroma|notas)\s*:|$)/u);
   if (labelled) return cleanBrand(labelled[1]);
   const fromFragrance = text.match(/\bde\s+([A-ZÁÉÍÓÚÑ][\p{L}\d&.'-]*(?:\s+[A-ZÁÉÍÓÚÑ][\p{L}\d&.'-]*){0,3})\s*(?:,|es\s+una|es\s+un|son\s+)/u);
   return fromFragrance ? cleanBrand(fromFragrance[1]) : null;

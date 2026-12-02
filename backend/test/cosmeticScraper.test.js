@@ -103,3 +103,20 @@ test("reconoce una marca de Cosmetic que sólo aparece en el título", () => {
   assert.equal(product.brand, "Sospiro");
   assert.equal(product.raw.brandSource, "known-title");
 });
+
+test("la marca de la ficha técnica se corta antes de la siguiente etiqueta", () => {
+  const product = normalizeProduct({
+    ...ucpProduct,
+    title: "Perfume Vulcan Feu EDP 100 ml de French Avenue Unisex",
+    description: { html: "<p>Marca: French Avenue</p><p>Nombre: Vulcan Feu</p><p>Concentración: Eau de Parfum</p><p>Género: Unisex</p>" },
+  });
+  assert.equal(product.brand, "French Avenue");
+});
+
+test("la marca no arrastra etiquetas de dos palabras ni con tilde", () => {
+  const product = normalizeProduct({
+    ...ucpProduct,
+    description: { html: "Marca: 4711 Línea: Acqua Colonia Blood Orange & Basil Concentración: Eau de Cologne" },
+  });
+  assert.equal(product.brand, "4711");
+});

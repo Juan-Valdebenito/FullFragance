@@ -4,7 +4,24 @@ const STOP_WORDS = new Set([
   "perfume", "fragancia", "hombre", "mujer", "masculino", "femenino", "unisex",
   "eau", "de", "pour", "toilette", "parfum", "edp", "edt", "extract", "extrait",
   "spray", "vaporizador", "ml", "cl", "oz", "original",
+  // "Dolce & Gabbana" queda como "dolce y gabbana"; "For Him/For Her" es género.
+  "y", "for", "para",
+  // Conectores que unas tiendas escriben y otras no ("King of Seduction",
+  // "Ari by Ariana Grande", "Cheap and Chic", "New Gotas de Color").
+  "by", "the", "of", "and", "new",
 ]);
+
+/**
+ * Palabras que sólo indican para quién es el perfume. Cada tienda las escribe
+ * distinto ("Mujer", "Woman", "For Her", "Pour Femme"), así que no cuentan como
+ * parte del nombre; en su lugar se comparan como género (ver genderOf).
+ * No incluye "male", "lady" ni "girl": son parte de nombres (Le Male, Lady
+ * Million, Good Girl).
+ */
+const GENDER_WORDS = {
+  men: "m", man: "m", him: "m", homme: "m", hombre: "m", uomo: "m", masculino: "m",
+  women: "f", woman: "f", her: "f", femme: "f", mujer: "f", donna: "f", femenino: "f",
+};
 
 /**
  * Palabras clave que indican que el producto es un set/kit.
@@ -52,8 +69,6 @@ const IDENTITY_MODIFIERS = new Set([
   "infinite", "infinity",
   "legend", "legendario",
   "modern",
-  // Líneas de género (variantes masculina/femenina del mismo perfume base)
-  "donna", "uomo", "homme", "femme",
   // Variantes de producto adicionales
   "extradose", "overdose",
   "night", "nuit",
@@ -67,6 +82,9 @@ const IDENTITY_MODIFIERS = new Set([
   "crystal", "cristal",
   "purple", "melancholia",
   "green",
+  // Flankers que agregan una sola palabra al nombre base (Acqua di Gio Profondo)
+  "profondo", "profumo",
+  "pink", "red", "lucky", "floral", "florale", "freeze", "electrique", "electric",
 ]);
 
 // Marcas que aparecen de forma consistente en los títulos de las tiendas. El
@@ -200,7 +218,8 @@ const TITLE_BRAND_PATTERNS = [
   [/\blady million\b|\bmillion gold\b/, "Paco Rabanne"],
   [/\bangel stellar\b/, "Mugler"],
   [/\bacqua di gio\b/, "Giorgio Armani"],
-  [/\bnitro pour homme\b/, "Dumont"],
+  [/\bnitro (?:pour homme|black|green|red|blue|white|intense)\b/, "Dumont"],
+  [/\b9 (?:pm|am)\b/, "Afnan"],
   [/\bodyssey\b/, "Armaf"],
   [/\bblack opium\b|\blibre\b/, "Yves Saint Laurent"],
   [/\btouch of pink\b/, "Lacoste"],
@@ -215,7 +234,8 @@ const TITLE_BRAND_PATTERNS = [
 ];
 
 function normalize(value) {
-  return String(value || "")
+  // decodeEntities: hay tiendas que entregan "Lanc&ocirc;me" en marca y nombre.
+  return decodeEntities(value)
     .normalize("NFD")
     .replace(/[\u0300-\u036f]/g, "")
     .toLowerCase()
@@ -230,8 +250,18 @@ function normalize(value) {
     .trim();
 }
 
+// Algunas tiendas agregan el perfume en que se inspira la fragancia: "Vulcan
+// Feu EDP 100ml (inspirado en God Of Fire)". Esa referencia no es parte del
+// nombre; si se deja, sus palabras bajan la coincidencia y hasta aportan
+// modificadores ajenos ("inspirado en ... Intense"). Se quita entre paréntesis
+// o, si no los hay, desde la frase hasta el final del nombre.
+const INSPIRATION_REFERENCE = /\(\s*(?:inspirad[oa]s?|inspiraci[oó]n|similar|alternativa|dupe)\b[^)]*\)?|\b(?:inspirad[oa]s?\s+en|inspiraci[oó]n\s*:?|similar\s+a|alternativa\s+a|dupe\s+de)\b.*$/i;
+
+// Notas de embalaje de los testers: no cambian el perfume.
+const PACKAGING_NOTE = /\b(?:con|sin)\s+(?:tapa|caja|celof[aá]n)\b/gi;
+
 function normalizedProductName(product) {
-  return normalize(product?.name)
+  return normalize(String(product?.name || "").replace(INSPIRATION_REFERENCE, " ").replace(PACKAGING_NOTE, " "))
     // Variaciones ortográficas y comerciales frecuentes entre catálogos.
     .replace(/\bborn in rome\b/g, "born in roma")
     .replace(/\bone million\b/g, "1 million")
@@ -246,6 +276,9 @@ const HTML_ENTITIES = {
   amp: "&", quot: "\"", apos: "'", nbsp: " ",
   aacute: "á", eacute: "é", iacute: "í", oacute: "ó", uacute: "ú", ntilde: "ñ", uuml: "ü",
   Aacute: "Á", Eacute: "É", Iacute: "Í", Oacute: "Ó", Uacute: "Ú", Ntilde: "Ñ", Uuml: "Ü",
+  acirc: "â", ecirc: "ê", icirc: "î", ocirc: "ô", ucirc: "û",
+  agrave: "à", egrave: "è", igrave: "ì", ograve: "ò", ugrave: "ù",
+  auml: "ä", euml: "ë", iuml: "ï", ouml: "ö", ccedil: "ç", oslash: "ø", aring: "å",
 };
 
 function decodeEntities(value) {
@@ -262,6 +295,8 @@ const NOT_A_BRAND = new Set([
   "despacho gratis rm", "recien llegados todos los productos", "lo mas vendido",
   "sets y estuches de", "salida", "salida pera", "fondo", "new brand",
   "maquillaje de lujo", "coleccion exclusiva",
+  // Paris.cl publica algunos perfumes con su propio nombre como marca.
+  "paris",
 ]);
 
 function cleanBrand(value) {
@@ -288,8 +323,30 @@ function brandOf(product) {
 }
 
 function normalizeBrand(value) {
-  const brand = normalize(value).replace(/\by\b/g, " ").replace(/\s+/g, " ").trim();
+  let brand = normalize(value).replace(/\by\b/g, " ").replace(/\s+/g, " ").trim();
+  // "Anfar London", "Jivi Parfums", "Jo Milano Paris", "Dumont Paris": el
+  // sufijo no distingue la marca. Se quita sólo si queda algo ("Paris Corner"
+  // y "Parfums de Marly" no terminan en sufijo y no cambian).
+  const withoutSuffix = brand.replace(/(?: (?:parfums?|perfumes?|paris|london|fragrances?|\d{4}))+$/, "");
+  if (withoutSuffix) brand = withoutSuffix;
   const aliases = [
+    [/^donna karan\b|^dkny\b/, "dkny"],
+    [/^(?:jesus del pozo|jdp)$/, "jesus del pozo"],
+    [/^azzaro\b/, "azzaro"],
+    [/^lattafa rave$/, "rave"],
+    [/^(?:lattafa|maison) alhambra$/, "maison alhambra"],
+    [/^afnan zimaya$/, "zimaya"],
+    [/^(?:antonio )?puig$/, "puig"],
+    [/^(?:jacques )?bogart$/, "bogart"],
+    [/^initio\b/, "initio"],
+    [/^(?:ard )?al zaafaran$/, "al zaafaran"],
+    [/^rayhaan\b/, "rayhaan"],
+    // Errores de escritura vistos en las tiendas
+    [/^perry ell(?:i|ie)s$/, "perry ellis"],
+    [/^karl lagerf(?:e|ie)ld$/, "karl lagerfeld"],
+    [/^rihann?ah?$/, "rihanna"],
+    [/^giorgio be[vb]erly hills$/, "giorgio beverly hills"],
+    [/^millionai?re$/, "millionaire"],
     [/\b(giorgio )?armani\b/, "armani"],
     [/\b(paco )?rabanne\b/, "rabanne"],
     [/\b(hugo )?boss\b/, "hugo boss"],
@@ -432,8 +489,11 @@ function concentrationOf(product) {
  * Dos productos con distinto conjunto de modificadores NO son el mismo perfume.
  */
 function modifierOf(product) {
+  // Las palabras de la marca no cuentan: "Initio Parfums Prive" o "Riviera
+  // Privé" no son la versión "Privé" de un perfume.
+  const brandTokens = new Set(normalize(brandOf(product)).split(" "));
   const tokens = new Set(normalizedProductName(product).split(" ").filter(Boolean));
-  return new Set([...tokens].filter((token) => IDENTITY_MODIFIERS.has(token)));
+  return new Set([...tokens].filter((token) => IDENTITY_MODIFIERS.has(token) && !brandTokens.has(token)));
 }
 
 /**
@@ -485,23 +545,47 @@ function isVolumeToken(token, volumeTokens, hasDeclaredVolume) {
 }
 
 function identityTokens(product) {
-  const brandTokens = new Set(normalizeBrand(brandOf(product)).split(" ").filter(Boolean));
+  // normalizeBrand pliega "Paco Rabanne" en "rabanne"; se quitan también las
+  // palabras de la marca tal como viene para no dejar "paco" en el nombre.
+  const brand = brandOf(product);
+  const brandTokens = new Set(`${normalizeBrand(brand)} ${normalize(brand)}`.split(" ").filter(Boolean));
   // Los volúmenes ya se comparan aparte (volumeOf + sameVolume), así que se
   // quitan del nombre junto con su unidad. Los demás números SÍ son identidad:
   // "No 28" y "No 33" son perfumes distintos, y antes quedaban idénticos al
   // descartar cualquier token numérico.
   const volumes = extractVolumes([product?.name, product?.presentation, product?.unit].filter(Boolean).join(" "));
   const volumeTokens = new Set(volumes.map((volume) => String(Math.round(volume))));
-  return normalizedProductName(product)
-    .replace(/\b\d+(?:[.,\s]\d+)?\s*(?:ml|cl|l|oz|g)\b/g, " ")
+  const tokens = normalizedProductName(product)
+    // Sin espacio como separador: en "212 100 ml" o "Polo 67 75ml" el primer
+    // número es parte del nombre, no miles del volumen.
+    .replace(/\b\d+(?:[.,]\d+)?\s*(?:ml|cl|l|oz|g)\b/g, " ")
     .split(" ")
     .filter(
       (token) =>
         token &&
         !STOP_WORDS.has(token) &&
+        // "Set" o "Estuche" ya se comparan con isSet/setSignature.
+        !SET_KEYWORDS.has(token) &&
         !brandTokens.has(token) &&
         !isVolumeToken(token, volumeTokens, volumes.length > 0)
     );
+  // Las palabras de género se comparan aparte (genderOf). Pero en "Dior Homme"
+  // o "Valentino Uomo" son el nombre mismo: si no queda nada más, se conservan.
+  const withoutGender = tokens.filter((token) => !GENDER_WORDS[token]);
+  return withoutGender.length ? withoutGender : tokens;
+}
+
+/**
+ * Para quién es el perfume según su nombre: "m", "f" o null si no lo dice o
+ * dice ambos (sets mixtos, títulos con la categoría equivocada).
+ */
+function genderOf(product) {
+  const genders = new Set(normalizedProductName(product).split(" ").map((token) => GENDER_WORDS[token]).filter(Boolean));
+  // Elite marca el género al final: (H) hombre, (M) mujer. normalize() lo quita
+  // del nombre, así que se lee del texto original.
+  const eliteTag = String(product?.name || "").match(/\((H|M)\)\s*$/i);
+  if (eliteTag) genders.add(eliteTag[1].toLowerCase() === "h" ? "m" : "f");
+  return genders.size === 1 ? [...genders][0] : null;
 }
 
 /**
@@ -575,6 +659,7 @@ function productSignature(product) {
     modifiers,
     commercialVariants,
     productType,
+    gender: genderOf(product),
     tokens,
     tokenSet: new Set(tokens),
     numbers,
@@ -603,6 +688,9 @@ function samePerfumeSignatures(left, right) {
   if (!left.brand || !right.brand) return false;
 
   if (left.volume && right.volume && !sameVolume(left.volume, right.volume)) return false;
+  // "CK One Shock For Her" y "CK One Shock Men" son perfumes distintos. Si uno
+  // de los dos no dice el género, no se rechaza.
+  if (left.gender && right.gender && left.gender !== right.gender) return false;
 
   if (left.concentration && right.concentration && left.concentration !== right.concentration) return false;
   // Si solo uno declara concentración es una señal débil de mismatch: no se
@@ -611,6 +699,13 @@ function samePerfumeSignatures(left, right) {
 
   const score = tokenSetScore(left.tokenSet, right.tokenSet);
   const minTokens = Math.min(left.tokens.length, right.tokens.length);
+
+  // Si a cada lado le sobra una palabra distinta, lo normal es que sean dos
+  // perfumes de la misma línea ("Game of Spades Queen" y "Game of Spades
+  // Wildcard"), no el mismo escrito distinto: se exige casi coincidencia total.
+  const leftOnly = [...left.tokenSet].some((token) => !right.tokenSet.has(token));
+  const rightOnly = [...right.tokenSet].some((token) => !left.tokenSet.has(token));
+  if (leftOnly && rightOnly && score < 0.9) return false;
 
   // Con un solo token relevante hace falta coincidencia perfecta.
   if (minTokens <= 1) return score >= 1.0;
