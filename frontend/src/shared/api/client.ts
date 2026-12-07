@@ -72,6 +72,8 @@ export const api = {
   // Google recibe el HTML aunque el backend de Render esté dormido. Los precios
   // cambian una vez al día, así que una hora de desfase no se nota.
   productPrices: (productId: string) => request<import("./types").ProductDetailResult>(`/prices/${productId}`, { next: { revalidate: 3600 } }),
+  // Ids vigentes del catálogo (sin aliases), cacheados una hora como la ficha.
+  catalogIds: () => request<{ ids: string[] }>("/catalog/ids?minStores=1", { authenticated: false, next: { revalidate: 3600 } }).then(data => data.ids),
   notes: () => request<{ notes: ApiNote[] }>("/catalog/notes").then(data => data.notes),
   // Las páginas de servidor que muestran cifras del catálogo se regeneran cada hora.
   catalogStats: () => request<CatalogStats>("/catalog/stats", { authenticated: false, next: { revalidate: 3600 } }),

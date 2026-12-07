@@ -10,6 +10,7 @@ import { storeLabels } from "../domain/stores";
 import { isPerfumeSegment, perfumeSegments } from "../domain/segment";
 import { ProductCard } from "./ProductCard";
 import { Icon } from "@/shared/components/Icon";
+import { rememberCatalogReturn } from "@/shared/navigation/catalogReturn";
 import styles from "./catalog.module.css";
 
 const money = new Intl.NumberFormat("es-CL", { style: "currency", currency: "CLP", maximumFractionDigits: 0 });
@@ -184,11 +185,10 @@ export function CatalogExplorer({
     applyParams({ brand: null, cat: null, gender: null, minPrice: null, maxPrice: null, store: null, presentation: null, comparison: null, segment: null, sort: null, page: null });
   }
 
-  /** Construye el href del detalle incluyendo la URL actual como "back" */
-  function productHref(productId: string) {
+  /** Al abrir una ficha se recuerda el filtro actual para el botón "Volver" */
+  function rememberCurrentFilters() {
     const currentParams = searchParams.toString();
-    const back = `/dashboard${currentParams ? `?${currentParams}` : ""}`;
-    return `/perfumes/${productId}?back=${encodeURIComponent(back)}`;
+    rememberCatalogReturn(`/dashboard${currentParams ? `?${currentParams}` : ""}`);
   }
 
   // Si el texto traía intención ("perfume de hombre", "nicho bajo 50 mil") el
@@ -496,9 +496,9 @@ export function CatalogExplorer({
                 {filterCount > 0 && <button type="button" onClick={resetFilters}>Borrar filtros</button>}
               </div>
             ) : (
-              <div className={styles.grid}>
+              <div className={styles.grid} onClickCapture={rememberCurrentFilters} onAuxClickCapture={rememberCurrentFilters}>
                 {products.map(product => (
-                  <ProductCard key={product.id} product={product} href={productHref(product.id)} />
+                  <ProductCard key={product.id} product={product} href={`/perfumes/${product.id}`} />
                 ))}
               </div>
             )}

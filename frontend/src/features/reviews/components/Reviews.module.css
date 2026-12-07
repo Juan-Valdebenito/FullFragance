@@ -135,34 +135,58 @@
   color: var(--paper-ink);
 }
 
-.list {
+/* ─── Carrusel: una mouillette a la vez ─── */
+.carousel {
   display: grid;
-  /* Tiras angostas y altas: más anchas dejan de leerse como mouillette. */
-  grid-template-columns: repeat(auto-fill, minmax(190px, 230px));
-  align-items: start;
-  justify-content: center;
-  gap: 22px 18px;
+  justify-items: center;
+  gap: 22px;
+}
+
+/* Todas las tiras en la misma celda; sólo la activa se ve. */
+.track {
+  display: grid;
+  width: min(100%, 340px);
   list-style: none;
 }
 
-.list .strip {
+.slide {
+  grid-area: 1 / 1;
   display: flex;
   flex-direction: column;
-  gap: 18px;
-  min-height: 280px;
-  padding: 22px 20px calc(var(--tip) + 30px);
+  gap: 16px;
+  min-height: 300px;
+  padding: 26px 24px calc(var(--tip) + 34px);
+  opacity: 0;
+  visibility: hidden;
+  /* Entra desde la derecha con un leve giro, como una tira que se balancea. */
+  transform: translateX(28px) rotate(2deg);
+  transform-origin: 50% 0;
+  transition:
+    opacity .6s ease,
+    transform .7s cubic-bezier(.22, .8, .3, 1),
+    visibility 0s linear .7s;
 }
 
-.list blockquote {
+.slide.active {
+  opacity: 1;
+  visibility: visible;
+  transform: none;
+  transition:
+    opacity .6s ease,
+    transform .7s cubic-bezier(.22, .8, .3, 1),
+    visibility 0s;
+}
+
+.slide blockquote {
   position: relative;
   padding-top: 22px;
-  font-size: .95rem;
+  font-size: 1rem;
   line-height: 1.6;
   white-space: pre-line;
   overflow-wrap: anywhere;
 }
 
-.list blockquote::before {
+.slide blockquote::before {
   position: absolute;
   top: -6px;
   left: -2px;
@@ -173,27 +197,118 @@
   line-height: 1;
 }
 
-.list footer {
+.clamped {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 6;
+  line-clamp: 6;
+}
+
+.more {
+  align-self: flex-start;
+  margin-top: -6px;
+  border: 0;
+  background: none;
+  padding: 0;
+  color: var(--paper-ink);
+  font: inherit;
+  font-size: .88rem;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+.more:hover { color: var(--gold-dark); }
+.more:focus-visible { outline: 2px solid var(--gold-dark); outline-offset: 2px; }
+
+.slide footer {
   display: flex;
   align-items: center;
   gap: 10px;
+  margin-top: auto;
   border-top: 1px solid rgb(31 27 22 / 12%);
   padding-top: 14px;
 }
 
-.list footer > span:last-child {
+.slide footer > span:last-child {
   display: grid;
   min-width: 0;
 }
 
-.list strong {
+.slide strong {
   overflow-wrap: anywhere;
   font-size: .9rem;
 }
 
-.list time {
+.slide time {
   color: var(--paper-muted);
   font-size: .78rem;
+}
+
+/* Flechas, puntos y pausa bajo la tira */
+.controls {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.arrow,
+.pause {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border: 1px solid rgb(var(--gold-rgb) / 55%);
+  border-radius: 50%;
+  background: transparent;
+  color: var(--gold);
+  cursor: pointer;
+  transition: background var(--transition), color var(--transition);
+}
+
+.arrow:first-child svg { transform: rotate(180deg); }
+
+.pause {
+  width: 32px;
+  height: 32px;
+  border-color: var(--panel-line);
+  color: var(--panel-muted);
+}
+
+.arrow:hover,
+.pause:hover { background: rgb(var(--gold-rgb) / 16%); color: var(--panel-ink); }
+
+.arrow:focus-visible,
+.pause:focus-visible,
+.dot:focus-visible,
+.dotActive:focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; }
+
+.dots {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.dot,
+.dotActive {
+  width: 8px;
+  height: 8px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--panel-line);
+  padding: 0;
+  cursor: pointer;
+  transition: width .35s ease, background .35s ease;
+}
+
+.dot:hover { background: var(--panel-muted); }
+.dotActive { width: 24px; background: var(--gold); }
+
+@media (prefers-reduced-motion: reduce) {
+  .slide,
+  .slide.active { transform: none; transition: opacity .2s ease, visibility 0s; }
 }
 
 .monogram {
@@ -258,7 +373,6 @@
 }
 
 @media (max-width: 600px) {
-  .list { grid-template-columns: minmax(0, 300px); }
-  .list .strip { min-height: 0; }
+  .slide { min-height: 0; padding-inline: 20px; }
   .fan { transform: scale(.82); margin-block: -20px; }
 }

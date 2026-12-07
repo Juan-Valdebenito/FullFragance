@@ -1,4 +1,4 @@
-type IconName = "pin" | "chart" | "compass" | "user" | "logout" | "search" | "filter" | "heart" | "arrow" | "leaf" | "tree" | "flower" | "menu" | "history" | "swap" | "trend" | "instagram";
+export type IconName = "pin" | "chart" | "compass" | "user" | "logout" | "search" | "filter" | "heart" | "arrow" | "leaf" | "tree" | "flower" | "menu" | "history" | "swap" | "trend" | "instagram";
 const paths: Record<IconName, React.ReactNode> = {
   pin: <><path d="M12 21s6-5.1 6-11a6 6 0 1 0-12 0c0 5.9 6 11 6 11Z"/><circle cx="12" cy="10" r="2"/></>,
   chart: <><path d="M4 19V9M10 19V5M16 19v-7M22 19H2"/></>,

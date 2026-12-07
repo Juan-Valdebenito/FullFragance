@@ -1,6 +1,6 @@
 import { cache } from "react";
 import type { Metadata } from "next";
-import { notFound } from "next/navigation";
+import { notFound, permanentRedirect } from "next/navigation";
 import { headers } from "next/headers";
 import { Header } from "@/shared/components/Header";
 import { Footer } from "@/shared/components/Footer";
@@ -27,15 +27,60 @@ function productStoreCount(data: ProductDetailResult) {
   return data.product.matchedStores ?? new Set(data.prices.map(price => price.storeName)).size;
 }
 
-// generateMetadata y la página comparten esta llamada: cache() la hace una
-// sola vez por request.
-const loadProduct = cache(async (id: string): Promise<ProductLoad> => {
+// Render (plan free) tarda 30-60 s en despertar. A un buscador le damos ese
+// margen reintentando antes de rendirnos con un 5xx; una persona no espera:
+// la ficha reintenta en el navegador.
+export const maxDuration = 60;
+const CRAWLER_RETRY_BUDGET_MS = 50_000;
+const RETRY_DELAY_MS = 4_000;
+
+async function fetchProduct(id: string): Promise<ProductLoad> {
   try {
     return { data: await api.productPrices(id), status: 200 };
   } catch (reason) {
     return { data: null, status: reason instanceof ApiError ? reason.status : 0 };
   }
+}
+
+// La caché de fetch de Next sólo guarda respuestas 200: cuando un perfume
+// sale del catálogo, el 404 del backend nunca reemplaza la ficha cacheada y
+// se seguiría sirviendo para siempre. La lista de ids vigentes sí se renueva
+// cada hora, así que con ella se detectan las fichas retiradas. Si no se pudo
+// obtener (cold start), no se descarta nada.
+async function currentProductIds(): Promise<Set<string> | null> {
+  try {
+    return new Set(await api.catalogIds());
+  } catch {
+    return null;
+  }
+}
+
+async function fetchWithCrawlerRetry(id: string): Promise<ProductLoad> {
+  let result = await fetchProduct(id);
+  if (result.data || result.status === 404 || !(await isCrawler())) return result;
+
+  const deadline = Date.now() + CRAWLER_RETRY_BUDGET_MS;
+  while (!result.data && result.status !== 404 && Date.now() + RETRY_DELAY_MS < deadline) {
+    await new Promise(resolve => setTimeout(resolve, RETRY_DELAY_MS));
+    result = await fetchProduct(id);
+  }
+  return result;
+}
+
+// generateMetadata y la página comparten esta llamada: cache() la hace una
+// sola vez por request.
+const loadProduct = cache(async (id: string): Promise<ProductLoad> => {
+  const [result, ids] = await Promise.all([fetchWithCrawlerRetry(id), currentProductIds()]);
+  if (result.data && ids && !ids.has(result.data.product.id)) return { data: null, status: 404 };
+  return result;
 });
+
+// Un perfume agrupado entre tiendas responde también a los ids de cada tienda
+// (aliases). Se redirige al id principal, el del sitemap, para que Google vea
+// una sola URL por perfume.
+function redirectAlias(id: string, data: ProductDetailResult) {
+  if (data.product.id !== id) permanentRedirect(`/perfumes/${encodeURIComponent(data.product.id)}`);
+}
 
 export async function generateMetadata({
   params,
@@ -56,6 +101,7 @@ export async function generateMetadata({
   // Producto inexistente, o una persona con el backend despertando: la ficha
   // reintenta en el navegador y no se indexa.
   if (!data) return { title: "Detalle de perfume", robots: { index: false } };
+  redirectAlias(id, data);
 
   const { product, minPrice } = data;
   const title = `${product.brand} ${product.name}`.trim();
@@ -142,12 +188,14 @@ export default async function PerfumePage({
   const monetizable = Boolean(data && productStoreCount(data) >= MIN_INDEXED_STORES);
 
   if (status === 404) notFound();
+  if (data) redirectAlias(id, data);
   if (!data && await isCrawler()) {
     throw new Error(`Backend no disponible al renderizar /perfumes/${id} (status ${status})`);
   }
 
+  // Enlaces antiguos con ?back= (los nuevos no lo llevan; ver catalogReturn).
   // Validar que backHref apunte al mismo dominio (evitar open redirect)
-  let backHref = "/dashboard";
+  let backHref: string | undefined;
   if (back) {
     try {
       const decoded = decodeURIComponent(back);

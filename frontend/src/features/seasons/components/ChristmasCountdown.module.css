@@ -1,0 +1,81 @@
+/* Cuenta regresiva de la diapositiva navideña: fichas de papel crema sobre
+   el banner oscuro, con el número en rojo navideño y un borde dorado. */
+.wrap {
+  display: grid;
+  gap: 10px;
+  margin-top: 22px;
+}
+
+.caption {
+  color: #f0c96a;
+  font-size: .78rem;
+  font-weight: 700;
+  letter-spacing: .14em;
+  text-transform: uppercase;
+}
+
+.countdown {
+  display: flex;
+  gap: 10px;
+}
+
+.countdown div {
+  display: flex;
+  flex-direction: column-reverse;
+  align-items: center;
+  gap: 4px;
+  min-width: 68px;
+  border: 1px solid rgb(var(--gold-rgb) / 60%);
+  border-radius: 14px;
+  background: radial-gradient(circle at 50% 0%, #fffaf2 0%, #efe4d3 85%);
+  padding: 10px 8px 8px;
+  box-shadow: 0 8px 20px rgb(0 0 0 / 28%), inset 0 -3px 0 rgb(192 57 43 / 18%);
+}
+
+.countdown dd {
+  color: #b3261e;
+  font-family: var(--font-display);
+  font-size: clamp(1.6rem, 2.6vw, 2.1rem);
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.countdown dt {
+  color: #6b5a44;
+  font-size: .66rem;
+  font-weight: 700;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+}
+
+.today {
+  margin-top: 22px;
+  color: #f0c96a;
+  font-family: var(--font-display);
+  font-size: 1.4rem;
+  font-weight: 700;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .countdown div { animation: rise .7s cubic-bezier(.2, .7, .2, 1) both; }
+  .countdown div:nth-child(2) { animation-delay: .06s; }
+  .countdown div:nth-child(3) { animation-delay: .12s; }
+  .countdown div:nth-child(4) { animation-delay: .18s; }
+  .countdown div:last-child dd { animation: tick 1s ease-in-out infinite; }
+}
+
+@keyframes rise {
+  from { opacity: 0; transform: translateY(14px); }
+  to { opacity: 1; transform: none; }
+}
+
+@keyframes tick {
+  0%, 100% { transform: none; }
+  12% { transform: scale(1.08); }
+}
+
+@media (max-width: 600px) {
+  .countdown { gap: 6px; }
+  .countdown div { min-width: 0; flex: 1; padding: 8px 4px 6px; }
+}

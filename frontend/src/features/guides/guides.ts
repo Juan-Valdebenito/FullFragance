@@ -25,6 +25,8 @@ export type GuideSection = {
 export type Guide = {
   slug: string;
   title: string;
+  /** Nombre corto para enlaces internos (footer, home). */
+  shortTitle: string;
   description: string;
   /** Fecha ISO (AAAA-MM-DD). */
   published: string;
@@ -39,6 +41,7 @@ export const GUIDE_AUTHORS = ["Benjamín Cantero", "Juan Pablo Valdebenito"];
 export const GUIDES: Guide[] = [
   {
     slug: "perfumes-arabes-en-chile",
+    shortTitle: "Perfumes árabes en Chile",
     title: "Perfumes árabes en Chile: marcas, precios y cómo comparar antes de comprar",
     description:
       "Qué marcas de perfumería árabe se venden en Chile, por qué el mismo frasco cambia tanto de precio entre tiendas y cómo encontrar la oferta real.",
@@ -94,6 +97,7 @@ export const GUIDES: Guide[] = [
   },
   {
     slug: "edt-edp-parfum-diferencias",
+    shortTitle: "EDT, EDP o Parfum",
     title: "EDT, EDP o Parfum: qué significa cada concentración y cuál conviene",
     description:
       "Las diferencias entre Eau de Toilette, Eau de Parfum, Parfum y colonia, cómo influyen en la duración y en el precio, y por qué no conviene compararlas entre sí.",
@@ -149,6 +153,7 @@ export const GUIDES: Guide[] = [
   },
   {
     slug: "como-saber-si-un-perfume-es-original",
+    shortTitle: "Cómo saber si es original",
     title: "Cómo saber si un perfume es original antes de comprarlo",
     description:
       "Señales para reconocer un perfume original en Chile: dónde comprar, qué revisar en el envase, cuándo desconfiar de un precio y qué son testers y decants.",
@@ -198,6 +203,7 @@ export const GUIDES: Guide[] = [
   },
   {
     slug: "perfumes-para-el-verano",
+    shortTitle: "Perfumes para el verano",
     title: "Perfumes para el verano: qué familias olfativas funcionan con calor",
     description:
       "Qué tipo de perfume conviene con calor, por qué los cítricos y acuáticos son tan populares en verano y cómo comparar precios de los clásicos de la temporada.",
@@ -244,6 +250,7 @@ export const GUIDES: Guide[] = [
   },
   {
     slug: "perfumes-de-nicho-en-chile",
+    shortTitle: "Perfumes de nicho",
     title: "Perfumes de nicho en Chile: qué son y cómo comparar sus precios",
     description:
       "Qué diferencia a un perfume de nicho de uno de diseñador, qué casas de nicho se venden en Chile y por qué conviene comparar antes de comprar uno.",
@@ -284,6 +291,7 @@ export const GUIDES: Guide[] = [
   },
   {
     slug: "perfumes-arabes-inspirados-en-disenador",
+    shortTitle: "Árabes inspirados en diseñador",
     title: "Perfumes árabes inspirados en perfumes de diseñador y nicho",
     description:
       "Qué son los perfumes árabes 'inspirados en' otros más caros, ejemplos que la comunidad compara con frecuencia y qué esperar de ellos antes de comprar.",
@@ -331,6 +339,7 @@ export const GUIDES: Guide[] = [
   },
   {
     slug: "tiendas-de-perfumes-en-chile",
+    shortTitle: "Tiendas de perfumes en Chile",
     title: "Tiendas de perfumes en Chile: multitiendas, farmacias y perfumerías especializadas",
     description:
       "Diferencias entre comprar perfume en una multitienda, una farmacia o una perfumería especializada en Chile, y qué revisar en cada caso además del precio.",
@@ -374,6 +383,7 @@ export const GUIDES: Guide[] = [
   },
   {
     slug: "notas-olfativas-salida-corazon-fondo",
+    shortTitle: "Notas olfativas",
     title: "Notas olfativas: cómo entender la salida, el corazón y el fondo de un perfume",
     description:
       "Cómo leer la pirámide olfativa de un perfume, por qué el aroma cambia con las horas y qué información aportan realmente sus notas y familias.",
@@ -431,6 +441,7 @@ export const GUIDES: Guide[] = [
   },
   {
     slug: "cuanto-dura-un-perfume-y-como-aplicarlo",
+    shortTitle: "Cuánto dura un perfume",
     title: "Cuánto dura un perfume y cómo aplicarlo sin desperdiciarlo",
     description:
       "Qué factores cambian la duración y la proyección de una fragancia, cómo aplicarla y por qué más atomizaciones no siempre producen un mejor resultado.",
@@ -488,6 +499,7 @@ export const GUIDES: Guide[] = [
   },
   {
     slug: "como-elegir-un-perfume-para-regalo",
+    shortTitle: "Perfume para regalo",
     title: "Cómo elegir un perfume para regalo sin adivinar a ciegas",
     description:
       "Una guía práctica para regalar perfume: qué averiguar, cómo reducir el riesgo, cuándo elegir un set o un tamaño pequeño y qué revisar antes de pagar.",
@@ -551,6 +563,7 @@ export const GUIDES: Guide[] = [
   },
   {
     slug: "como-guardar-perfumes",
+    shortTitle: "Cómo guardar perfumes",
     title: "Cómo guardar perfumes para conservar mejor su aroma",
     description:
       "Dónde guardar los frascos, qué efecto tienen la luz y el calor, por qué el baño no es el lugar ideal y cuáles son las señales de un perfume alterado.",
@@ -603,6 +616,7 @@ export const GUIDES: Guide[] = [
   },
   {
     slug: "comparar-precio-por-ml-perfume",
+    shortTitle: "Precio por ml",
     title: "Precio por ml en perfumes: cómo comparar tamaños y ofertas",
     description:
       "Cómo calcular el precio por mililitro, cuándo un frasco grande conviene de verdad y qué revisar para no comparar tamaños, concentraciones o presentaciones distintas.",
@@ -661,6 +675,7 @@ export const GUIDES: Guide[] = [
   },
   {
     slug: "perfumes-de-hombre-baratos",
+    shortTitle: "Perfumes de hombre baratos",
     title: "Perfumes de hombre baratos que valen la pena en Chile",
     description:
       "Perfumes de hombre originales por menos de $20.000, $30.000 y $40.000: qué marcas aparecen en ese rango, qué revisar antes de comprar y dónde están más baratos hoy.",
@@ -720,6 +735,7 @@ export const GUIDES: Guide[] = [
   },
   {
     slug: "perfumes-de-mujer-baratos",
+    shortTitle: "Perfumes de mujer baratos",
     title: "Perfumes de mujer baratos que valen la pena en Chile",
     description:
       "Perfumes de mujer originales por menos de $20.000, $30.000 y $40.000: qué marcas hay en ese rango, cómo elegir según el estilo y dónde están más baratos hoy.",
@@ -777,6 +793,7 @@ export const GUIDES: Guide[] = [
   },
   {
     slug: "perfumes-lattafa-en-chile",
+    shortTitle: "Perfumes Lattafa",
     title: "Perfumes Lattafa en Chile: los más vendidos y dónde comprarlos más baratos",
     description:
       "Khamrah, Yara, Asad y más: qué perfumes Lattafa se venden en Chile, por qué cambian tanto de precio entre tiendas y cómo distinguir sus muchas versiones.",
@@ -831,6 +848,7 @@ export const GUIDES: Guide[] = [
   },
   {
     slug: "sets-de-perfume-cuando-conviene",
+    shortTitle: "Sets de perfume",
     title: "Sets de perfume: cuándo conviene comprarlos en vez del frasco solo",
     description:
       "Qué trae un set o estuche de perfume, cómo calcular si sale más barato que el frasco solo y por qué son una buena opción para regalar en Navidad.",

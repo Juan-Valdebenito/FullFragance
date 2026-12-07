@@ -1,5 +1,5 @@
 "use client";
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState, useSyncExternalStore } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { api, ApiError, productImageCandidates } from "@/shared/api/client";
@@ -7,6 +7,7 @@ import type { ApiPrice, Comparison, PriceHistoryPoint, ProductDetailResult, Stor
 import { BrandIcon } from "@/shared/components/BrandIcon";
 import { Icon } from "@/shared/components/Icon";
 import { useImageFallback } from "@/shared/hooks/useImageFallback";
+import { readCatalogReturn } from "@/shared/navigation/catalogReturn";
 import { FavoriteButton } from "./FavoriteButton";
 import styles from "./ProductDetail.module.css";
 
@@ -201,15 +202,21 @@ function PriceHistory({ history, storeHistory = [], prices = [] }: { history: Pr
 interface ProductDetailProps {
   productId: string;
   /**
-   * URL de vuelta al catálogo (incluye página y filtros activos).
-   * Si no se pasa, vuelve a /dashboard sin estado.
+   * URL de vuelta al catálogo desde un enlace antiguo con ?back=.
+   * Si no se pasa, usa el filtro recordado en sessionStorage o /dashboard.
    */
   backHref?: string;
   /** Datos pedidos en el servidor. Sin ellos, el componente los pide en el navegador. */
   initialResult?: ProductDetailResult | null;
 }
 
-export function ProductDetail({ productId, backHref = "/dashboard", initialResult = null }: ProductDetailProps) {
+const noSubscription = () => () => {};
+
+export function ProductDetail({ productId, backHref: backHrefProp, initialResult = null }: ProductDetailProps) {
+  // Sin ?back= (enlaces nuevos) se usa el filtro recordado al salir del
+  // catálogo. sessionStorage no existe en el servidor: ahí vale /dashboard.
+  const rememberedBack = useSyncExternalStore(noSubscription, () => readCatalogReturn("/dashboard"), () => "/dashboard");
+  const backHref = backHrefProp ?? rememberedBack;
   const [result, setResult] = useState<ProductDetailResult | null>(initialResult);
   const [error, setError] = useState("");
   const [similar, setSimilar] = useState<Comparison[]>([]);

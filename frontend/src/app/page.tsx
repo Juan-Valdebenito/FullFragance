@@ -3,6 +3,8 @@ import Link from "next/link";
 import { Footer } from "@/shared/components/Footer";
 import { Header } from "@/shared/components/Header";
 import { Icon } from "@/shared/components/Icon";
+import { GUIDES } from "@/features/guides/guides";
+import { LinkRail, type LinkRailItem } from "@/features/catalog/components/LinkRail";
 import { LandingFeatured } from "@/features/catalog/components/LandingFeatured";
 import { DealOfDay } from "@/features/catalog/components/DealOfDay";
 import { PriceDrops } from "@/features/catalog/components/PriceDrops";
@@ -35,7 +37,7 @@ async function homeData() {
   return { features };
 }
 
-const categories = [
+const categories: LinkRailItem[] = [
   { label: "Diseñador", text: "Dior, Chanel, Versace", href: "/dashboard?segment=designer", icon: "compass" as const },
   { label: "Nicho", text: "Xerjoff, Creed, Mancera", href: "/dashboard?segment=niche", icon: "tree" as const },
   { label: "Árabes", text: "Lattafa, Armaf, Afnan", href: "/dashboard?segment=arabic", icon: "flower" as const },
@@ -91,22 +93,14 @@ export default async function HomePage() {
           </ul>
         </section>
 
-        <section className={`container ${styles.section}`} aria-labelledby="categories-title">
-          <div className={styles.sectionHead}>
-            <h2 id="categories-title">Explora por categoría</h2>
-          </div>
-          <ul className={styles.categoryGrid}>
-            {categories.map(category => (
-              <li key={category.label}>
-                <Link href={category.href} className={styles.categoryCard}>
-                  <span className={styles.categoryIcon}><Icon name={category.icon} size={24} /></span>
-                  <strong>{category.label}</strong>
-                  <small>{category.text}</small>
-                </Link>
-              </li>
-            ))}
-          </ul>
-        </section>
+        <LinkRail id="categories-title" title="Explora por categoría" items={categories} />
+
+        <LinkRail
+          id="home-guides-title"
+          title="Guías para comprar mejor"
+          link={{ href: "/guias", label: "Ver guías" }}
+          items={GUIDES.map(guide => ({ href: `/guias/${guide.slug}`, label: guide.shortTitle }))}
+        />
 
         <LandingFeatured />
 

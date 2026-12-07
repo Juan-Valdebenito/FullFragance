@@ -133,7 +133,8 @@
 
 .particles[data-kind="snow"] .particle {
   border-radius: 50%;
-  background: radial-gradient(circle, var(--snow-color) 0%, transparent 75%);
+  /* Núcleo sólido y borde difuso: se lee como copo y no como mancha. */
+  background: radial-gradient(circle, var(--snow-color) 0 40%, transparent 72%);
 }
 
 .particles[data-kind="confetti"] .particle {

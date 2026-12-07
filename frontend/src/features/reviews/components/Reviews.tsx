@@ -3,12 +3,12 @@
 import { FormEvent, useEffect, useState } from "react";
 import { ApiError, api } from "@/shared/api/client";
 import type { Review } from "@/shared/api/types";
+import { ReviewCarousel } from "./ReviewCarousel";
 import styles from "./Reviews.module.css";
 
 const NAME_MAX = 40;
 const BODY_MIN = 10;
 const BODY_MAX = 600;
-const dateFormat = new Intl.DateTimeFormat("es-CL", { month: "long", year: "numeric" });
 
 type Status = { kind: "idle" | "sending" | "sent" | "error"; message?: string };
 
@@ -73,20 +73,7 @@ export function Reviews() {
         <p className={styles.empty} role="status">Cargando reseñas…</p>
       ) : reviews.length ? (
         // Cada reseña es una mouillette: la tira de papel con que se prueba un perfume.
-        <ul className={styles.list}>
-          {reviews.map(review => (
-            <li key={review.id} className={styles.strip}>
-              <blockquote>{review.body}</blockquote>
-              <footer>
-                <span className={styles.monogram} aria-hidden="true">{review.name.trim().charAt(0).toUpperCase()}</span>
-                <span>
-                  <strong>{review.name}</strong>
-                  <time dateTime={review.createdAt}>{dateFormat.format(new Date(review.createdAt))}</time>
-                </span>
-              </footer>
-            </li>
-          ))}
-        </ul>
+        <ReviewCarousel reviews={reviews} />
       ) : (
         <div className={styles.empty}>
           <div className={styles.fan} aria-hidden="true">

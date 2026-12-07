@@ -16,7 +16,7 @@
 
   /* Nieve decorativa: blanco puro es invisible sobre un fondo claro, así que
      en tema claro usa un tono gris-azulado y en los oscuros sí es blanco. */
-  --snow-color:       rgb(130 145 165 / 60%);
+  --snow-color:       rgb(120 138 160 / 80%);
 
   /* Text */
   --on-surface:       #1a1c1c;
@@ -149,7 +149,7 @@
   --border-gold:      rgb(var(--gold-rgb) / 24%);
   --surface-inverse:  #0e0c0b;
   --surface-warm:     linear-gradient(145deg, #23201d 0%, #1c1917 100%);
-  --snow-color:       rgb(255 255 255 / 70%);
+  --snow-color:       rgb(255 255 255 / 85%);
   --skeleton-base:    #262320;
   --skeleton-shine:   #2e2925;
   --tile:             #f1e9de;
@@ -207,7 +207,7 @@
   --border-gold:      rgb(var(--gold-rgb) / 26%);
   --surface-inverse:  #111111;
   --surface-warm:     linear-gradient(145deg, #141414 0%, #0a0a0a 100%);
-  --snow-color:       rgb(255 255 255 / 75%);
+  --snow-color:       rgb(255 255 255 / 90%);
   --skeleton-base:    #161616;
   --skeleton-shine:   #222222;
   --tile:             #ececec;

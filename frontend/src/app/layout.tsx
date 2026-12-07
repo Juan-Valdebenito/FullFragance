@@ -65,6 +65,10 @@ export const metadata: Metadata = {
   },
 };
 
+// Mucha gente escribe el nombre separado o con la "r" de "fragrance". Google
+// usa alternateName para reconocer esas búsquedas como el nombre del sitio.
+const SITE_ALTERNATE_NAMES = ["Full Fragance", "FullFragrance", "Full Fragrance", "fullfragance.cl"];
+
 // Datos de la organización y del sitio para todos los resultados de Google;
 // SearchAction habilita el cuadro de búsqueda del sitio en los resultados.
 const siteStructuredData = JSON.stringify([
@@ -72,6 +76,7 @@ const siteStructuredData = JSON.stringify([
     "@context": "https://schema.org",
     "@type": "Organization",
     name: "FullFragance",
+    alternateName: SITE_ALTERNATE_NAMES,
     url: SITE_URL,
     logo: `${SITE_URL}/logo.jpeg`,
     email: "fullfragance67@gmail.com",
@@ -81,12 +86,14 @@ const siteStructuredData = JSON.stringify([
       { "@type": "Person", name: "Juan Pablo Valdebenito" },
     ],
     address: { "@type": "PostalAddress", addressLocality: "Temuco", addressCountry: "CL" },
+    sameAs: ["https://www.instagram.com/fullfragance67/"],
   },
   {
     "@context": "https://schema.org",
     "@type": "WebSite",
     name: "FullFragance",
-    url: SITE_URL,
+    alternateName: SITE_ALTERNATE_NAMES,
+    url: `${SITE_URL}/`,
     inLanguage: "es-CL",
     potentialAction: {
       "@type": "SearchAction",

@@ -8,6 +8,7 @@ import type { ApiProduct, TrendingPerfume } from "@/shared/api/types";
 import { BrandIcon } from "@/shared/components/BrandIcon";
 import { Icon } from "@/shared/components/Icon";
 import { useSeason } from "@/features/seasons/SeasonContext";
+import { ChristmasCountdown } from "@/features/seasons/components/ChristmasCountdown";
 import { SeasonScene } from "@/features/seasons/components/SeasonScene";
 import { BLACK_FRIDAY_TITLE, BlackFridayCopy, BlackFridayVisual, useBlackFriday } from "@/features/promo/components/BlackFridayPromo";
 import { loadDeals, loadSegment } from "../domain/homeData";
@@ -115,6 +116,7 @@ export function HeroBanner() {
                   {/* El h1 de la página sigue siendo el mensaje principal, aunque no sea la primera diapositiva */}
                   {slide.id === "brand" ? <h1>{slide.title}</h1> : <h2>{slide.title}</h2>}
                   <p>{slide.text}</p>
+                  {slide.id === "season-navidad" && <ChristmasCountdown />}
                   <Link className={styles.slideCta} href={slide.href}>{slide.cta} <Icon name="arrow" size={18} /></Link>
                 </>
               )}

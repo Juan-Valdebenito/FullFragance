@@ -9,6 +9,8 @@ import styles from "./SeasonalDecor.module.css";
 
 const FIGURE_COUNT = 24;
 const PARTICLE_COUNT = 22;
+// La nieve es más chica y clara que el resto: necesita más copos para notarse.
+const SNOW_COUNT = 36;
 
 /** Toda la decoración global de la temporada activa (o nada). */
 export function SeasonalDecor() {
@@ -80,7 +82,7 @@ function Garland({ season }: { season: Season }) {
 
 // Posiciones y tiempos fijos (no aleatorios en cada render) para que no
 // "salten" de lugar cada vez que el componente se vuelve a montar.
-const PARTICLES = Array.from({ length: PARTICLE_COUNT }, (_, index) => ({
+const PARTICLES = Array.from({ length: SNOW_COUNT }, (_, index) => ({
   left: `${(index * 37 + 11) % 100}%`,
   size: 5 + ((index * 7) % 9),
   duration: 14 + ((index * 5) % 12),
@@ -93,9 +95,9 @@ const PARTICLES = Array.from({ length: PARTICLE_COUNT }, (_, index) => ({
 function Particles({ kind, colors }: { kind: ParticleKind; colors: string[] }) {
   return (
     <div className={styles.particles} data-kind={kind} aria-hidden="true">
-      {PARTICLES.map((particle, index) => {
+      {PARTICLES.slice(0, kind === "snow" ? SNOW_COUNT : PARTICLE_COUNT).map((particle, index) => {
         // Corazones, pétalos y hojas se ven mejor un poco más grandes que la nieve.
-        const size = kind === "snow" ? particle.size : particle.size + 5;
+        const size = kind === "snow" ? particle.size + 2 : particle.size + 5;
         return (
           <span
             key={index}
@@ -104,7 +106,7 @@ function Particles({ kind, colors }: { kind: ParticleKind; colors: string[] }) {
               left: particle.left,
               width: size,
               height: kind === "confetti" ? size * 1.6 : size,
-              opacity: particle.opacity,
+              opacity: kind === "snow" ? Math.min(1, particle.opacity + 0.2) : particle.opacity,
               animationDuration: `${particle.duration}s`,
               animationDelay: `${particle.delay}s`,
               ["--drift" as string]: `${particle.drift}px`,
