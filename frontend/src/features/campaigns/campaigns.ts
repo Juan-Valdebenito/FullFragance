@@ -151,7 +151,7 @@ export const CAMPAIGNS: Campaign[] = [
       paragraphs: ["Antes de comprar, revisa la ficha del perfume en FullFragance:"],
       list: [
         "Compara el precio de oferta con el de las otras tiendas el mismo día.",
-        "Mira si el precio actual es el más bajo de los últimos 90 días.",
+        "Mira si el precio actual es el más bajo de los últimos 30 días.",
         "Desconfía de descuentos de 70% u 80% en perfumes de diseñador en tiendas desconocidas.",
       ],
     },

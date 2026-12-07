@@ -11,10 +11,13 @@ const {
 } = require("../config/env");
 
 // El sitio de Preunic carga esta colección desde su API pública de búsqueda.
-// Se consulta sólo la categoría entregada por el usuario y a 24 ítems por
-// página, que es el tamaño de página que utiliza su propio listado.
+// Se consulta sólo la categoría de perfumes y a 24 ítems por página, que es el
+// tamaño de página que utiliza su propio listado. En diciembre de 2026 Preunic
+// renombró la categoría "perfumes-y-fragancias" a "perfume"; la antigua quedó
+// vacía, por eso se aceptan ambos nombres al validar.
 const PAGE_SIZE = 24;
-const PERFUME_CATEGORY_FILTER = "filterCategory:perfumes-y-fragancias";
+const PERFUME_CATEGORY_FILTER = "filterCategory:perfume";
+const COLLECTION_PATHS = new Set(["/t/perfume", "/t/perfumes-y-fragancias"]);
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 let lastRequestAt = 0;
 
@@ -23,8 +26,8 @@ function assertPreunicCollectionUrl(value) {
   if (url.protocol !== "https:" || !/(^|\.)preunic\.cl$/i.test(url.hostname)) {
     throw new Error("La URL debe pertenecer a https://preunic.cl.");
   }
-  if (url.pathname !== "/t/perfumes-y-fragancias" || url.search || url.hash) {
-    throw new Error("El scraper de Preunic sólo usa /t/perfumes-y-fragancias.");
+  if (!COLLECTION_PATHS.has(url.pathname) || url.search || url.hash) {
+    throw new Error("El scraper de Preunic sólo usa /t/perfume.");
   }
   return url.toString();
 }
@@ -106,7 +109,7 @@ function safeImageUrl(value) {
 }
 
 function isPerfumeProduct(item) {
-  return (item?.categories || []).some((category) => /perfumes?\s+y\s+fragancias?/i.test(String(category)));
+  return (item?.categories || []).some((category) => /^perfumes?(\s+y\s+fragancias?)?$/i.test(String(category).trim()));
 }
 
 function normalizeProduct(item) {

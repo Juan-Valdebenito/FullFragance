@@ -32,7 +32,7 @@ test("consulta la categoría de perfumes de Preunic con paginación", () => {
   assert.equal(url.hostname, "api.empathy.co");
   assert.equal(url.searchParams.get("rows"), "24");
   assert.equal(url.searchParams.get("start"), "48");
-  assert.deepEqual(url.searchParams.getAll("filter"), ["filterCategory:perfumes-y-fragancias"]);
+  assert.deepEqual(url.searchParams.getAll("filter"), ["filterCategory:perfume"]);
 });
 
 test("normaliza un perfume de la colección pública de Preunic", () => {
@@ -50,4 +50,10 @@ test("normaliza un perfume de la colección pública de Preunic", () => {
 
 test("descarta productos fuera de la categoría de perfumes", () => {
   assert.throws(() => normalizeProduct({ ...payload.catalog.content[0], categories: ["cuidado capilar"] }), /no es un perfume/);
+});
+
+test("acepta la categoría renombrada \"perfume\" de Preunic", () => {
+  const product = normalizeProduct({ ...payload.catalog.content[0], categories: ["perfume mujer", "eau de perfum mujer", "perfume"] });
+  assert.equal(product.sku, "595067");
+  assert.throws(() => normalizeProduct({ ...payload.catalog.content[0], categories: ["perfume mujer"] }), /no es un perfume/);
 });

@@ -1,4 +1,5 @@
 const { query, transaction } = require("./pgDatabase");
+const { priceHistoryRetentionDays } = require("../config/env");
 
 async function upsertProduct(product, run = query) {
   return upsertProducts([product], run);
@@ -82,7 +83,7 @@ async function upsertProducts(products, run) {
   }
 }
 
-async function listPriceHistory(source, sku, days = 180) {
+async function listPriceHistory(source, sku, days = priceHistoryRetentionDays) {
   const result = await query(
     `SELECT source, sku, observed_on::text AS date, price, currency, available,
       observed_at AS "observedAt"
@@ -102,7 +103,7 @@ async function listPriceHistory(source, sku, days = 180) {
 // Precio de referencia por oferta para detectar bajas históricas: mediana y
 // mínimo del último precio de cada día, excluyendo los días más recientes para
 // que la propia rebaja no contamine la referencia.
-async function listPriceStats({ days = 90, excludeRecentDays = 3, minDays = 7, maxPrice = 3000000 } = {}) {
+async function listPriceStats({ days = priceHistoryRetentionDays, excludeRecentDays = 3, minDays = 7, maxPrice = 3000000 } = {}) {
   const result = await query(
     `WITH daily AS (
        SELECT source, sku, observed_on, price
@@ -161,6 +162,21 @@ async function replaceProducts(source, products) {
       await upsertProducts(products.slice(offset, offset + BATCH_SIZE), run);
     }
   });
+  // Cada sincronización completa recorta el historial de su tienda: sólo se
+  // conservan los últimos días configurados para no saturar la base.
+  try {
+    await purgePriceHistory(source);
+  } catch (error) {
+    console.error(`[price-history] No se pudo recortar el historial de ${source}:`, error.message);
+  }
 }
 
-module.exports = { upsertProduct, listProducts, replaceProducts, listPriceHistory, listPriceStats };
+async function purgePriceHistory(source, days = priceHistoryRetentionDays) {
+  const result = await query(
+    `DELETE FROM price_history WHERE source = $1 AND observed_on < CURRENT_DATE - $2::integer`,
+    [source, days]
+  );
+  return result.rowCount || 0;
+}
+
+module.exports = { upsertProduct, listProducts, replaceProducts, listPriceHistory, listPriceStats, purgePriceHistory };

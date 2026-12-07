@@ -560,7 +560,7 @@ function memoryQuery(text, params = []) {
   if (sql.includes("FROM price_history WHERE source = $1 AND sku = $2")) {
     const [source, sku, days] = params;
     const cutoff = new Date();
-    cutoff.setUTCDate(cutoff.getUTCDate() - Number(days || 180));
+    cutoff.setUTCDate(cutoff.getUTCDate() - Number(days || 30));
     return {
       rows: Array.from([...memoryStore.priceHistory.values()]
         .filter((entry) => entry.source === source && entry.sku === sku && new Date(entry.observed_on) >= cutoff)
@@ -605,6 +605,21 @@ function memoryQuery(text, params = []) {
       rows.push({ source, sku, refPrice, minPrice: sorted[0], days: sorted.length });
     }
     return { rows };
+  }
+  if (sql.includes("DELETE FROM price_history WHERE source = $1")) {
+    const [source, days] = params;
+    const cutoff = new Date();
+    cutoff.setUTCDate(cutoff.getUTCDate() - Number(days));
+    const cutoffKey = cutoff.toISOString().slice(0, 10);
+    let rowCount = 0;
+    for (const [key, entry] of memoryStore.priceHistory) {
+      if (entry.source === source && String(entry.observed_on).slice(0, 10) < cutoffKey) {
+        memoryStore.priceHistory.delete(key);
+        rowCount += 1;
+      }
+    }
+    if (rowCount) savePersistentFallback();
+    return { rows: [], rowCount };
   }
   if (sql.includes("INSERT INTO price_history")) {
     const rows = [];

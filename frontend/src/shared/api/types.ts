@@ -37,11 +37,11 @@ export type PriceDrop = {
   deal: ApiProduct;
   /** Precio actual en la tienda con la mayor baja */
   price: number;
-  /** Precio habitual: mediana de los últimos 90 días */
+  /** Precio habitual: mediana de los últimos 30 días */
   refPrice: number;
   savings: number;
   dropPct: number;
-  /** El precio actual iguala o mejora el mínimo de los últimos 90 días */
+  /** El precio actual iguala o mejora el mínimo de los últimos 30 días */
   isLowest: boolean;
   source: string;
   historyDays: number;

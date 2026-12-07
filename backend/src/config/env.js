@@ -166,6 +166,9 @@ module.exports = {
     process.env.ABC_SITEMAP_INDEX_URL ||
     "https://www.abc.cl/sitemap_index.xml",
   abcSitemapCacheTtlMs: Number(process.env.ABC_SITEMAP_CACHE_TTL_MS || 900000),
+  // Días de historial de precios que se guardan y se muestran. Lo más antiguo
+  // se borra en cada sincronización para no saturar la base.
+  priceHistoryRetentionDays: Math.max(7, Number(process.env.PRICE_HISTORY_RETENTION_DAYS || 30)),
   preunicUserAgent:
     process.env.PREUNIC_USER_AGENT ||
     "FullFragranceCatalogBot/1.0 (+catalog comparison; contact: admin@fullfragrance.local)",
@@ -175,7 +178,7 @@ module.exports = {
   preunicFixtureDir: process.env.PREUNIC_FIXTURE_DIR || "",
   preunicPerfumesUrl:
     process.env.PREUNIC_PERFUMES_URL ||
-    "https://preunic.cl/t/perfumes-y-fragancias",
+    "https://preunic.cl/t/perfume",
   preunicCatalogApiUrl:
     process.env.PREUNIC_CATALOG_API_URL ||
     "https://api.empathy.co/search/v1/query/preunic/browse",

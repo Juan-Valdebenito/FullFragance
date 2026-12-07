@@ -14,7 +14,7 @@ function toRailItem({ deal, price, refPrice, dropPct, isLowest }: PriceDrop): Ra
     // El tachado es el precio habitual del perfume, no el de otra tienda.
     oldPrice: refPrice,
     savingsPct: dropPct,
-    note: isLowest ? "Precio más bajo en 90 días" : "Bajo su precio habitual",
+    note: isLowest ? "Precio más bajo en 30 días" : "Bajo su precio habitual",
   };
 }
 
