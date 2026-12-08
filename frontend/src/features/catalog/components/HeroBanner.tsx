@@ -3,8 +3,8 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
-import { api, productImageCandidates } from "@/shared/api/client";
-import type { ApiProduct, TrendingPerfume } from "@/shared/api/types";
+import { productImageCandidates } from "@/shared/api/client";
+import type { ApiProduct } from "@/shared/api/types";
 import { BrandIcon } from "@/shared/components/BrandIcon";
 import { Icon } from "@/shared/components/Icon";
 import { useSeason } from "@/features/seasons/SeasonContext";
@@ -15,31 +15,12 @@ import { loadDeals, loadSegment } from "../domain/homeData";
 import styles from "@/app/home.module.css";
 
 const ROTATION_MS = 6500;
-// El ranking se recalcula con las vistas de fichas de producto: cada par de
-// minutos alcanza para que se note el cambio sin golpear la API de más.
-const TRENDING_REFRESH_MS = 120_000;
 
 type Slide = { id: string; title: string; text: string; cta: string; href: string };
 
 // La campaña de Black Friday ocupa la primera diapositiva mientras dura y se
 // retira sola cuando termina el evento.
 const BLACK_FRIDAY_SLIDE: Slide = { id: "black-friday", title: BLACK_FRIDAY_TITLE, text: "", cta: "", href: "/dashboard?sort=savings" };
-
-// Ranking en vivo de perfumes más vistos durante el Cyber; se retira junto
-// con la campaña y mientras no haya suficientes vistas todavía.
-const CYBER_TOP_SLIDE: Slide = { id: "cyber-top", title: "Lo más visto de este Cyber", text: "", cta: "", href: "/dashboard?sort=savings" };
-
-function useTrendingCyber() {
-  const [trending, setTrending] = useState<TrendingPerfume[]>([]);
-  useEffect(() => {
-    let cancelled = false;
-    const load = () => api.trendingCyber().then(result => { if (!cancelled) setTrending(result); }).catch(() => undefined);
-    load();
-    const timer = window.setInterval(load, TRENDING_REFRESH_MS);
-    return () => { cancelled = true; window.clearInterval(timer); };
-  }, []);
-  return trending;
-}
 
 const SLIDES: Slide[] = [
   { id: "brand", title: "Compara perfumes originales en las tiendas de Chile", text: "El mismo perfume, ordenado de más barato a más caro.", cta: "Abrir comparador", href: "/dashboard" },
@@ -70,15 +51,10 @@ export function HeroBanner() {
   const [reducedMotion, setReducedMotion] = useState(false);
   const photos = useSlidePhotos();
   const blackFriday = useBlackFriday();
-  const trending = useTrendingCyber();
-  // Antes de que empiece el Cyber no hay vistas que mostrar y, si ya terminó,
-  // el ranking se retira junto con el resto de la campaña.
-  const showTrending = blackFriday.phase !== "over" && trending.length >= 3;
   // La festividad activa (si hay) abre el carrusel con su saludo.
   const { season } = useSeason();
   const seasonSlides = season ? [{ id: `season-${season.id}`, ...season.slide }, ...SLIDES] : SLIDES;
-  const baseSlides = showTrending ? [CYBER_TOP_SLIDE, ...seasonSlides] : seasonSlides;
-  const slides = blackFriday.phase === "over" ? baseSlides : [BLACK_FRIDAY_SLIDE, ...baseSlides];
+  const slides = blackFriday.phase === "over" ? seasonSlides : [BLACK_FRIDAY_SLIDE, ...seasonSlides];
   const total = slides.length;
 
   // Si la campaña termina con el banner abierto, la lista se acorta.
@@ -109,8 +85,6 @@ export function HeroBanner() {
               <span className={styles.slideBar} aria-hidden="true" />
               {slide.id === BLACK_FRIDAY_SLIDE.id ? (
                 <BlackFridayCopy state={blackFriday} />
-              ) : slide.id === CYBER_TOP_SLIDE.id ? (
-                <TrendingCyberCopy trending={trending} />
               ) : (
                 <>
                   {/* El h1 de la página sigue siendo el mensaje principal, aunque no sea la primera diapositiva */}
@@ -125,7 +99,7 @@ export function HeroBanner() {
               ? <BlackFridayVisual state={blackFriday} />
               : season && slide.id === `season-${season.id}`
               ? <SeasonScene id={season.id} />
-              : <SlideVisual products={slide.id === CYBER_TOP_SLIDE.id ? trending.map(entry => entry.product) : (photos[slide.id] ?? [])} eager={index === 0} />}
+              : <SlideVisual products={photos[slide.id] ?? []} eager={index === 0} />}
           </article>
         ))}
       </div>
@@ -138,24 +112,6 @@ export function HeroBanner() {
         <button type="button" className={styles.bannerArrow} onClick={() => go(active + 1)} aria-label="Destacado siguiente"><Icon name="arrow" size={18} /></button>
       </div>
     </section>
-  );
-}
-
-function TrendingCyberCopy({ trending }: { trending: TrendingPerfume[] }) {
-  return (
-    <>
-      <h2>{CYBER_TOP_SLIDE.title}</h2>
-      <p>Esto es lo que más está comparando la gente ahora mismo en el Cyber.</p>
-      <ol className={styles.trendingList}>
-        {trending.slice(0, 5).map((entry, index) => (
-          <li key={entry.product.id}>
-            <span className={styles.trendingRank}>{index + 1}</span>
-            <span className={styles.trendingName}>{entry.product.brand} {entry.product.name}</span>
-          </li>
-        ))}
-      </ol>
-      <Link className={styles.slideCta} href={CYBER_TOP_SLIDE.href}>Ver catálogo completo <Icon name="arrow" size={18} /></Link>
-    </>
   );
 }
 

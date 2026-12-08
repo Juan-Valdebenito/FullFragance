@@ -90,43 +90,6 @@
   background: radial-gradient(circle at 76% 60%, rgb(247 127 0 / .34), transparent 40%), radial-gradient(circle at 84% 20%, rgb(123 44 191 / .3), transparent 40%);
 }
 
-.slide[data-slide="cyber-top"] {
-  background: radial-gradient(circle at 78% 44%, rgb(184 59 50 / .28), transparent 42%), linear-gradient(115deg, transparent 50%, rgb(var(--gold-rgb) / .1));
-}
-
-.trendingList {
-  display: grid;
-  gap: 8px;
-  max-width: 34ch;
-  margin-top: 18px;
-}
-
-.trendingList li {
-  display: flex;
-  align-items: baseline;
-  gap: 10px;
-  /* Sin esto, el elemento flex no se encoge bajo el ancho de su contenido y
-     el nombre largo empuja el layout fuera de la pantalla en vez de cortarse. */
-  min-width: 0;
-}
-
-.trendingRank {
-  flex: none;
-  color: var(--gold);
-  font-family: var(--font-display);
-  font-weight: 700;
-}
-
-.trendingName {
-  flex: 1;
-  min-width: 0;
-  overflow: hidden;
-  color: rgb(247 241 232 / 88%);
-  font-size: .98rem;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
 .slideActive {
   z-index: 1;
   opacity: 1;

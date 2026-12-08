@@ -46,7 +46,6 @@ export type PriceDrop = {
   source: string;
   historyDays: number;
 };
-export type TrendingPerfume = { product: ApiProduct; views: number };
 export type ApiPrice = { storeId: string; storeName: string; price: number; available?: boolean; productUrl?: string };
 export type PriceHistoryPoint = { date: string; minPrice: number; maxPrice: number; storeName: string; available: boolean };
 export type StorePriceHistoryPoint = { date: string; price: number; storeId: string; storeName: string; available: boolean };

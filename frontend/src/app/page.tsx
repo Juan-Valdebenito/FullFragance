@@ -8,7 +8,6 @@ import { LinkRail, type LinkRailItem } from "@/features/catalog/components/LinkR
 import { LandingFeatured } from "@/features/catalog/components/LandingFeatured";
 import { DealOfDay } from "@/features/catalog/components/DealOfDay";
 import { PriceDrops } from "@/features/catalog/components/PriceDrops";
-import { TrendingCyberRail } from "@/features/catalog/components/TrendingCyberRail";
 import { HeroBanner } from "@/features/catalog/components/HeroBanner";
 import { Reviews } from "@/features/reviews/components/Reviews";
 import { api } from "@/shared/api/client";
@@ -78,8 +77,6 @@ export default async function HomePage() {
             ))}
           </ul>
         </div>
-
-        <TrendingCyberRail />
 
         <DealOfDay />
 
