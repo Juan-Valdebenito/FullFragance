@@ -86,7 +86,7 @@ async function run(job) {
     saveStarted = Date.now();
     await replaceProducts(job.source, [...products.values()]);
     job.saveDurationMs = Date.now() - saveStarted;
-    invalidateCatalogCache();
+    invalidateCatalogCache(job.source);
     job.status = "completed";
   } catch (error) {
     job.status = "failed";

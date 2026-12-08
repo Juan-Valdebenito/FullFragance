@@ -1,5 +1,10 @@
+const { promisify } = require("util");
+const zlib = require("zlib");
 const { query, transaction } = require("./pgDatabase");
 const { priceHistoryRetentionDays } = require("../config/env");
+
+const gzip = promisify(zlib.gzip);
+const gunzip = promisify(zlib.gunzip);
 
 async function upsertProduct(product, run = query) {
   return upsertProducts([product], run);
@@ -27,8 +32,7 @@ function placeholders(count, width) {
   ).join(', ');
 }
 
-async function upsertProducts(products, run) {
-  const now = new Date().toISOString();
+async function upsertProducts(products, run, now = new Date().toISOString()) {
   
   await run(
     `INSERT INTO scraped_products (
@@ -130,6 +134,46 @@ async function listPriceStats({ days = priceHistoryRetentionDays, excludeRecentD
   }));
 }
 
+// listPriceStats() restricted to offers whose current price could be a drop.
+// computePriceDrops() only keeps offers 5-80 % below their reference price;
+// the margins here are slightly wider so rounding never drops a valid offer,
+// and the JS filter stays the source of truth. ~900 rows instead of ~22,000.
+async function listPriceDropCandidates({ days = priceHistoryRetentionDays, excludeRecentDays = 3, minDays = 7, maxPrice = 3000000 } = {}) {
+  const result = await query(
+    `WITH daily AS (
+       SELECT source, sku, observed_on, price
+       FROM price_history
+       WHERE observed_on >= CURRENT_DATE - $1::integer
+         AND observed_on < CURRENT_DATE - $2::integer
+         AND price < $4::integer
+     ), stats AS (
+       SELECT source, sku,
+         PERCENTILE_CONT(0.5) WITHIN GROUP (ORDER BY price) AS "refPrice",
+         MIN(price) AS "minPrice",
+         COUNT(*)::integer AS days
+       FROM daily
+       GROUP BY source, sku
+       HAVING COUNT(*) >= $3::integer
+     )
+     SELECT stats.source, stats.sku, stats."refPrice", stats."minPrice", stats.days
+     FROM stats
+     JOIN scraped_products current ON current.source = stats.source AND current.sku = stats.sku
+     WHERE current.available
+       AND current.price > 0
+       AND current.price < $4::integer
+       AND current.price <= stats."refPrice" * 0.96
+       AND current.price >= stats."refPrice" * 0.19`,
+    [days, excludeRecentDays, minDays, maxPrice]
+  );
+  return result.rows.map((row) => ({
+    source: row.source,
+    sku: row.sku,
+    refPrice: Math.round(Number(row.refPrice)),
+    minPrice: Number(row.minPrice),
+    days: Number(row.days),
+  }));
+}
+
 async function listProducts(source, limit = 10000) {
   const result = await query(
     `SELECT source, sku, brand, name, price, currency, presentation,
@@ -150,16 +194,131 @@ async function listProducts(source, limit = 10000) {
   });
 }
 
+// Same rows and order as listProducts(), but only the columns the merged
+// catalog reads. currency, first_seen_at, last_seen_at and the full raw_json
+// were downloaded on every catalog rebuild without being used (~1.5 MB of
+// ~15 MB per full load). raw_json only ever stores { mockPrice: true } or {},
+// so a boolean is enough to rebuild the same `raw` object.
+async function listCatalogProducts(source, limit = 10000) {
+  const result = await query(
+    `SELECT source, sku, brand, name, price, presentation,
+      image_url AS "imageUrl", available, product_url AS url, description,
+      COALESCE((raw_json->>'mockPrice')::boolean, false) AS "mockPrice"
+      FROM scraped_products WHERE source = $1
+      ORDER BY last_seen_at DESC, sku COLLATE "C" ASC LIMIT $2`,
+    [source, limit]
+  );
+  return result.rows.map(({ mockPrice, ...product }) => ({
+    ...product,
+    raw: mockPrice ? { mockPrice: true } : {},
+    available: Boolean(product.available),
+  }));
+}
+
+// A few bytes per store that change whenever its rows change: every write
+// path (replaceProducts, upsertProduct) sets last_seen_at to the write time,
+// and deletions only happen inside replaceProducts, which also inserts. Lets
+// the catalog cache notice writes made by another process (scripts/sync-store.js)
+// without downloading the catalog again. Epoch microseconds keep it independent
+// of the session time zone.
+const FINGERPRINT_SQL = `COUNT(*)::text || '|' || COALESCE((EXTRACT(EPOCH FROM MAX(last_seen_at)) * 1000000)::bigint::text, '')`;
+
+async function listCatalogFingerprints() {
+  const result = await query(
+    `SELECT source, ${FINGERPRINT_SQL} AS fingerprint FROM scraped_products GROUP BY source`
+  );
+  return new Map(result.rows.map((row) => [row.source, row.fingerprint]));
+}
+
+// The row listCatalogProducts() would return for a product saved by
+// upsertProducts(): same transformations, so a snapshot built from the
+// products just written equals what the database would send back.
+function catalogRow(product) {
+  return {
+    source: product.source,
+    sku: product.sku,
+    brand: product.brand || null,
+    name: product.name,
+    price: product.price == null ? null : Number(product.price),
+    presentation: product.presentation || null,
+    imageUrl: product.imageUrl || null,
+    available: Boolean(product.available),
+    url: product.url,
+    description: storedDescription(product.description),
+    raw: storedRaw(product.raw),
+  };
+}
+
+// Snapshot rows travel gzipped. bytea in pg's default text mode is hex (2x
+// the size) and pg's binary mode decodes the bytes as UTF-8, corrupting them,
+// so the server sends base64 without line breaks (1.33x). Returns null when
+// there is no snapshot for that exact fingerprint, so the caller falls back to
+// the real rows.
+async function readCatalogSnapshot(source, fingerprint) {
+  const result = await query(
+    `SELECT translate(encode(rows_gz, 'base64'), E'\\n', '') AS rows_gz
+     FROM catalog_snapshots WHERE source = $1 AND fingerprint = $2`,
+    [source, fingerprint]
+  );
+  const payload = result.rows?.[0]?.rows_gz;
+  if (!payload) return null;
+  return JSON.parse((await gunzip(Buffer.from(payload, "base64"))).toString("utf8"));
+}
+
+async function compressRows(rows) {
+  return gzip(Buffer.from(JSON.stringify(rows), "utf8"), { level: 9 });
+}
+
+async function writeCatalogSnapshot(source, fingerprint, rows, run = query) {
+  const payload = await compressRows(rows);
+  await run(
+    `INSERT INTO catalog_snapshots (source, fingerprint, rows_gz, updated_at)
+     VALUES ($1, $2, $3, now())
+     ON CONFLICT (source) DO UPDATE SET fingerprint = EXCLUDED.fingerprint, rows_gz = EXCLUDED.rows_gz, updated_at = EXCLUDED.updated_at`,
+    [source, fingerprint, payload]
+  );
+  return payload.length;
+}
+
 async function replaceProducts(source, products) {
   if (!source || products.some((product) => product.source !== source)) {
     throw new Error("La fuente de los productos no coincide con el catálogo a reemplazar.");
+  }
+  // A full sync writes every row with the same timestamp, so the catalog reads
+  // them back ordered by sku (byte order, COLLATE "C"). The snapshot holds
+  // exactly those rows in that order, so reloading this store does not need to
+  // download it back.
+  const now = new Date().toISOString();
+  let snapshot = null;
+  if (products.length) try {
+    const rows = products.map(catalogRow).sort((a, b) => Buffer.compare(Buffer.from(String(a.sku)), Buffer.from(String(b.sku))));
+    snapshot = await compressRows(rows);
+    console.info(`[catalog-snapshot] ${source}: ${rows.length} filas, ${Buffer.byteLength(JSON.stringify(rows))} B -> ${snapshot.length} B gzip`);
+  } catch (error) {
+    console.warn(`[catalog-snapshot] No se pudo comprimir ${source}:`, error.message);
   }
   // Borrar e insertar en una sola transacción: si el proceso se corta a mitad
   // de camino se conserva el catálogo anterior en vez de quedar a medias.
   await transaction(async (run) => {
     await run("DELETE FROM scraped_products WHERE source = $1", [source]);
     for (let offset = 0; offset < products.length; offset += BATCH_SIZE) {
-      await upsertProducts(products.slice(offset, offset + BATCH_SIZE), run);
+      await upsertProducts(products.slice(offset, offset + BATCH_SIZE), run, now);
+    }
+    if (!snapshot) return;
+    // Same transaction: the fingerprint is computed from the rows just written.
+    // A savepoint keeps a snapshot failure from undoing the sync itself.
+    await run("SAVEPOINT catalog_snapshot");
+    try {
+      await run(
+        `INSERT INTO catalog_snapshots (source, fingerprint, rows_gz, updated_at)
+         SELECT $1::text, ${FINGERPRINT_SQL}, $2::bytea, now() FROM scraped_products WHERE source = $1::text
+         ON CONFLICT (source) DO UPDATE SET fingerprint = EXCLUDED.fingerprint, rows_gz = EXCLUDED.rows_gz, updated_at = EXCLUDED.updated_at`,
+        [source, snapshot]
+      );
+      await run("RELEASE SAVEPOINT catalog_snapshot");
+    } catch (error) {
+      console.warn(`[catalog-snapshot] No se pudo guardar ${source}:`, error.message);
+      await run("ROLLBACK TO SAVEPOINT catalog_snapshot");
     }
   });
   // Cada sincronización completa recorta el historial de su tienda: sólo se
@@ -179,4 +338,4 @@ async function purgePriceHistory(source, days = priceHistoryRetentionDays) {
   return result.rowCount || 0;
 }
 
-module.exports = { upsertProduct, listProducts, replaceProducts, listPriceHistory, listPriceStats, purgePriceHistory };
+module.exports = { upsertProduct, listProducts, listCatalogProducts, listCatalogFingerprints, readCatalogSnapshot, writeCatalogSnapshot, catalogRow, replaceProducts, listPriceHistory, listPriceStats, listPriceDropCandidates, purgePriceHistory };

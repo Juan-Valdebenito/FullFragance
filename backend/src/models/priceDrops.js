@@ -1,5 +1,5 @@
 const catalogRepository = require("./catalogRepository");
-const { listPriceStats } = require("../data/catalogDatabase");
+const { listPriceDropCandidates } = require("../data/catalogDatabase");
 
 // Una baja menor a esto es ruido de redondeo o de cambio de stock, no una oferta.
 const MIN_DROP_PCT = 5;
@@ -50,21 +50,27 @@ function computePriceDrops(products, stats, { limit = DROPS_POOL_SIZE } = {}) {
     .slice(0, limit);
 }
 
-// La referencia histórica cambia lento: se cachea una hora. Los precios
-// actuales salen del caché del catálogo, que se invalida en cada sincronización.
+// La referencia histórica cambia lento: se cachea una hora. La consulta sólo
+// trae ofertas cuyo precio actual podría ser una baja, así que el caché también
+// expira cuando cambia el catálogo (cada sincronización de una tienda).
 let statsCache = null;
 
 async function cachedPriceStats() {
-  if (!statsCache || Date.now() - statsCache.at > CACHE_TTL_MS) {
-    const promise = listPriceStats();
-    statsCache = { at: Date.now(), promise };
-    promise.catch(() => { statsCache = null; });
+  const generation = catalogRepository.getCatalogGeneration();
+  if (!statsCache || statsCache.generation !== generation || Date.now() - statsCache.at > CACHE_TTL_MS) {
+    const promise = listPriceDropCandidates();
+    const entry = { at: Date.now(), generation, promise };
+    statsCache = entry;
+    promise.catch(() => { if (statsCache === entry) statsCache = null; });
   }
   return statsCache.promise;
 }
 
 async function getPriceDrops() {
-  const [products, stats] = await Promise.all([catalogRepository.getProducts(), cachedPriceStats()]);
+  // Primero el catálogo: si estaba invalidado, su generación ya es la nueva
+  // cuando se decide si las estadísticas cacheadas siguen sirviendo.
+  const products = await catalogRepository.getProducts();
+  const stats = await cachedPriceStats();
   return computePriceDrops(products, stats);
 }
 

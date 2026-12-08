@@ -1,4 +1,5 @@
 const { query } = require("../data/pgDatabase");
+const env = require("../config/env");
 
 function dateKey(value) {
   return new Date(value).toISOString().slice(0, 10);
@@ -12,18 +13,69 @@ async function recordPageView(page) {
   await query("INSERT INTO analytics_events (event_type, page) VALUES ($1, $2)", ["page_view", page]);
 }
 
+// El panel se recarga a mano y con cada cambio de ingresos: dentro del TTL
+// se reutiliza el mismo resultado (o la consulta en curso) en vez de volver a
+// consultar la base.
+let metricsCache = null;
+
+function clearMetricsCache() {
+  metricsCache = null;
+}
+
 async function getDashboardMetrics() {
-  const now = new Date();
+  const now = Date.now();
+  if (metricsCache && now - metricsCache.at < env.analyticsMetricsTtlMs) return metricsCache.promise;
+  const promise = computeDashboardMetrics(new Date(now));
+  const entry = { at: now, promise };
+  metricsCache = entry;
+  promise.catch(() => {
+    if (metricsCache === entry) metricsCache = null;
+  });
+  return promise;
+}
+
+// Todas las agregaciones corren en Postgres: antes se descargaban todas las
+// filas de analytics_events de las últimas dos semanas (y todos los usuarios)
+// para contarlas en JavaScript. Las claves de día siguen siendo fechas UTC,
+// igual que dateKey().
+async function computeDashboardMetrics(now) {
   const today = dateKey(now);
   const weekAgo = new Date(now);
   weekAgo.setUTCDate(weekAgo.getUTCDate() - 6);
   weekAgo.setUTCHours(0, 0, 0, 0);
   const previousWeekStart = new Date(weekAgo);
   previousWeekStart.setUTCDate(previousWeekStart.getUTCDate() - 7);
+  const todayStart = new Date(`${today}T00:00:00.000Z`);
+  const tomorrowStart = new Date(weekAgo);
+  tomorrowStart.setUTCDate(tomorrowStart.getUTCDate() + 7);
 
-  const [userResult, eventResult, revenueResult, monthlyResult] = await Promise.all([
-    query("SELECT created_at FROM users"),
-    query("SELECT page, occurred_at FROM analytics_events WHERE occurred_at >= $1 ORDER BY occurred_at ASC", [previousWeekStart.toISOString()]),
+  const [userResult, dailyResult, pagesResult, revenueResult, monthlyResult] = await Promise.all([
+    query(
+      `SELECT COUNT(*)::int AS total,
+        COUNT(*) FILTER (WHERE created_at >= $1 AND created_at < $2)::int AS new_today,
+        COUNT(*) FILTER (WHERE created_at >= $3)::int AS new_last_7_days
+       FROM users`,
+      [todayStart.toISOString(), tomorrowStart.toISOString(), weekAgo.toISOString()]
+    ),
+    // Como mucho ~15 filas: una por día UTC con eventos desde hace dos semanas.
+    query(
+      `SELECT to_char(occurred_at AT TIME ZONE 'UTC', 'YYYY-MM-DD') AS day, COUNT(*)::int AS views
+       FROM analytics_events
+       WHERE occurred_at >= $1
+       GROUP BY day`,
+      [previousWeekStart.toISOString()]
+    ),
+    // Mismo desempate que el orden estable anterior: a igual cantidad gana la
+    // página vista primero en el período.
+    query(
+      `SELECT page, COUNT(*)::int AS views, COUNT(*) OVER ()::int AS unique_pages
+       FROM analytics_events
+       WHERE occurred_at >= $1 AND occurred_at < $2
+       GROUP BY page
+       ORDER BY views DESC, MIN(occurred_at) ASC, page ASC
+       LIMIT 5`,
+      [weekAgo.toISOString(), tomorrowStart.toISOString()]
+    ),
     query("SELECT value FROM app_metadata WHERE key = $1", [`ad_revenue:${monthKey(now)}`]),
     query(
       `SELECT to_char(occurred_at, 'YYYY-MM') AS month, COUNT(*)::int AS views
@@ -34,46 +86,40 @@ async function getDashboardMetrics() {
     ),
   ]);
 
-  const users = userResult.rows || [];
-  const events = eventResult.rows || [];
+  const userCounts = userResult.rows?.[0] || {};
   const dayKeys = Array.from({ length: 7 }, (_, index) => {
     const date = new Date(weekAgo);
     date.setUTCDate(weekAgo.getUTCDate() + index);
     return dateKey(date);
   });
   const viewsByDay = new Map(dayKeys.map(day => [day, 0]));
-  const pages = new Map();
   let previous7Days = 0;
 
-  for (const event of events) {
-    const day = dateKey(event.occurred_at);
-    if (viewsByDay.has(day)) {
-      viewsByDay.set(day, (viewsByDay.get(day) || 0) + 1);
-      pages.set(event.page, (pages.get(event.page) || 0) + 1);
-    } else previous7Days += 1;
+  for (const row of dailyResult.rows || []) {
+    const views = Number(row.views) || 0;
+    if (viewsByDay.has(row.day)) viewsByDay.set(row.day, viewsByDay.get(row.day) + views);
+    else previous7Days += views;
   }
 
+  const topPages = (pagesResult.rows || []).map(row => ({ page: row.page, views: Number(row.views) || 0 }));
   const revenue = Math.max(0, Number(revenueResult.rows?.[0]?.value || 0));
   const monthly = (monthlyResult.rows || []).map(row => ({ month: row.month, views: Number(row.views) || 0 }));
   const allTime = monthly.reduce((sum, row) => sum + row.views, 0);
   return {
     users: {
-      total: users.length,
-      newToday: users.filter(user => dateKey(user.created_at) === today).length,
-      newLast7Days: users.filter(user => dateKey(user.created_at) >= dayKeys[0]).length,
+      total: Number(userCounts.total) || 0,
+      newToday: Number(userCounts.new_today) || 0,
+      newLast7Days: Number(userCounts.new_last_7_days) || 0,
     },
     views: {
       today: viewsByDay.get(today) || 0,
       last7Days: [...viewsByDay.values()].reduce((sum, value) => sum + value, 0),
       previous7Days,
-      uniquePages: pages.size,
+      uniquePages: Number(pagesResult.rows?.[0]?.unique_pages) || 0,
       allTime,
       series: dayKeys.map(day => ({ date: day, views: viewsByDay.get(day) || 0 })),
       monthly,
-      topPages: [...pages.entries()]
-        .sort((first, second) => second[1] - first[1])
-        .slice(0, 5)
-        .map(([page, views]) => ({ page, views })),
+      topPages,
     },
     ads: {
       currentMonth: monthKey(now),
@@ -90,6 +136,8 @@ async function setReportedAdRevenue(revenue) {
     "INSERT INTO app_metadata (key, value) VALUES ($1, $2) ON CONFLICT (key) DO UPDATE SET value = EXCLUDED.value",
     [key, String(Math.round(revenue))]
   );
+  // El admin ve el monto recién guardado, no el del caché.
+  clearMetricsCache();
 }
 
-module.exports = { recordPageView, getDashboardMetrics, setReportedAdRevenue };
+module.exports = { recordPageView, getDashboardMetrics, setReportedAdRevenue, clearMetricsCache };

@@ -169,6 +169,12 @@ module.exports = {
   // Días de historial de precios que se guardan y se muestran. Lo más antiguo
   // se borra en cada sincronización para no saturar la base.
   priceHistoryRetentionDays: Math.max(7, Number(process.env.PRICE_HISTORY_RETENTION_DAYS || 30)),
+  // How often (at most) the in-memory catalog checks a ~1 KB per-store
+  // fingerprint to notice writes made by another process (scripts/sync-store.js).
+  // Syncs run by this backend invalidate the cache directly. 0 disables it.
+  catalogRevalidateMs: Math.max(0, Number(process.env.CATALOG_REVALIDATE_MS ?? 15 * 60 * 1000)),
+  // Admin dashboard metrics cache, clamped to 1-5 minutes.
+  analyticsMetricsTtlMs: Math.min(300000, Math.max(60000, Number(process.env.ANALYTICS_METRICS_TTL_MS || 120000))),
   preunicUserAgent:
     process.env.PREUNIC_USER_AGENT ||
     "FullFragranceCatalogBot/1.0 (+catalog comparison; contact: admin@fullfragrance.local)",

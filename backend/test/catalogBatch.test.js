@@ -42,6 +42,20 @@ test('bulk replacement keeps every product and eligible price in one transaction
   }
   assert.equal(calls[0].sql, 'BEGIN');
   assert.equal(calls.at(-1).sql, 'COMMIT');
+  // One timestamp for the whole sync, so the rows come back ordered by sku.
+  const stamps = new Set(catalog.map(c => c.params[13]));
+  assert.equal(stamps.size, 1);
+  // The snapshot is written in the same transaction and holds exactly the rows
+  // the catalog would read back (ORDER BY last_seen_at DESC, sku COLLATE "C").
+  const snapshot = calls.find(c => c.sql.includes('INSERT INTO catalog_snapshots'));
+  assert.ok(snapshot);
+  const rows = JSON.parse(require('zlib').gunzipSync(snapshot.params[1]).toString('utf8'));
+  assert.deepEqual(rows.map(r => r.sku), products.map(p => p.sku).sort());
+  assert.deepEqual(rows.find(r => r.sku === '249'), {
+    source: 'silk-cl', sku: '249', brand: null, name: 'Perfume 249', price: 1000, presentation: null,
+    imageUrl: null, available: true, url: 'https://example.com', description: null, raw: {},
+  });
+  assert.deepEqual(rows.find(r => r.sku === '1').raw, { mockPrice: true });
 });
 
 test('history failures propagate through the transaction and prevent commit', async () => {

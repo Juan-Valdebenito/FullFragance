@@ -1,7 +1,12 @@
 const { query } = require("../data/pgDatabase");
-const { listProducts: listScrapedProducts } = require("../data/catalogDatabase");
+const catalogDatabase = require("../data/catalogDatabase");
 const { normalizeBrand, inferBrandFromName, cleanBrand, decodeEntities, canonicalBrandNames, samePerfumeSignatures, productSignature, tokenScore, isSet } = require("./productMatcher");
 const { DEFAULT_DATA } = require("../data/database");
+const env = require("../config/env");
+
+// Orden fijo: el merge depende del orden de entrada, así que debe ser el mismo
+// que el de la versión que descargaba todas las tiendas en cada reconstrucción.
+const CATALOG_SOURCES = ["falabella-cl", "ripley-cl", "alisha-cl", "silk-cl", "elite-cl", "cosmetic-cl", "paris-cl", "abc-cl", "preunic-cl", "lodoro-cl", "leparis-cl", "dreams-cl", "hites-cl"];
 
 let cachedProducts = null;
 let cachedOlfactoryNotes = null;
@@ -13,13 +18,102 @@ let cachedChains = null;
 // instancia de un solo núcleo. Todas las llamadas concurrentes comparten la
 // misma promesa en curso.
 let productsPromise = null;
+// Sube en cada invalidación. Una reconstrucción que empezó antes de una
+// invalidación no guarda su resultado: así no pisa datos más nuevos.
+let catalogGeneration = 0;
 
-function invalidateCatalogCache() {
+// Filas de cada tienda tal como salen de la base (promesa compartida) junto
+// con su huella (cantidad|último last_seen_at), tomada antes de descargarlas.
+// Cada sincronización sólo cambia una tienda: invalidar sólo esa evita volver
+// a descargar las otras ~20.000 filas (~13 MB) por cada tienda sincronizada.
+const rowsBySource = new Map();
+let lastRevalidation = 0;
+let revalidationPromise = null;
+
+/**
+ * Sin argumento invalida todo (incluye notas, perfiles y cadenas). Con una
+ * tienda sólo vuelve a descargar esa tienda en la próxima reconstrucción; el
+ * merge, que depende de todas, se recalcula igual en memoria.
+ */
+function invalidateCatalogCache(source) {
+  catalogGeneration += 1;
   cachedProducts = null;
+  productsPromise = null;
+  if (source) {
+    rowsBySource.delete(source);
+    return;
+  }
+  rowsBySource.clear();
   cachedOlfactoryNotes = null;
   cachedBaseProducts = null;
   cachedChains = null;
-  productsPromise = null;
+}
+
+async function currentFingerprints() {
+  try {
+    return await catalogDatabase.listCatalogFingerprints();
+  } catch (error) {
+    console.warn("[catalog-cache] No se pudo leer la huella del catálogo:", error.message);
+    return null;
+  }
+}
+
+// Si existe un snapshot comprimido con la misma huella que la tienda tiene
+// ahora en la base, se usa (~1/5 de los bytes). Si no, se descargan las filas
+// y se deja el snapshot listo para el próximo arranque.
+async function fetchSourceRows(source, fingerprint) {
+  if (fingerprint) {
+    try {
+      const rows = await catalogDatabase.readCatalogSnapshot(source, fingerprint);
+      if (rows) return rows;
+    } catch (error) {
+      console.warn(`[catalog-snapshot] No se pudo leer ${source}:`, error.message);
+    }
+  }
+  const rows = await catalogDatabase.listCatalogProducts(source);
+  if (fingerprint) {
+    // La huella se tomó antes que las filas: si hubo una escritura entre medio,
+    // el snapshot queda con una huella vieja y simplemente no se usará.
+    catalogDatabase.writeCatalogSnapshot(source, fingerprint, rows)
+      .catch((error) => console.warn(`[catalog-snapshot] No se pudo guardar ${source}:`, error.message));
+  }
+  return rows;
+}
+
+function loadSourceRows(source, fingerprints) {
+  let entry = rowsBySource.get(source);
+  if (!entry) {
+    // Tienda sin filas: huella vacía, así una primera carga externa también se detecta.
+    const fingerprint = fingerprints ? (fingerprints.get(source) || "") : null;
+    entry = { fingerprint, rows: fetchSourceRows(source, fingerprint) };
+    rowsBySource.set(source, entry);
+    // Un error no queda cacheado: la próxima reconstrucción reintenta.
+    entry.rows.catch(() => {
+      if (rowsBySource.get(source) === entry) rowsBySource.delete(source);
+    });
+  }
+  return entry.rows;
+}
+
+// Detecta escrituras de otro proceso (scripts/sync-store.js contra la misma
+// base) comparando la huella de cada tienda con la que tenía al cargarse.
+// Corre en segundo plano, sólo cuando llegan requests, y como mucho una vez
+// cada catalogRevalidateMs: ~1 KB en vez de volver a bajar ~13 MB.
+function maybeRevalidate() {
+  if (!env.catalogRevalidateMs || revalidationPromise || !cachedProducts) return;
+  if (Date.now() - lastRevalidation < env.catalogRevalidateMs) return;
+  lastRevalidation = Date.now();
+  revalidationPromise = catalogDatabase.listCatalogFingerprints()
+    .then((current) => {
+      for (const [source, entry] of [...rowsBySource]) {
+        if (entry.fingerprint !== null && entry.fingerprint !== (current.get(source) || "")) {
+          console.info(`[catalog-cache] ${source} cambió fuera de este proceso; se recargará.`);
+          invalidateCatalogCache(source);
+        }
+      }
+    })
+    .catch((error) => console.warn("[catalog-cache] No se pudo revalidar el catálogo:", error.message))
+    .finally(() => { revalidationPromise = null; });
 }
 
 const FEMALE_PATTERN = /\bmujer|\bfemenin|\bfeminine\b|\bfemale\b|\bwom[ae]n\b|\bgirls?\b|\blad(?:y|ies)\b|\bher\b|\bfemme\b|\bpour elle\b|\bdama\b|\bdonna\b|\bfille\b/;
@@ -148,6 +242,12 @@ async function loadChainsFromDb() {
   }
   cachedChains = DEFAULT_DATA.chains || [];
   return cachedChains;
+}
+
+// Cambia cada vez que el catálogo en memoria deja de ser válido: otros cachés
+// derivados del catálogo (bajas de precio) lo usan para saber si expiraron.
+function getCatalogGeneration() {
+  return catalogGeneration;
 }
 
 function getDbData() {
@@ -445,22 +545,40 @@ async function mergeScrapedProducts(products) {
 }
 
 async function getProducts() {
-  if (cachedProducts) return cachedProducts;
-  if (!productsPromise) productsPromise = buildProducts();
-  const pending = productsPromise;
-  try {
-    return await pending;
-  } finally {
-    if (productsPromise === pending) productsPromise = null;
+  if (cachedProducts) {
+    maybeRevalidate();
+    return cachedProducts;
   }
+  if (!productsPromise) {
+    const generation = catalogGeneration;
+    const pending = buildProducts().then((products) => {
+      // Si hubo una invalidación mientras se construía, el resultado se entrega
+      // a quienes lo esperaban pero no se guarda: no pisa datos más nuevos.
+      if (generation === catalogGeneration) {
+        cachedProducts = products;
+        lastRevalidation = Date.now();
+      }
+      return products;
+    });
+    productsPromise = pending;
+    pending.then(
+      () => { if (productsPromise === pending) productsPromise = null; },
+      () => { if (productsPromise === pending) productsPromise = null; }
+    );
+  }
+  return productsPromise;
 }
 
 async function buildProducts() {
   await loadOlfactoryNotesFromDb();
   await loadBaseProductsFromDb();
 
-  const sources = ["falabella-cl", "ripley-cl", "alisha-cl", "silk-cl", "elite-cl", "cosmetic-cl", "paris-cl", "abc-cl", "preunic-cl", "lodoro-cl", "leparis-cl", "dreams-cl", "hites-cl"];
-  const scrapedLists = await Promise.all(sources.map((source) => listScrapedProducts(source)));
+  // Sólo se pide la huella si hay alguna tienda que cargar (arranque en frío o
+  // tienda invalidada); se toma antes de las filas para no perder cambios y
+  // decide si sirve el snapshot comprimido.
+  const missing = CATALOG_SOURCES.some((source) => !rowsBySource.has(source));
+  const fingerprints = missing ? await currentFingerprints() : null;
+  const scrapedLists = await Promise.all(CATALOG_SOURCES.map((source) => loadSourceRows(source, fingerprints)));
   const rawScraped = scrapedLists.flat();
 
   const scraped = await mergeScrapedProducts(rawScraped);
@@ -485,8 +603,7 @@ async function buildProducts() {
     };
   });
 
-  cachedProducts = [...scraped, ...dbProducts];
-  return cachedProducts;
+  return [...scraped, ...dbProducts];
 }
 
 async function getProductById(id) {
@@ -516,4 +633,6 @@ module.exports = {
   mergeScrapedProducts,
   invalidateCatalogCache,
   notesFromDescription,
+  CATALOG_SOURCES,
+  getCatalogGeneration,
 };

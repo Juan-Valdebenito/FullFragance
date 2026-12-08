@@ -15,7 +15,21 @@ function isValidTheme(theme) {
   return theme === "none" || SEASON_IDS.includes(theme);
 }
 
+// El frontend consulta la temporada en cada visita. Sólo cambia desde el admin
+// (saveSetting limpia el caché), así que se guarda unos minutos en memoria.
+const CACHE_TTL_MS = 5 * 60 * 1000;
+let settingCache = null;
+
 async function getSetting() {
+  if (settingCache && Date.now() - settingCache.at < CACHE_TTL_MS) return { ...(await settingCache.promise) };
+  const promise = readSetting();
+  const entry = { at: Date.now(), promise };
+  settingCache = entry;
+  promise.catch(() => { if (settingCache === entry) settingCache = null; });
+  return { ...(await promise) };
+}
+
+async function readSetting() {
   const { rows } = await query("SELECT value FROM app_metadata WHERE key = $1", [KEY]);
   if (!rows.length) return { ...DEFAULT_SETTING };
   try {
@@ -36,6 +50,7 @@ async function saveSetting({ mode, theme }) {
     "INSERT INTO app_metadata (key, value) VALUES ($1, $2) ON CONFLICT (key) DO UPDATE SET value = EXCLUDED.value",
     [KEY, JSON.stringify(setting)]
   );
+  settingCache = null;
   return setting;
 }
 

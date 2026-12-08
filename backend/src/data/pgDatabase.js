@@ -88,7 +88,8 @@ function getPool() {
 async function query(text, params) {
   await ensureInitialized();
   if (useMemoryFallback) {
-    return memoryQuery(text, params);
+    // Acepta también la forma { text, values, binary } de pg.
+    return typeof text === "object" ? memoryQuery(text.text, text.values) : memoryQuery(text, params);
   }
   const p = getPool();
   return p.query(text, params);
@@ -187,6 +188,16 @@ async function initDatabase() {
 
         CREATE INDEX IF NOT EXISTS idx_scraped_products_source_seen
           ON scraped_products(source, last_seen_at DESC);
+
+        -- Copia comprimida (gzip) de las filas que el catálogo lee de cada
+        -- tienda, con la huella de scraped_products al momento de escribirla.
+        -- Arrancar o recargar una tienda lee ~1/5 de los bytes en vez de las filas.
+        CREATE TABLE IF NOT EXISTS catalog_snapshots (
+          source TEXT PRIMARY KEY,
+          fingerprint TEXT NOT NULL,
+          rows_gz BYTEA NOT NULL,
+          updated_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP
+        );
 
         CREATE TABLE IF NOT EXISTS price_history (
           source VARCHAR(100) NOT NULL,
@@ -433,6 +444,44 @@ function memoryQuery(text, params = []) {
     const user = memoryStore.users.find((u) => u.id === params[0]);
     return { rows: user ? [userToPgRow(user)] : [] };
   }
+  if (sql.includes("new_last_7_days") && sql.includes("FROM users")) {
+    const [todayStart, tomorrowStart, weekAgo] = params.map((value) => new Date(value).getTime());
+    const created = memoryStore.users.map((user) => new Date(user.created_at || user.createdAt || Date.now()).getTime());
+    return {
+      rows: [{
+        total: created.length,
+        new_today: created.filter((time) => time >= todayStart && time < tomorrowStart).length,
+        new_last_7_days: created.filter((time) => time >= weekAgo).length,
+      }],
+    };
+  }
+  if (sql.includes("AS day") && sql.includes("FROM analytics_events")) {
+    const since = new Date(params[0]).getTime();
+    const counts = new Map();
+    for (const event of memoryStore.analyticsEvents) {
+      if (new Date(event.occurred_at).getTime() < since) continue;
+      const day = new Date(event.occurred_at).toISOString().slice(0, 10);
+      counts.set(day, (counts.get(day) || 0) + 1);
+    }
+    return { rows: [...counts].map(([day, views]) => ({ day, views })) };
+  }
+  if (sql.includes("unique_pages") && sql.includes("FROM analytics_events")) {
+    const [from, to] = params.map((value) => new Date(value).getTime());
+    const pages = new Map();
+    for (const event of memoryStore.analyticsEvents) {
+      const time = new Date(event.occurred_at).getTime();
+      if (time < from || time >= to) continue;
+      const current = pages.get(event.page) || { page: event.page, views: 0, first: time };
+      current.views += 1;
+      current.first = Math.min(current.first, time);
+      pages.set(event.page, current);
+    }
+    const rows = [...pages.values()]
+      .sort((a, b) => b.views - a.views || a.first - b.first || String(a.page).localeCompare(String(b.page)))
+      .slice(0, 5)
+      .map(({ page, views }) => ({ page, views, unique_pages: pages.size }));
+    return { rows };
+  }
   if (sql.includes("SELECT created_at FROM users")) {
     return { rows: memoryStore.users.map(user => ({ created_at: user.created_at || user.createdAt || new Date().toISOString() })) };
   }
@@ -548,6 +597,40 @@ function memoryQuery(text, params = []) {
       savePersistentFallback();
     }
     return { rows: user ? [userToPgRow(user)] : [] };
+  }
+  if (sql.includes('AS "mockPrice"') && sql.includes("FROM scraped_products WHERE source = $1")) {
+    const [source, limit = 10000] = params;
+    const rows = Array.from(memoryStore.scrapedProducts.values())
+      .filter((p) => p.source === source)
+      .slice(0, limit)
+      .map((p) => ({
+        source: p.source,
+        sku: p.sku,
+        brand: p.brand,
+        name: p.name,
+        price: p.price,
+        presentation: p.presentation,
+        imageUrl: p.image_url ?? p.imageUrl,
+        available: p.available,
+        url: p.product_url ?? p.url,
+        description: p.description ?? null,
+        mockPrice: Boolean((typeof p.raw_json === "string" ? JSON.parse(p.raw_json) : p.raw_json)?.mockPrice),
+      }));
+    return { rows };
+  }
+  if (sql.includes("FROM scraped_products GROUP BY source")) {
+    const bySource = new Map();
+    for (const p of memoryStore.scrapedProducts.values()) {
+      const current = bySource.get(p.source) || { count: 0, lastSeenAt: "" };
+      current.count += 1;
+      if (String(p.last_seen_at || "") > current.lastSeenAt) current.lastSeenAt = String(p.last_seen_at || "");
+      bySource.set(p.source, current);
+    }
+    return { rows: [...bySource].map(([source, { count, lastSeenAt }]) => ({ source, fingerprint: `${count}|${lastSeenAt}` })) };
+  }
+  // El respaldo en memoria no guarda snapshots: el catálogo lee las filas.
+  if (sql.includes("catalog_snapshots")) {
+    return { rows: [] };
   }
   if (sql.includes("FROM scraped_products WHERE source = $1")) {
     const source = params[0];
