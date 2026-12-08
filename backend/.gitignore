@@ -7,3 +7,4 @@ src/data/*.sqlite-shm
 src/data/*.sqlite-wal
 .venv/
 __pycache__/
+.neon
