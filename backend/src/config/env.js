@@ -172,6 +172,11 @@ module.exports = {
   // How often (at most) the in-memory catalog checks a ~1 KB per-store
   // fingerprint to notice writes made by another process (scripts/sync-store.js).
   // Syncs run by this backend invalidate the cache directly. 0 disables it.
+  // A scraped perfume is stored only when it is sold by at least this many
+  // stores, so the database keeps just what the site can compare. Perfumes
+  // below it are kept as a compact name list (catalog_singles) so a later
+  // sync of another store can still match them. 1 stores everything.
+  catalogMinStores: Math.max(1, Number(process.env.CATALOG_MIN_STORES || 2)),
   catalogRevalidateMs: Math.max(0, Number(process.env.CATALOG_REVALIDATE_MS ?? 15 * 60 * 1000)),
   // Admin "Salud" panel. Every provider is optional: without its token the
   // card says "no configurado". Tokens never leave the backend.
@@ -250,7 +255,9 @@ module.exports = {
 
   // ── Scheduler de scraping (cron) ─────────────────────────────────
   scraperCronEnabled: process.env.SCRAPER_CRON_ENABLED === "true",
-  scraperCronSchedule: process.env.SCRAPER_CRON_SCHEDULE || "0 */6 * * *",
+  // Una vez al día (4:00, hora de Santiago): cada pasada completa lee y escribe
+  // todas las tiendas, y más seguido gasta el plan gratis de Neon sin necesidad.
+  scraperCronSchedule: process.env.SCRAPER_CRON_SCHEDULE || "0 4 * * *",
   scraperCronStaggerMs: Number(process.env.SCRAPER_CRON_STAGGER_MS || 60000),
   scraperCronTimezone: process.env.SCRAPER_CRON_TIMEZONE || "America/Santiago",
 };

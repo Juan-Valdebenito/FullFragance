@@ -199,6 +199,17 @@ async function initDatabase() {
           updated_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP
         );
 
+        -- Perfumes de cada tienda que no se guardan en scraped_products por
+        -- no estar en otra tienda: sólo sku, marca, nombre y presentación, en
+        -- gzip. Sirven para que la próxima sincronización de otra tienda los
+        -- pueda emparejar.
+        CREATE TABLE IF NOT EXISTS catalog_singles (
+          source TEXT PRIMARY KEY,
+          item_count INTEGER NOT NULL,
+          rows_gz BYTEA NOT NULL,
+          updated_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP
+        );
+
         CREATE TABLE IF NOT EXISTS price_history (
           source VARCHAR(100) NOT NULL,
           sku VARCHAR(255) NOT NULL,
@@ -628,8 +639,8 @@ function memoryQuery(text, params = []) {
     }
     return { rows: [...bySource].map(([source, { count, lastSeenAt }]) => ({ source, fingerprint: `${count}|${lastSeenAt}` })) };
   }
-  // El respaldo en memoria no guarda snapshots: el catálogo lee las filas.
-  if (sql.includes("catalog_snapshots")) {
+  // El respaldo en memoria no guarda snapshots ni perfumes de una sola tienda.
+  if (sql.includes("catalog_snapshots") || sql.includes("catalog_singles")) {
     return { rows: [] };
   }
   if (sql.includes("FROM scraped_products WHERE source = $1")) {

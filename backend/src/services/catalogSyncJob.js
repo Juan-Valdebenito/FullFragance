@@ -1,6 +1,8 @@
 const { randomUUID } = require("crypto");
-const { replaceProducts } = require("../data/catalogDatabase");
-const { invalidateCatalogCache } = require("../models/catalogRepository");
+const { replaceProducts, readCatalogSingles } = require("../data/catalogDatabase");
+const { invalidateCatalogCache, loadCatalogRows } = require("../models/catalogRepository");
+const { splitStoreProducts, mergeRows } = require("../models/catalogPrune");
+const { catalogMinStores } = require("../config/env");
 const { scrapeDirectCatalogPage: scrapeFalabellaPage } = require("./falabellaScraper");
 const { scrapeDirectCatalogPage: scrapeRipleyPage } = require("./ripleyScraper");
 const { scrapeDirectCatalogPage: scrapeAlishaPage } = require("./alishaScraper");
@@ -56,6 +58,7 @@ function publicJob(job) {
     totalPages: job.totalPages,
     scanned: job.scanned,
     imported: job.imported,
+    singleStore: job.singleStore ?? null,
     targetProducts: job.targetProducts || null,
     startedAt: job.startedAt,
     finishedAt: job.finishedAt || null,
@@ -84,7 +87,9 @@ async function run(job) {
     job.scrapeDurationMs = Date.now() - scrapeStarted;
     job.phase = "saving";
     saveStarted = Date.now();
-    await replaceProducts(job.source, [...products.values()]);
+    const { keep, singles } = await withoutSingleStore(job.source, [...products.values()]);
+    job.singleStore = singles?.length ?? null;
+    await replaceProducts(job.source, keep, singles ? { singles } : undefined);
     job.saveDurationMs = Date.now() - saveStarted;
     invalidateCatalogCache(job.source);
     job.status = "completed";
@@ -98,6 +103,22 @@ async function run(job) {
     job.finishedAt = new Date().toISOString();
     console.info("[catalog-sync]", JSON.stringify(publicJob(job)));
     activeBySource.delete(job.source);
+  }
+}
+
+// Only perfumes that another store also sells are stored (see catalogPrune).
+// If the other stores cannot be read, everything is stored as before rather
+// than throwing the scrape away; singles is then null so catalog_singles is
+// left untouched.
+async function withoutSingleStore(source, products) {
+  if (catalogMinStores <= 1) return { keep: products, singles: null };
+  try {
+    const sources = Object.keys(scrapers).filter((other) => other !== source);
+    const [stored, singles] = await Promise.all([loadCatalogRows(sources), readCatalogSingles()]);
+    return await splitStoreProducts(source, products, mergeRows(stored, singles), catalogMinStores);
+  } catch (error) {
+    console.warn(`[catalog-sync] ${source}: no se pudo filtrar los perfumes de una sola tienda, se guardan todos:`, error.message);
+    return { keep: products, singles: null };
   }
 }
 

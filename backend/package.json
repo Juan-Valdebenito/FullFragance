@@ -15,6 +15,7 @@
     "migrate:postgres": "node scripts/migrate-postgres.js",
     "sync:store": "node scripts/sync-store.js",
     "db:optimize": "node scripts/optimize-db.js",
+    "db:prune": "node scripts/prune-single-store.js",
     "test": "node --test"
   },
   "dependencies": {

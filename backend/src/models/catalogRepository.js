@@ -455,11 +455,10 @@ function withoutPriceOutliers(offers) {
   });
 }
 
-async function mergeScrapedProducts(products) {
-  const dbData = getDbData();
-  const profiles = dbData.products;
-  const allNotes = dbData.olfactoryNotes;
-
+// Agrupa los productos de todas las tiendas en perfumes: cada grupo es una
+// lista de { product, signature } con a lo más un producto por tienda. Lo usan
+// el catálogo y el filtro que deja fuera los perfumes de una sola tienda.
+async function groupScrapedProducts(products) {
   const resolvedProducts = products.map((product) => {
     const inferredBrand = resolvedBrand(product);
     const name = decodeEntities(product.name);
@@ -533,6 +532,14 @@ async function mergeScrapedProducts(products) {
   if (largestBucket > 500) {
     console.warn(`mergeScrapedProducts: la cubeta mas grande tiene ${largestBucket} grupos; revisa la clave de bloqueo si sigue creciendo.`);
   }
+  return groups;
+}
+
+async function mergeScrapedProducts(products) {
+  const dbData = getDbData();
+  const profiles = dbData.products;
+  const allNotes = dbData.olfactoryNotes;
+  const groups = await groupScrapedProducts(products);
 
   return groups.map((group) => {
     const converted = group.map(({ product }) => toCatalogProduct(product, profiles, allNotes));
@@ -610,6 +617,15 @@ async function getProducts() {
   return productsPromise;
 }
 
+// Filas guardadas de cada tienda (Map tienda -> filas), con la misma caché y
+// snapshots que el catálogo: en el backend no vuelve a descargar nada.
+async function loadCatalogRows(sources = CATALOG_SOURCES) {
+  const missing = sources.some((source) => !rowsBySource.has(source));
+  const fingerprints = missing ? await currentFingerprints() : null;
+  const lists = await Promise.all(sources.map((source) => loadSourceRows(source, fingerprints)));
+  return new Map(sources.map((source, index) => [source, lists[index]]));
+}
+
 async function buildProducts() {
   await loadOlfactoryNotesFromDb();
   await loadBaseProductsFromDb();
@@ -672,6 +688,8 @@ module.exports = {
   getOlfactoryNotes,
   getNoteById,
   mergeScrapedProducts,
+  groupScrapedProducts,
+  loadCatalogRows,
   invalidateCatalogCache,
   notesFromDescription,
   CATALOG_SOURCES,

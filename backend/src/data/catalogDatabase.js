@@ -280,7 +280,92 @@ async function writeCatalogSnapshot(source, fingerprint, rows, run = query) {
   return payload.length;
 }
 
-async function replaceProducts(source, products) {
+// What catalog_singles keeps of each perfume: just enough for productSignature().
+function singleRow(product) {
+  return {
+    sku: String(product.sku),
+    brand: product.brand || null,
+    name: product.name,
+    presentation: product.presentation || null,
+  };
+}
+
+// Map source -> compact rows of every store's single-store perfumes.
+async function readCatalogSingles() {
+  const result = await query(
+    `SELECT source, translate(encode(rows_gz, 'base64'), E'\\n', '') AS rows_gz FROM catalog_singles`
+  );
+  const singles = new Map();
+  for (const row of result.rows || []) {
+    if (!row.rows_gz) continue;
+    const rows = JSON.parse((await gunzip(Buffer.from(row.rows_gz, "base64"))).toString("utf8"));
+    singles.set(row.source, rows.map((item) => ({ ...item, source: row.source })));
+  }
+  return singles;
+}
+
+async function writeCatalogSingles(source, products, run = query) {
+  const rows = products.map(singleRow);
+  const payload = await compressRows(rows);
+  await run(
+    `INSERT INTO catalog_singles (source, item_count, rows_gz, updated_at)
+     VALUES ($1, $2, $3, now())
+     ON CONFLICT (source) DO UPDATE SET item_count = EXCLUDED.item_count, rows_gz = EXCLUDED.rows_gz, updated_at = EXCLUDED.updated_at`,
+    [source, rows.length, payload]
+  );
+  return payload.length;
+}
+
+// Price history of perfumes that are no longer stored. The column order keeps
+// this from matching the memory fallback's retention DELETE.
+async function deletePriceHistoryFor(source, skus, run = query) {
+  if (!skus.length) return 0;
+  const result = await run(
+    `DELETE FROM price_history WHERE sku = ANY($2::text[]) AND source = $1`,
+    [source, skus.map(String)]
+  );
+  return result.rowCount || 0;
+}
+
+// Cleaner: removes one store's single-store perfumes from scraped_products
+// (and their price history), stores them in catalog_singles and rewrites the
+// store's snapshot with the rows that remain, all in one transaction.
+// keptRows must be the store's current catalog rows (listCatalogProducts()
+// order) minus the removed ones, so the snapshot stays exact.
+async function pruneStoreProducts(source, keptRows, removedProducts, singles = removedProducts) {
+  const skus = removedProducts.map((product) => String(product.sku));
+  const snapshot = keptRows.length ? await compressRows(keptRows) : null;
+  return transaction(async (run) => {
+    let deleted = 0;
+    for (let offset = 0; offset < skus.length; offset += 1000) {
+      const batch = skus.slice(offset, offset + 1000);
+      const result = await run(
+        `DELETE FROM scraped_products WHERE sku = ANY($2::text[]) AND source = $1`,
+        [source, batch]
+      );
+      deleted += result.rowCount || 0;
+      await deletePriceHistoryFor(source, batch, run);
+    }
+    await writeCatalogSingles(source, singles, run);
+    if (snapshot) {
+      await run(
+        `INSERT INTO catalog_snapshots (source, fingerprint, rows_gz, updated_at)
+         SELECT $1::text, ${FINGERPRINT_SQL}, $2::bytea, now() FROM scraped_products WHERE source = $1::text
+         ON CONFLICT (source) DO UPDATE SET fingerprint = EXCLUDED.fingerprint, rows_gz = EXCLUDED.rows_gz, updated_at = EXCLUDED.updated_at`,
+        [source, snapshot]
+      );
+    } else {
+      await run("DELETE FROM catalog_snapshots WHERE source = $1", [source]);
+    }
+    return deleted;
+  });
+}
+
+// singles: perfumes of this store that were left out of `products` because no
+// other store sells them. They replace the store's catalog_singles entry in
+// the same transaction, and their price history is dropped. Without it the
+// store's catalog_singles entry is left as it was.
+async function replaceProducts(source, products, { singles } = {}) {
   if (!source || products.some((product) => product.source !== source)) {
     throw new Error("La fuente de los productos no coincide con el catálogo a reemplazar.");
   }
@@ -320,6 +405,13 @@ async function replaceProducts(source, products) {
       console.warn(`[catalog-snapshot] No se pudo guardar ${source}:`, error.message);
       await run("ROLLBACK TO SAVEPOINT catalog_snapshot");
     }
+    if (singles) {
+      await writeCatalogSingles(source, singles, run);
+      const skus = singles.map((product) => String(product.sku));
+      for (let offset = 0; offset < skus.length; offset += 1000) {
+        await deletePriceHistoryFor(source, skus.slice(offset, offset + 1000), run);
+      }
+    }
   });
   // Cada sincronización completa recorta el historial de su tienda: sólo se
   // conservan los últimos días configurados para no saturar la base.
@@ -338,4 +430,4 @@ async function purgePriceHistory(source, days = priceHistoryRetentionDays) {
   return result.rowCount || 0;
 }
 
-module.exports = { upsertProduct, listProducts, listCatalogProducts, listCatalogFingerprints, readCatalogSnapshot, writeCatalogSnapshot, catalogRow, replaceProducts, listPriceHistory, listPriceStats, listPriceDropCandidates, purgePriceHistory };
+module.exports = { readCatalogSingles, writeCatalogSingles, pruneStoreProducts, upsertProduct, listProducts, listCatalogProducts, listCatalogFingerprints, readCatalogSnapshot, writeCatalogSnapshot, catalogRow, replaceProducts, listPriceHistory, listPriceStats, listPriceDropCandidates, purgePriceHistory };
