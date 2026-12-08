@@ -173,6 +173,34 @@ module.exports = {
   // fingerprint to notice writes made by another process (scripts/sync-store.js).
   // Syncs run by this backend invalidate the cache directly. 0 disables it.
   catalogRevalidateMs: Math.max(0, Number(process.env.CATALOG_REVALIDATE_MS ?? 15 * 60 * 1000)),
+  // Admin "Salud" panel. Every provider is optional: without its token the
+  // card says "no configurado". Tokens never leave the backend.
+  health: {
+    cacheTtlMs: Math.max(60000, Number(process.env.HEALTH_CACHE_TTL_MS || 10 * 60 * 1000)),
+    requestTimeoutMs: Number(process.env.HEALTH_REQUEST_TIMEOUT_MS || 8000),
+    neon: {
+      apiKey: process.env.NEON_API_KEY || "",
+      projectId: process.env.NEON_PROJECT_ID || "",
+      // Neon Free plan (per project, per month).
+      transferLimitBytes: Number(process.env.NEON_TRANSFER_LIMIT_GB || 5) * 1e9,
+      computeLimitHours: Number(process.env.NEON_COMPUTE_LIMIT_CU_HOURS || 100),
+    },
+    render: {
+      apiKey: process.env.RENDER_API_KEY || "",
+      // Render sets RENDER_SERVICE_ID, RENDER_GIT_COMMIT and RENDER_GIT_BRANCH itself.
+      serviceId: process.env.RENDER_SERVICE_ID || "",
+      commit: process.env.RENDER_GIT_COMMIT || "",
+      branch: process.env.RENDER_GIT_BRANCH || "",
+      // Not published by Render: copy it from your Billing page if you want a bar.
+      bandwidthLimitGb: Number(process.env.RENDER_BANDWIDTH_LIMIT_GB || 0),
+      instanceHoursLimit: Number(process.env.RENDER_INSTANCE_HOURS_LIMIT || 750),
+    },
+    vercel: {
+      token: process.env.VERCEL_TOKEN || "",
+      projectId: process.env.VERCEL_PROJECT_ID || "",
+      teamId: process.env.VERCEL_TEAM_ID || "",
+    },
+  },
   // Admin dashboard metrics cache, clamped to 1-5 minutes.
   analyticsMetricsTtlMs: Math.min(300000, Math.max(60000, Number(process.env.ANALYTICS_METRICS_TTL_MS || 120000))),
   preunicUserAgent:

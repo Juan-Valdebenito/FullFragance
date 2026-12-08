@@ -1343,3 +1343,190 @@
   .inlineForm input { width: 100%; }
   .inlineForm label { flex: 1 1 100%; }
 }
+
+/* ─── Salud de los servicios ───
+   El color nunca va solo: cada tono lleva su texto (Operativo, Atención…) y
+   cada barra su porcentaje. Ámbar usa el dorado oscuro, como las alertas. */
+
+.tone_ok { --tone: var(--success); }
+.tone_warn { --tone: var(--gold-dark); }
+.tone_danger { --tone: var(--error); }
+.tone_off { --tone: var(--on-surface-muted); }
+
+.healthTiles {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.healthTile {
+  display: flex;
+  gap: 14px;
+  align-items: flex-start;
+  padding: 18px;
+  border: 1px solid var(--admin-line);
+  border-left: 3px solid var(--tone);
+  border-radius: var(--radius-lg);
+  background: var(--admin-panel);
+}
+
+.healthTile > div { display: grid; gap: 4px; min-width: 0; }
+
+.healthTileIcon {
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: var(--radius-md);
+  background: color-mix(in srgb, var(--tone) 12%, transparent);
+  color: var(--tone);
+}
+
+.healthTileTitle { color: var(--on-surface-muted); font-size: .78rem; }
+
+.healthTileStatus {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-family: var(--font-display);
+  font-size: 1.15rem;
+}
+
+.healthDot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--tone);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--tone) 20%, transparent);
+}
+
+.healthTileDetail {
+  overflow: hidden;
+  color: var(--on-surface-muted);
+  font-size: .78rem;
+  font-variant-numeric: tabular-nums;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.usageGrid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 28px;
+}
+
+.usageGroup { display: grid; gap: 16px; align-content: start; min-width: 0; }
+
+.usageGroup h3 {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--admin-line);
+  font-size: .95rem;
+  font-weight: 700;
+}
+
+.usageGroup h3 small { color: var(--on-surface-muted); font-size: .72rem; font-weight: 500; }
+
+.meter { display: grid; gap: 6px; }
+
+.meterHead {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  font-size: .8rem;
+}
+
+.meterHead span { color: var(--on-surface-muted); }
+.meterHead strong { font-variant-numeric: tabular-nums; font-weight: 600; white-space: nowrap; }
+.meterHead small { color: var(--on-surface-muted); font-size: .74rem; font-weight: 500; }
+
+.meterTrack {
+  display: block;
+  height: 8px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: var(--surface-container);
+}
+
+.meterTrack span {
+  display: block;
+  height: 100%;
+  min-width: 2px;
+  border-radius: inherit;
+  background: var(--tone);
+  transition: width var(--transition-slow);
+}
+
+.meterNote { color: var(--on-surface-muted); font-size: .72rem; }
+
+.healthHint {
+  color: var(--on-surface-muted);
+  font-size: .78rem;
+  line-height: 1.5;
+}
+
+.healthHint code,
+.healthFacts code {
+  padding: 1px 5px;
+  border-radius: 4px;
+  background: var(--surface-container);
+  font-size: .74rem;
+}
+
+.healthTableWrap { overflow-x: auto; }
+
+.healthTable {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: .82rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.healthTable th {
+  padding: 0 10px 8px 0;
+  color: var(--on-surface-muted);
+  font-size: .72rem;
+  font-weight: 500;
+  text-align: left;
+  white-space: nowrap;
+}
+
+.healthTable td {
+  padding: 9px 10px 9px 0;
+  border-top: 1px solid var(--admin-line);
+  white-space: nowrap;
+}
+
+.healthFacts { display: grid; gap: 0; }
+
+.healthFacts div {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 9px 0;
+  border-bottom: 1px solid var(--admin-line);
+  font-size: .82rem;
+}
+
+.healthFacts div:last-child { border-bottom: 0; }
+.healthFacts dt { color: var(--on-surface-muted); }
+.healthFacts dd { min-width: 0; overflow: hidden; text-align: right; text-overflow: ellipsis; white-space: nowrap; }
+.healthFacts dd small { color: var(--on-surface-muted); }
+
+@media (max-width: 1100px) {
+  .healthTiles { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .usageGrid { grid-template-columns: minmax(0, 1fr); }
+}
+
+@media (max-width: 520px) {
+  .healthTiles { grid-template-columns: minmax(0, 1fr); gap: 10px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .meterTrack span { transition: none; }
+}

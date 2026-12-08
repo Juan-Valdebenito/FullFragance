@@ -123,3 +123,35 @@ export interface Review {
   approved: boolean;
   createdAt: string;
 }
+
+type ProviderBase = { configured: boolean; ok?: boolean; error?: string; checkedAt?: string };
+export type UsageBytes = { usedBytes: number; limitBytes: number | null };
+export type AdminHealth = {
+  checkedAt: string;
+  backend: { status: "ok"; startedAt: string; uptimeSec: number; memory: { rssMb: number; heapUsedMb: number }; node: string; commit: string | null; branch: string | null };
+  database: { status: "ok" | "down"; latencyMs: number | null; computeState: string | null; lastActiveAt: string | null; error?: string };
+  catalog: {
+    cached: boolean; building: boolean; products: number | null; lastBuildAt: string | null; lastBuildMs: number | null;
+    lastRevalidationAt: string | null; revalidateEveryMs: number;
+    stores: { source: string; loaded: boolean; origin: "snapshot" | "rows" | null; rows: number | null; loadedAt: string | null; lastSyncAt: string | null }[];
+  };
+  scheduler: { enabled: boolean; active: boolean; schedule: string; timezone: string; lastRunAt: string | null; nextRunAt: string | null };
+  syncJobs: { source: string; status: string; imported: number; startedAt: string; finishedAt: string | null; error: string | null }[];
+  providers: {
+    neon: ProviderBase & {
+      plan?: string | null; region?: string | null; periodStart?: string | null; periodEnd?: string | null;
+      transfer?: UsageBytes; storage?: UsageBytes; compute?: { usedHours: number; activeHours: number; limitHours: number };
+      computeLastActiveAt?: string | null;
+    };
+    render: ProviderBase & {
+      name?: string | null; suspended?: boolean; suspenders?: string[]; plan?: string | null; region?: string | null; dashboardUrl?: string | null;
+      deploy?: { status: string; commit: string | null; message: string | null; finishedAt: string | null } | null;
+      bandwidth?: (UsageBytes & { since: string }) | { error: string };
+      instanceHoursLimit?: number;
+    };
+    vercel: ProviderBase & {
+      deploy?: { state: string | null; commit: string | null; message: string | null; branch: string | null; createdAt: string | null; url: string | null } | null;
+      usage?: { since: string; items: { name: string; unit: string; used: number; cost: number; limit: number | null }[] } | { error: string };
+    };
+  };
+};

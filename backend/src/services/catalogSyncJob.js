@@ -129,4 +129,14 @@ function getCatalogSyncJob(id) {
   return job ? publicJob(job) : null;
 }
 
-module.exports = { startCatalogSync, getCatalogSyncJob, SUPPORTED_SOURCES: Object.keys(scrapers) };
+// Último job de cada tienda en este proceso (se pierde al reiniciar).
+function listLatestJobs() {
+  const latest = new Map();
+  for (const job of jobs.values()) {
+    const current = latest.get(job.source);
+    if (!current || job.startedAt > current.startedAt) latest.set(job.source, job);
+  }
+  return [...latest.values()].map(publicJob);
+}
+
+module.exports = { startCatalogSync, getCatalogSyncJob, listLatestJobs, SUPPORTED_SOURCES: Object.keys(scrapers) };

@@ -62,6 +62,7 @@ function AdminGuard({ children }: { children: React.ReactNode }) {
 const NAV = [
   { href: "/admin", label: "Resumen", icon: "overview" },
   { href: "/admin/monitoreo", label: "Monitoreo", icon: "activity" },
+  { href: "/admin/salud", label: "Salud", icon: "health" },
   { href: "/admin/sincronizacion", label: "Sincronización", icon: "sync" },
   { href: "/admin/catalogo", label: "Catálogo", icon: "catalog" },
   { href: "/admin/resenas", label: "Reseñas", icon: "reviews" },

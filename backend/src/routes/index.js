@@ -8,6 +8,7 @@ const scraperRoutes = require("./scraperRoutes");
 const analyticsRoutes = require("./analyticsRoutes");
 const reviewRoutes = require("./reviewRoutes");
 const seasonRoutes = require("./seasonRoutes");
+const healthRoutes = require("./healthRoutes");
 
 const router = Router();
 
@@ -20,6 +21,7 @@ router.use("/scrapers", scraperRoutes);
 router.use("/analytics", analyticsRoutes);
 router.use("/reviews", reviewRoutes);
 router.use("/season", seasonRoutes);
+router.use("/health", healthRoutes);
 router.use("/", priceRoutes); // expone /api/products, /api/prices
 
 module.exports = router;

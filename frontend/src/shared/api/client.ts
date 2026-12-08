@@ -25,7 +25,7 @@ function hasSession() {
 async function request<T>(path: string, options: RequestOptions = {}): Promise<T> {
   const headers = new Headers(options.headers); headers.set("Content-Type", "application/json");
   const privateEndpoint = /^\/(auth|users|scrapers)\//.test(path) ||
-    /^\/analytics\/(metrics|ad-revenue)/.test(path) || /^\/reviews\/admin/.test(path) || /^\/season\/admin/.test(path) || path === "/prices?q=";
+    /^\/analytics\/(metrics|ad-revenue)/.test(path) || /^\/reviews\/admin/.test(path) || /^\/season\/admin/.test(path) || /^\/health\/admin/.test(path) || path === "/prices?q=";
   const browserSession = typeof window !== "undefined" && options.authenticated !== false && privateEndpoint;
   if (browserSession) headers.set("x-fullfragance-request", "1");
   let response: Response;
@@ -79,6 +79,7 @@ export const api = {
   catalogStats: () => request<CatalogStats>("/catalog/stats", { authenticated: false, next: { revalidate: 3600 } }),
   trackPageView: (page: string) => request<void>("/analytics/page-view", { method: "POST", body: JSON.stringify({ page }), authenticated: false }),
   adminMetrics: () => request<{ metrics: import("./types").AdminMetrics }>("/analytics/metrics").then(data => data.metrics),
+  adminHealth: (refresh = false) => request<{ health: import("./types").AdminHealth }>(`/health/admin${refresh ? "?refresh=1" : ""}`).then(data => data.health),
   setAdRevenue: (revenue: number) => request<{ metrics: import("./types").AdminMetrics }>("/analytics/ad-revenue", { method: "PUT", body: JSON.stringify({ revenue }) }).then(data => data.metrics),
   featuredProducts: () => request<{ products: import("./types").ApiProduct[] }>("/catalog/featured").then(data => data.products),
   dealsOfDay: () => request<{ deals: import("./types").DealOfDay[] }>("/catalog/deals-of-day").then(data => data.deals),

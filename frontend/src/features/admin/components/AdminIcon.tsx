@@ -1,4 +1,4 @@
-export type AdminIconName = "overview" | "activity" | "sync" | "catalog" | "external" | "logout" | "search" | "menu" | "close" | "chevronLeft" | "chevronRight" | "stores" | "tag" | "layers" | "users" | "eye" | "money" | "reviews" | "season";
+export type AdminIconName = "overview" | "activity" | "sync" | "catalog" | "external" | "logout" | "search" | "menu" | "close" | "chevronLeft" | "chevronRight" | "stores" | "tag" | "layers" | "users" | "eye" | "money" | "reviews" | "season" | "health" | "server" | "database" | "cloud";
 
 const paths: Record<AdminIconName, React.ReactNode> = {
   overview: <><rect x="3.5" y="3.5" width="7" height="7" rx="1.5" /><rect x="13.5" y="3.5" width="7" height="7" rx="1.5" /><rect x="3.5" y="13.5" width="7" height="7" rx="1.5" /><rect x="13.5" y="13.5" width="7" height="7" rx="1.5" /></>,
@@ -19,6 +19,10 @@ const paths: Record<AdminIconName, React.ReactNode> = {
   eye: <><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12Z" /><circle cx="12" cy="12" r="3" /></>,
   reviews: <><path d="M4 5.5h16v10H9l-5 4v-14Z" /><path d="M8 9.5h8M8 12.5h5" /></>,
   season: <><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M5.6 18.4l2.1-2.1M16.3 7.7l2.1-2.1" /><circle cx="12" cy="12" r="3.2" /></>,
+  health: <><path d="M20.4 12.6 12 21l-8.4-8.4A5 5 0 0 1 12 5.3a5 5 0 0 1 8.4 7.3Z" /><path d="M3.5 12h4l2-3 3 6 2-3h6" /></>,
+  server: <><rect x="3.5" y="4" width="17" height="7" rx="1.5" /><rect x="3.5" y="13" width="17" height="7" rx="1.5" /><path d="M7.5 7.5h.01M7.5 16.5h.01" /></>,
+  database: <><ellipse cx="12" cy="5.5" rx="7.5" ry="2.5" /><path d="M4.5 5.5v13c0 1.4 3.4 2.5 7.5 2.5s7.5-1.1 7.5-2.5v-13" /><path d="M4.5 12c0 1.4 3.4 2.5 7.5 2.5s7.5-1.1 7.5-2.5" /></>,
+  cloud: <path d="M7 18.5h10.5a4 4 0 0 0 .6-8 6 6 0 0 0-11.6-1.6A4.8 4.8 0 0 0 7 18.5Z" />,
   money: <><rect x="3" y="6" width="18" height="12" rx="2" /><circle cx="12" cy="12" r="2.6" /><path d="M6.5 9.5v5M17.5 9.5v5" /></>,
 };
 

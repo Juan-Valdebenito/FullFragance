@@ -7,7 +7,11 @@ const {
   scraperCronTimezone,
 } = require("../config/env");
 
+let task = null;
+let lastRunAt = null;
+
 function runAllSources() {
+  lastRunAt = new Date().toISOString();
   console.log(`[scraper-cron] Iniciando sincronización de ${SUPPORTED_SOURCES.length} tiendas...`);
   SUPPORTED_SOURCES.forEach((source, index) => {
     setTimeout(() => {
@@ -33,7 +37,25 @@ function startScraperScheduler() {
   console.log(
     `[scraper-cron] Activo: "${scraperCronSchedule}" (${scraperCronTimezone}) para ${SUPPORTED_SOURCES.length} tiendas, stagger de ${scraperCronStaggerMs}ms.`
   );
-  return cron.schedule(scraperCronSchedule, runAllSources, { timezone: scraperCronTimezone });
+  task = cron.schedule(scraperCronSchedule, runAllSources, { timezone: scraperCronTimezone });
+  return task;
 }
 
-module.exports = { startScraperScheduler, runAllSources };
+function getSchedulerStatus() {
+  let nextRunAt = null;
+  try {
+    nextRunAt = task?.getNextRun()?.toISOString() || null;
+  } catch {
+    nextRunAt = null;
+  }
+  return {
+    enabled: scraperCronEnabled,
+    active: Boolean(task),
+    schedule: scraperCronSchedule,
+    timezone: scraperCronTimezone,
+    lastRunAt,
+    nextRunAt,
+  };
+}
+
+module.exports = { startScraperScheduler, runAllSources, getSchedulerStatus };

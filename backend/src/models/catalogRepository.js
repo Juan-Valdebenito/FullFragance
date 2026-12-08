@@ -29,6 +29,7 @@ let catalogGeneration = 0;
 const rowsBySource = new Map();
 let lastRevalidation = 0;
 let revalidationPromise = null;
+let lastBuild = null;
 
 /**
  * Sin argumento invalida todo (incluye notas, perfiles y cadenas). Con una
@@ -61,16 +62,22 @@ async function currentFingerprints() {
 // Si existe un snapshot comprimido con la misma huella que la tienda tiene
 // ahora en la base, se usa (~1/5 de los bytes). Si no, se descargan las filas
 // y se deja el snapshot listo para el próximo arranque.
-async function fetchSourceRows(source, fingerprint) {
+async function fetchSourceRows(source, fingerprint, entry = {}) {
   if (fingerprint) {
     try {
       const rows = await catalogDatabase.readCatalogSnapshot(source, fingerprint);
-      if (rows) return rows;
+      if (rows) {
+        entry.origin = "snapshot";
+        entry.count = rows.length;
+        return rows;
+      }
     } catch (error) {
       console.warn(`[catalog-snapshot] No se pudo leer ${source}:`, error.message);
     }
   }
   const rows = await catalogDatabase.listCatalogProducts(source);
+  entry.origin = "rows";
+  entry.count = rows.length;
   if (fingerprint) {
     // La huella se tomó antes que las filas: si hubo una escritura entre medio,
     // el snapshot queda con una huella vieja y simplemente no se usará.
@@ -85,7 +92,8 @@ function loadSourceRows(source, fingerprints) {
   if (!entry) {
     // Tienda sin filas: huella vacía, así una primera carga externa también se detecta.
     const fingerprint = fingerprints ? (fingerprints.get(source) || "") : null;
-    entry = { fingerprint, rows: fetchSourceRows(source, fingerprint) };
+    entry = { fingerprint, loadedAt: new Date().toISOString() };
+    entry.rows = fetchSourceRows(source, fingerprint, entry);
     rowsBySource.set(source, entry);
     // Un error no queda cacheado: la próxima reconstrucción reintenta.
     entry.rows.catch(() => {
@@ -242,6 +250,37 @@ async function loadChainsFromDb() {
   }
   cachedChains = DEFAULT_DATA.chains || [];
   return cachedChains;
+}
+
+// La huella es "cantidad|epoch en microsegundos del último last_seen_at".
+function lastSyncFromFingerprint(fingerprint) {
+  const micros = Number(String(fingerprint || "").split("|")[1]);
+  return Number.isFinite(micros) && micros > 0 ? new Date(micros / 1000).toISOString() : null;
+}
+
+// Estado del caché para el panel de salud. Sólo lee memoria: no consulta la
+// base ni dispara una reconstrucción.
+function getCatalogStatus() {
+  return {
+    cached: Boolean(cachedProducts),
+    building: Boolean(productsPromise),
+    products: cachedProducts ? cachedProducts.length : null,
+    lastBuildAt: lastBuild?.at || null,
+    lastBuildMs: lastBuild?.durationMs ?? null,
+    lastRevalidationAt: lastRevalidation ? new Date(lastRevalidation).toISOString() : null,
+    revalidateEveryMs: env.catalogRevalidateMs,
+    stores: CATALOG_SOURCES.map((source) => {
+      const entry = rowsBySource.get(source);
+      return {
+        source,
+        loaded: Boolean(entry && entry.origin),
+        origin: entry?.origin || null,
+        rows: entry?.count ?? null,
+        loadedAt: entry?.loadedAt || null,
+        lastSyncAt: entry ? lastSyncFromFingerprint(entry.fingerprint) : null,
+      };
+    }),
+  };
 }
 
 // Cambia cada vez que el catálogo en memoria deja de ser válido: otros cachés
@@ -551,12 +590,14 @@ async function getProducts() {
   }
   if (!productsPromise) {
     const generation = catalogGeneration;
+    const startedAt = Date.now();
     const pending = buildProducts().then((products) => {
       // Si hubo una invalidación mientras se construía, el resultado se entrega
       // a quienes lo esperaban pero no se guarda: no pisa datos más nuevos.
       if (generation === catalogGeneration) {
         cachedProducts = products;
         lastRevalidation = Date.now();
+        lastBuild = { at: new Date().toISOString(), durationMs: Date.now() - startedAt };
       }
       return products;
     });
@@ -635,4 +676,5 @@ module.exports = {
   notesFromDescription,
   CATALOG_SOURCES,
   getCatalogGeneration,
+  getCatalogStatus,
 };
