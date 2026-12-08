@@ -6,6 +6,7 @@ const swaggerUi = require("swagger-ui-express");
 
 const openapi = require("./docs/openapi");
 const apiRoutes = require("./routes");
+const { query } = require("./data/pgDatabase");
 const { notFoundHandler, errorHandler } = require("./middleware/errorHandler");
 const imageController = require("./controllers/imageController");
 const { isProduction, trustProxy } = require("./config/env");
@@ -59,6 +60,18 @@ if (!isProduction) {
 
 app.use("/api", apiRoutes);
 app.get("/", (_req, res) => res.json({ name: "FullFragance API", frontend: "http://localhost:3001" }));
+
+// Pensado para un monitor externo (UptimeRobot, etc.): a diferencia de "/", sí
+// toca la base de datos, para que el ping también evite que Neon suspenda el
+// cómputo por inactividad.
+app.get("/api/health", async (_req, res) => {
+  try {
+    await query("SELECT 1");
+    res.json({ ok: true });
+  } catch (error) {
+    res.status(503).json({ ok: false, error: error.message });
+  }
+});
 
 app.use("/api", notFoundHandler);
 app.use(errorHandler);
