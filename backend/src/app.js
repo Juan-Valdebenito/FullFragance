@@ -7,6 +7,7 @@ const swaggerUi = require("swagger-ui-express");
 const openapi = require("./docs/openapi");
 const apiRoutes = require("./routes");
 const { query } = require("./data/pgDatabase");
+const { databaseUrl } = require("./config/env");
 const { notFoundHandler, errorHandler } = require("./middleware/errorHandler");
 const imageController = require("./controllers/imageController");
 const { isProduction, trustProxy } = require("./config/env");
@@ -67,7 +68,10 @@ app.get("/", (_req, res) => res.json({ name: "FullFragance API", frontend: "http
 app.get("/api/health", async (_req, res) => {
   try {
     await query("SELECT 1");
-    res.json({ ok: true });
+    // Sólo el host (sin usuario ni contraseña), para confirmar a simple vista
+    // a qué proveedor está conectado el backend ahora mismo.
+    const dbHost = databaseUrl ? new URL(databaseUrl).hostname : null;
+    res.json({ ok: true, dbHost });
   } catch (error) {
     res.status(503).json({ ok: false, error: error.message });
   }
