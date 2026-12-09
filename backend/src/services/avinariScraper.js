@@ -109,11 +109,21 @@ async function callCatalogTool(name, catalog, retryCount = 0) {
   return parseMcpResult(await response.json());
 }
 
-async function searchCatalog({ query = "perfume", cursor = null, limit = PAGE_SIZE } = {}) {
+// La búsqueda por texto libre ("perfume") es relevancia, no catálogo completo:
+// Shopify la corta a un puñado de resultados (24, sin siguiente página) porque
+// los títulos de Avinari no contienen literalmente la palabra "perfume" (dicen
+// "Edp", la marca, etc.). Todos los productos comparten esta categoría de la
+// taxonomía estándar de Shopify ("Fragancias"); filtrar por ella en vez de por
+// texto sí pagina el catálogo completo (verificado: 71 productos reales contra
+// los 24 que devolvía la búsqueda por palabra).
+const FRAGRANCE_CATEGORY = "gid://shopify/TaxonomyCategory/hb-3-2-8-3";
+
+async function searchCatalog({ query = "", cursor = null, limit = PAGE_SIZE } = {}) {
   const safeLimit = Math.min(Math.max(Number(limit) || PAGE_SIZE, 1), PAGE_SIZE);
   const catalog = {
     query,
     context: { address_country: "CL", currency: "CLP" },
+    filters: { categories: [FRAGRANCE_CATEGORY] },
     pagination: { limit: safeLimit, ...(cursor ? { cursor } : {}) },
   };
   const result = await callCatalogTool("search_catalog", catalog);
@@ -180,7 +190,7 @@ function brandFromCollections(collections) {
     const perfumePrefix = title.match(/^perfumes?\s+(.+)$/i);
     if (perfumePrefix) {
       const candidate = perfumePrefix[1];
-      if (!/^(?:para|entre|hasta|sobre|arabes?|tradicional(?:es)?|destacados?|invierno|otoñ|verano|hombre|mujer|unisex|celebridades?)/i.test(candidate)) {
+      if (!/^(?:para|entre|hasta|sobre|arabes?|tradicional(?:es)?|destacados?|invierno|otoñ|verano|hombre|mujer|unisex|celebridades?|dise[ñn]ador(?:es)?|comercial(?:es)?|nicho|importados?|premium|exclusivos?|lujo)/i.test(candidate)) {
         return cleanBrand(candidate);
       }
       continue;
@@ -213,10 +223,15 @@ function brandFromTitle(title) {
 function productBrand(product) {
   const declared = cleanBrand(product?.brand?.name || product?.brand || product?.vendor || product?.metadata?.brand);
   if (declared) return { brand: declared, source: "declared" };
-  const collectionBrand = brandFromCollections(product?.collections);
-  if (collectionBrand) return { brand: normalizeBrandCasing(collectionBrand), source: "collection" };
+  // Primero las marcas conocidas: algunas fichas de Avinari no tienen colección
+  // de marca propia y solo quedan en colecciones promocionales ("5% excepto
+  // nicho y Hawas Chrome"), que no es una marca aunque pase el filtro de
+  // genéricos. Revisar la lista curada primero evita que esas fichas sueltas
+  // terminen con el nombre de una promoción como si fuera la marca.
   const knownBrand = inferBrandFromName(`${product?.title || ""} ${stripHtml(product?.description?.html || product?.description?.text || product?.description)}`);
   if (knownBrand) return { brand: knownBrand, source: "known-title" };
+  const collectionBrand = brandFromCollections(product?.collections);
+  if (collectionBrand) return { brand: normalizeBrandCasing(collectionBrand), source: "collection" };
   const descriptionBrand = brandFromDescription(product?.description?.html || product?.description?.text || product?.description);
   if (descriptionBrand) return { brand: descriptionBrand, source: "description" };
   const titleBrand = brandFromTitle(product?.title);
@@ -301,7 +316,7 @@ async function scrapeProductOrFallback(productUrl) {
 
 async function scrapePerfumeCatalog(maxProducts = 12) {
   const limit = Math.min(Math.max(Number(maxProducts) || 12, 1), PAGE_SIZE);
-  const data = await searchCatalog({ query: "perfume", limit });
+  const data = await searchCatalog({ limit });
   return data.products.map((product) => {
     try {
       const normalized = normalizeProduct(product);

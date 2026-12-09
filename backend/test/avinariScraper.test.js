@@ -49,7 +49,7 @@ test("normaliza un producto de catálogo UCP de Avinari", () => {
   assert.equal(product.imageUrl, "https://cdn.shopify.com/french-avenue-axis.jpg");
   assert.equal(product.raw.compareAtPrice, 29390);
   assert.equal(product.raw.catalogProtocol, "UCP/MCP 2026-04-08");
-  assert.equal(product.raw.brandSource, "collection");
+  assert.equal(product.raw.brandSource, "known-title");
   assert.equal(product.description, "Perfume amaderado con notas de ciruela, ámbar y vainilla.");
   assert.equal(samePerfume(product, {
     source: "abc-cl",
@@ -80,33 +80,59 @@ test("marca sin stock cuando ninguna variante UCP está disponible", () => {
   assert.equal(product.price, 19990);
 });
 
-test("prioriza una colección de marca de Avinari cuando está disponible", () => {
+test("usa la colección de marca cuando el título no trae una marca conocida", () => {
+  // "Pamela Díaz" es una marca local de celebridad: no está en la lista
+  // curada, así que debe resolverse por colección, no por título.
   const product = normalizeProduct({
     ...ucpProduct,
-    title: "Armaf Dubai Nights Umbra Edp 100ml Hombre",
-    collections: [
-      { handle: "perfumes", title: "PERFUMES" },
-      { handle: "para-ellos", title: "PERFUMES HOMBRE" },
-      { handle: "armaf", title: "ARMAF" },
-    ],
-  });
-  assert.equal(product.brand, "Armaf");
-  assert.equal(product.raw.brandSource, "collection");
-});
-
-test("ignora colecciones de categoría genéricas como edición o temporada", () => {
-  const product = normalizeProduct({
-    ...ucpProduct,
-    title: "Afnan Souvenir Desert Rose Edp 100ml Mujer",
+    title: "Pamela Diaz Salvaje Edp 100ml Mujer",
     collections: [
       { handle: "perfumes", title: "PERFUMES" },
       { handle: "para-ellas", title: "PERFUMES MUJER" },
       { handle: "verano-2026", title: "PERFUMES VERANO 2026" },
-      { handle: "afnan", title: "AFNAN" },
+      { handle: "pamela-diaz", title: "PAMELA DÍAZ" },
+      { handle: "celebridades", title: "PERFUMES DE CELEBRIDADES" },
+    ],
+  });
+  assert.equal(product.brand, "Pamela Díaz");
+  assert.equal(product.raw.brandSource, "collection");
+});
+
+test("ignora colecciones de categoría genéricas como edición, temporada o segmento de precio", () => {
+  const product = normalizeProduct({
+    ...ucpProduct,
+    title: "Marca Local Desert Rose Edp 100ml Mujer",
+    collections: [
+      { handle: "perfumes", title: "PERFUMES" },
+      { handle: "para-ellas", title: "PERFUMES MUJER" },
+      { handle: "verano-2026", title: "PERFUMES VERANO 2026" },
+      { handle: "disenador", title: "PERFUMES DISEÑADOR" },
+      { handle: "marca-local", title: "MARCA LOCAL" },
       { handle: "arabes", title: "PERFUMES ARABES" },
     ],
   });
-  assert.equal(product.brand, "Afnan");
+  assert.equal(product.brand, "Marca Local");
+});
+
+test("prioriza una marca conocida por sobre una colección promocional sin marca propia", () => {
+  // Bug real encontrado en Avinari: algunas fichas no tienen colección de la
+  // marca y quedan solo en una colección de oferta ("5% excepto nicho y Hawas
+  // Chrome"), que brandFromCollections no reconoce como genérica porque no
+  // calza con ningún patrón conocido. Si la marca ya es conocida por el
+  // título, debe ganarle a esa colección antes de intentar usarla.
+  const product = normalizeProduct({
+    ...ucpProduct,
+    title: "Clinique Happy Edp 30ml Mujer",
+    collections: [
+      { handle: "perfumes", title: "PERFUMES" },
+      { handle: "para-ellas", title: "PERFUMES MUJER" },
+      { handle: "perfumes-verano-2026", title: "PERFUMES VERANO 2026" },
+      { handle: "perfumes-comerciales", title: "PERFUMES COMERCIALES" },
+      { handle: "perfumes-5-excepto-nicho-y-hawas-chrome", title: "5% EXCEPTO NICHO Y HAWAS CHROME" },
+    ],
+  });
+  assert.equal(product.brand, "Clinique");
+  assert.equal(product.raw.brandSource, "known-title");
 });
 
 test("reconoce marcas conocidas por el título cuando no hay colección de marca", () => {
