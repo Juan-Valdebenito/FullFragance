@@ -139,8 +139,8 @@ module.exports = {
   avinariUserAgent:
     process.env.AVINARI_USER_AGENT ||
     "FullFragranceCatalogBot/1.0 (+catalog comparison; contact: admin@fullfragrance.local)",
-  avinariMinDelayMs: Number(process.env.AVINARI_MIN_DELAY_MS || 500),
-  avinariMaxDelayMs: Number(process.env.AVINARI_MAX_DELAY_MS || 1000),
+  avinariMinDelayMs: Number(process.env.AVINARI_MIN_DELAY_MS || 60000),
+  avinariMaxDelayMs: Number(process.env.AVINARI_MAX_DELAY_MS || 65000),
   avinariRequestTimeoutMs: Number(process.env.AVINARI_REQUEST_TIMEOUT_MS || 20000),
   avinariUcpEndpoint:
     process.env.AVINARI_UCP_ENDPOINT ||

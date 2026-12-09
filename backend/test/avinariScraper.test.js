@@ -157,8 +157,8 @@ test("reconoce marcas conocidas por el título cuando no hay colección de marca
   assert.equal(product.raw.brandSource, "known-title");
 });
 
-function mcpResponse(products) {
-  return new Response(JSON.stringify({ result: { structuredContent: { products } } }));
+function mcpResponse(products, pagination = { has_next_page: false }) {
+  return new Response(JSON.stringify({ result: { structuredContent: { products, pagination } } }));
 }
 
 test("descubre todos los sitemaps de productos, excluye imágenes y elimina duplicados", async (t) => {
@@ -191,48 +191,6 @@ test("conserva exclusivamente la categoría oficial Shopify aunque el título di
   await assert.rejects(scrapeProduct(ucpProduct.url), /categoría Shopify Fragancias/);
 });
 
-test("recorre 767 URLs en 32 lotes reanudables y filtra por categoría", async (t) => {
-  const urls = Array.from({ length: 767 }, (_, index) => `https://avinari.cl/products/perfume-${index}`);
-  const calls = [];
-  let failOnce = true;
-  t.mock.method(global, "fetch", async (url, options) => {
-    const request = JSON.parse(options.body);
-    assert.equal(request.params.name, "search_catalog");
-    const catalog = request.params.arguments.catalog;
-    assert.equal(catalog.filters.available, false);
-    assert.match(catalog.query, /^handle:/);
-    const handle = catalog.query.slice("handle:".length);
-    const index = Number(handle.replace("perfume-", ""));
-    calls.push(index);
-    if (index === 26 && failOnce) {
-      failOnce = false;
-      throw new Error("conexión interrumpida");
-    }
-    return mcpResponse([{
-      ...ucpProduct,
-      id: `gid://shopify/Product/${index}`,
-      url: urls[index],
-      handle,
-      categories: index < 740 ? ucpProduct.categories : [],
-    }]);
-  });
-  const batches = [await scrapeDirectCatalogPage(1, { urls })];
-  assert.equal(batches[0].totalPages, 32);
-  assert.equal(batches[0].directTotal, 767);
-  await assert.rejects(scrapeDirectCatalogPage(2, { urls }), /interrumpida/);
-  for (let page = 2; page <= 32; page += 1) batches.push(await scrapeDirectCatalogPage(page, { urls }));
-  assert.equal(calls.filter((index) => index === 24).length, 1);
-  assert.equal(calls.filter((index) => index === 26).length, 2);
-  assert.equal(batches.reduce((sum, batch) => sum + batch.scanned, 0), 767);
-  assert.equal(batches.reduce((sum, batch) => sum + batch.products.length, 0), 740);
-  assert.equal(batches.reduce((sum, batch) => sum + batch.discarded, 0), 27);
-  assert.equal(batches[31].scanned, 23);
-  // Un proceso nuevo puede comenzar en el lote guardado sin cursores UCP.
-  const restored = await scrapeDirectCatalogPage(32, { urls: [...urls] });
-  assert.equal(restored.scanned, 23);
-  await assert.rejects(scrapeDirectCatalogPage(33, { urls }), /fuera del sitemap/);
-});
-
 test("no confunde un resultado parecido con la URL exacta ni oculta errores UCP", async (t) => {
   t.mock.method(global, "fetch", async () => mcpResponse([{ ...ucpProduct, handle: "otro", url: "https://avinari.cl/products/otro" }]));
   await assert.rejects(scrapeProduct(ucpProduct.url), /no encontró/);
@@ -240,26 +198,90 @@ test("no confunde un resultado parecido con la URL exacta ni oculta errores UCP"
   await assert.rejects(scrapeProduct(ucpProduct.url), /product_not_found/);
 });
 
-test("restaura fichas de un checkpoint parcial y guarda cada ficha nueva", async (t) => {
-  const urls = Array.from({ length: 26 }, (_, index) => `https://avinari.cl/products/checkpoint-${index}`);
-  const product = { ...ucpProduct, url: urls[24] };
-  const results = new Map([[urls[24], { product }]]);
+test("resuelve 767 URLs con cuatro búsquedas agrupadas y filtra Fragancias", async (t) => {
+  const urls = Array.from({ length: 767 }, (_, index) => `https://avinari.cl/products/perfume-${index}`);
+  let calls = 0;
+  t.mock.method(global, "fetch", async (url, options) => {
+    calls += 1;
+    const request = JSON.parse(options.body);
+    const catalog = request.params.arguments.catalog;
+    assert.equal(request.params.name, "search_catalog");
+    assert.equal(catalog.filters.available, false);
+    assert.deepEqual(catalog.filters.categories, ["gid://shopify/TaxonomyCategory/hb-3-2-8"]);
+    assert.equal(catalog.pagination.limit, 250);
+    const handles = catalog.query.split(" OR ").map((term) => term.slice("handle:".length));
+    assert.ok(handles.length <= 250);
+    return mcpResponse(handles.map((handle) => {
+      const index = Number(handle.slice("perfume-".length));
+      return { ...ucpProduct, handle, url: urls[index], categories: index < 740 ? ucpProduct.categories : [] };
+    }));
+  });
+  const batches = [];
+  for (let page = 1; page <= 4; page += 1) batches.push(await scrapeDirectCatalogPage(page, { urls }));
+  assert.equal(calls, 4);
+  assert.equal(batches[0].totalPages, 4);
+  assert.equal(batches[0].directTotal, 767);
+  assert.equal(batches.reduce((sum, batch) => sum + batch.products.length, 0), 740);
+  assert.equal(batches.reduce((sum, batch) => sum + batch.discarded, 0), 27);
+  assert.equal(batches[3].scanned, 17);
+  await assert.rejects(scrapeDirectCatalogPage(5, { urls }), /fuera del sitemap/);
+});
+
+test("sigue cursores y reanuda un lote interrumpido sin volver a pedir fichas guardadas", async (t) => {
+  const urls = Array.from({ length: 3 }, (_, index) => `https://avinari.cl/products/checkpoint-${index}`);
+  const results = new Map();
   const saved = [];
+  const queries = [];
+  let calls = 0;
+  t.mock.method(global, "fetch", async (url, options) => {
+    const catalog = JSON.parse(options.body).params.arguments.catalog;
+    queries.push(catalog.query);
+    calls += 1;
+    if (calls === 1) return mcpResponse([{ ...ucpProduct, handle: "checkpoint-0", url: urls[0] }], { has_next_page: true, cursor: "opaque-next" });
+    if (calls === 2) {
+      assert.equal(catalog.pagination.cursor, "opaque-next");
+      throw new Error("conexión interrumpida");
+    }
+    assert.equal(catalog.pagination.cursor, undefined);
+    return mcpResponse([{ ...ucpProduct, handle: "checkpoint-1", url: urls[1] }]);
+  });
+  const options = { urls, results, onProduct: async (url, result) => saved.push({ url, result }) };
+  await assert.rejects(scrapeDirectCatalogPage(1, options), /interrumpida/);
+  // Simula restaurar el Map de resultados persistidos en un proceso nuevo.
+  const batch = await scrapeDirectCatalogPage(1, { ...options, urls: [...urls], results: new Map(results) });
+  assert.equal(queries[0], queries[1]);
+  assert.equal(queries[2], "handle:checkpoint-1 OR handle:checkpoint-2");
+  assert.equal(batch.products.length, 2);
+  assert.equal(batch.discarded, 1);
+  assert.equal(batch.discardedProducts[0].reason, "Sin coincidencia UCP en Fragancias");
+  assert.deepEqual(saved.map((item) => item.url), urls);
+});
+
+test("completa un lote con el cursor opaco devuelto por UCP", async (t) => {
+  const urls = ["https://avinari.cl/products/primero", "https://avinari.cl/products/segundo"];
+  let calls = 0;
+  t.mock.method(global, "fetch", async (url, options) => {
+    const pagination = JSON.parse(options.body).params.arguments.catalog.pagination;
+    const index = calls++;
+    assert.equal(pagination.cursor, index ? "opaque-next" : undefined);
+    return mcpResponse([{ ...ucpProduct, handle: index ? "segundo" : "primero", url: urls[index] }], index
+      ? { has_next_page: false } : { has_next_page: true, cursor: "opaque-next" });
+  });
+  const batch = await scrapeDirectCatalogPage(1, { urls });
+  assert.equal(calls, 2);
+  assert.equal(batch.products.length, 2);
+  assert.equal(batch.discarded, 0);
+});
+
+test("rechaza paginación inválida y no acepta fichas ajenas al lote", async (t) => {
+  const urls = [ucpProduct.url];
   let calls = 0;
   t.mock.method(global, "fetch", async () => {
     calls += 1;
-    return mcpResponse([{ ...ucpProduct, url: urls[25], handle: "checkpoint-25" }]);
+    return mcpResponse([{ ...ucpProduct, handle: "ajeno" }], calls === 1 ? { has_next_page: true } : { has_next_page: true, cursor: "same" });
   });
-  const batch = await scrapeDirectCatalogPage(2, {
-    urls,
-    results,
-    onProduct: async (url, result) => saved.push({ url, result }),
-  });
-  assert.equal(calls, 1);
-  assert.equal(batch.products.length, 2);
-  assert.equal(saved[0].url, urls[25]);
-  assert.equal(saved[0].result.product.url, urls[25]);
-  assert.equal(results.size, 2);
+  await assert.rejects(scrapeDirectCatalogPage(1, { urls }), /cursor ausente/);
+  await assert.rejects(scrapeDirectCatalogPage(1, { urls: [...urls] }), /cursor ausente o repetido/);
 });
 
 test("respeta Retry-After y reintenta HTTP 429 antes de fallar el lote", async (t) => {

@@ -11,9 +11,10 @@ const { inferBrandFromName } = require("../models/productMatcher");
 // Avinari solicita explícitamente UCP/MCP para el catálogo (mismo protocolo que
 // Cosmetic). Este servicio es estrictamente de lectura: usa sitemap y search_catalog y
 // nunca crea carrito ni checkout.
-const PAGE_SIZE = 24;
+const PAGE_SIZE = 250;
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 let lastRequestAt = 0;
+let retryAfterUntil = 0;
 let catalogSnapshot = null;
 
 function assertAvinariUrl(value) {
@@ -56,7 +57,7 @@ async function waitForRateLimit() {
   const min = Math.max(0, avinariMinDelayMs);
   const max = Math.max(min, avinariMaxDelayMs);
   const delay = min + Math.floor(Math.random() * (max - min + 1));
-  await sleep(Math.max(0, lastRequestAt + delay - Date.now()));
+  await sleep(Math.max(0, lastRequestAt + delay - Date.now(), retryAfterUntil - Date.now()));
 }
 
 function parseMcpResult(response) {
@@ -75,6 +76,21 @@ function parseMcpResult(response) {
     throw new Error(`Avinari UCP: ${data.messages?.find((item) => item.type === "error")?.content || "la operación de catálogo falló"}.`);
   }
   return data;
+}
+
+async function handleRateLimit(response, retryCount, onRateLimit) {
+  if (response.status !== 429) return false;
+  const header = response.headers.get("retry-after");
+  const seconds = Number(header);
+  const retryAfterMs = header && Number.isFinite(seconds)
+    ? seconds * 1000 : Date.parse(header || "") - Date.now();
+  const delay = Math.max(1000, Number.isFinite(retryAfterMs) ? retryAfterMs : 30000 * (retryCount + 1));
+  retryAfterUntil = Date.now() + delay;
+  if (onRateLimit) await onRateLimit(retryAfterUntil);
+  if (retryCount >= 3) throw new Error("Avinari limitó temporalmente las solicitudes (HTTP 429).");
+  console.warn(`[avinari] HTTP 429: reintento ${retryCount + 1}/3 en ${Math.ceil(delay / 1000)} s.`);
+  await sleep(delay);
+  return true;
 }
 
 async function callCatalogTool(name, catalog, retryCount = 0, onRateLimit) {
@@ -103,16 +119,7 @@ async function callCatalogTool(name, catalog, retryCount = 0, onRateLimit) {
     clearTimeout(timeout);
   }
 
-  if (response.status === 429) {
-    const header = response.headers.get("retry-after");
-    const seconds = Number(header);
-    const retryAfterMs = header && Number.isFinite(seconds)
-      ? seconds * 1000 : Date.parse(header || "") - Date.now();
-    const delay = Math.max(1000, Number.isFinite(retryAfterMs) ? retryAfterMs : 30000 * (retryCount + 1));
-    if (onRateLimit) await onRateLimit(Date.now() + delay);
-    if (retryCount >= 3) throw new Error("Avinari limitó temporalmente las solicitudes UCP (HTTP 429).");
-    console.warn(`[avinari] HTTP 429: reintento ${retryCount + 1}/3 en ${Math.ceil(delay / 1000)} s.`);
-    await sleep(delay);
+  if (await handleRateLimit(response, retryCount, onRateLimit)) {
     return callCatalogTool(name, catalog, retryCount + 1, onRateLimit);
   }
   if (!response.ok) throw new Error(`Avinari UCP respondió HTTP ${response.status}.`);
@@ -125,12 +132,12 @@ async function callCatalogTool(name, catalog, retryCount = 0, onRateLimit) {
 // Fuente: github.com/Shopify/product-taxonomy, dist/es/categories.txt.
 const FRAGRANCE_CATEGORY = "gid://shopify/TaxonomyCategory/hb-3-2-8";
 
-async function searchCatalog({ query = "", cursor = null, limit = PAGE_SIZE, onRateLimit } = {}) {
+async function searchCatalog({ query = "", cursor = null, limit = PAGE_SIZE, categories, onRateLimit } = {}) {
   const safeLimit = Math.min(Math.max(Number(limit) || PAGE_SIZE, 1), PAGE_SIZE);
   const catalog = {
     query,
     context: { address_country: "CL", currency: "CLP" },
-    filters: { available: false },
+    filters: { available: false, ...(categories ? { categories } : {}) },
     pagination: { limit: safeLimit, ...(cursor ? { cursor } : {}) },
   };
   const result = await callCatalogTool("search_catalog", catalog, 0, onRateLimit);
@@ -293,7 +300,7 @@ function sitemapLocations(xml) {
     .map((match) => match[1].trim().replace(/&amp;/g, "&"));
 }
 
-async function fetchSitemap(url) {
+async function fetchSitemap(url, onRateLimit, retryCount = 0) {
   const safeUrl = new URL(assertAvinariUrl(url));
   if (!/^\/sitemap(?:_products_\d+)?\.xml$/.test(safeUrl.pathname)) {
     throw new Error("La URL no es un sitemap de productos de Avinari.");
@@ -304,17 +311,18 @@ async function fetchSitemap(url) {
     headers: { "User-Agent": avinariUserAgent },
     signal: AbortSignal.timeout(avinariRequestTimeoutMs),
   });
+  if (await handleRateLimit(response, retryCount, onRateLimit)) return fetchSitemap(url, onRateLimit, retryCount + 1);
   if (!response.ok) throw new Error(`El sitemap de Avinari respondió HTTP ${response.status}.`);
   return sitemapLocations(await response.text());
 }
 
-async function getCatalogProductUrls() {
-  const locations = await fetchSitemap("https://avinari.cl/sitemap.xml");
+async function getCatalogProductUrls({ onRateLimit } = {}) {
+  const locations = await fetchSitemap("https://avinari.cl/sitemap.xml", onRateLimit);
   const urls = new Set();
   for (const location of locations) {
     const url = new URL(assertAvinariUrl(location));
     if (!/^\/sitemap_products_\d+\.xml$/.test(url.pathname)) continue;
-    for (const productUrl of await fetchSitemap(url.toString())) {
+    for (const productUrl of await fetchSitemap(url.toString(), onRateLimit)) {
       const product = new URL(assertAvinariUrl(productUrl));
       if (!/^\/products\/[^/]+\/?$/.test(product.pathname)) continue;
       product.search = "";
@@ -349,14 +357,15 @@ async function findProduct(productUrl, onRateLimit) {
   return product;
 }
 
-async function scrapeDirectCatalogPage(page = 1, { urls, results, onProduct, onRateLimit } = {}) {
+async function scrapeDirectCatalogPage(page = 1, { urls, results, onProduct, onRateLimit, resumeAfter = 0 } = {}) {
   if (!Number.isInteger(page) || page < 1) throw new Error("La página de Avinari debe ser un entero positivo.");
+  retryAfterUntil = Math.max(retryAfterUntil, resumeAfter);
   // Un snapshot se mantiene durante todo el recorrido, aunque dure más de
   // quince minutos. También se puede restaurar desde un checkpoint en disco.
   if (urls) {
     if (catalogSnapshot?.urls !== urls) catalogSnapshot = { urls, results: results || new Map() };
   } else if (!catalogSnapshot || (page === 1 && catalogSnapshot.firstPageComplete)) {
-    catalogSnapshot = { urls: await getCatalogProductUrls(), results: new Map() };
+    catalogSnapshot = { urls: await getCatalogProductUrls({ onRateLimit }), results: new Map() };
   }
   const snapshot = catalogSnapshot;
   const totalPages = Math.ceil(snapshot.urls.length / PAGE_SIZE);
@@ -364,14 +373,43 @@ async function scrapeDirectCatalogPage(page = 1, { urls, results, onProduct, onR
   const batch = snapshot.urls.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE);
   const products = [];
   const discardedProducts = [];
-  for (const url of batch) {
-    if (!snapshot.results.has(url)) {
-      const product = await findProduct(url, onRateLimit);
-      snapshot.results.set(url, isFragrance(product)
-        ? { product: normalizeProduct(product) }
-        : { discarded: { url, categories: product.categories || [], reason: "Categoría Shopify distinta de Fragancias" } });
-      if (onProduct) await onProduct(url, snapshot.results.get(url));
+  const pending = batch.filter((url) => !snapshot.results.has(url));
+  if (pending.length) {
+    // La búsqueda vacía devuelve sólo los primeros `limit` candidatos y puede
+    // anunciar has_next_page:false aunque queden cientos de fragancias. El
+    // sitemap aporta cobertura; OR de hasta 250 handles limita los candidatos
+    // a este lote, sin una solicitud por ficha ni consultas de detalle.
+    const query = pending.map((url) => `handle:${decodeURIComponent(new URL(url).pathname.split("/").pop())}`).join(" OR ");
+    const pendingByHandle = new Map(pending.map((url) => [decodeURIComponent(new URL(url).pathname.split("/").pop()), url]));
+    const cursors = new Set();
+    let cursor = null;
+    do {
+      const data = await searchCatalog({ query, cursor, limit: PAGE_SIZE, categories: [FRAGRANCE_CATEGORY], onRateLimit });
+      const pagination = data.pagination;
+      if (typeof pagination?.has_next_page !== "boolean") throw new Error("Avinari UCP no devolvió la paginación del catálogo.");
+      for (const product of data.products) {
+        const url = pendingByHandle.get(product.handle);
+        // Mantener coincidencia exacta y filtro local aunque UCP ignore filtros.
+        if (!url || snapshot.results.has(url)) continue;
+        const result = isFragrance(product)
+          ? { product: normalizeProduct(product) }
+          : { discarded: { url, categories: product.categories || [], reason: "Categoría Shopify distinta de Fragancias" } };
+        if (onProduct) await onProduct(url, result);
+        snapshot.results.set(url, result);
+      }
+      if (!pagination.has_next_page) break;
+      if (!pagination.cursor || cursors.has(pagination.cursor)) throw new Error("Avinari UCP devolvió un cursor ausente o repetido.");
+      cursor = pagination.cursor;
+      cursors.add(cursor);
+    } while (true);
+    for (const url of pending) {
+      if (snapshot.results.has(url)) continue;
+      const result = { discarded: { url, categories: [], reason: "Sin coincidencia UCP en Fragancias" } };
+      if (onProduct) await onProduct(url, result);
+      snapshot.results.set(url, result);
     }
+  }
+  for (const url of batch) {
     const result = snapshot.results.get(url);
     if (result.product) products.push(result.product);
     else discardedProducts.push(result.discarded);
@@ -401,13 +439,13 @@ async function scrapeProductOrFallback(productUrl) {
 async function scrapePerfumeCatalog(maxProducts = 12) {
   const limit = Math.min(Math.max(Number(maxProducts) || 12, 1), PAGE_SIZE);
   const results = [];
-  for (const url of await getCatalogProductUrls()) {
-    const product = await findProduct(url);
+  const data = await searchCatalog({ categories: [FRAGRANCE_CATEGORY], limit });
+  for (const product of data.products) {
     if (!isFragrance(product)) continue;
     try {
-      results.push({ url, ok: true, product: normalizeProduct(product) });
+      results.push({ url: product.url, ok: true, product: normalizeProduct(product) });
     } catch (error) {
-      results.push({ url, ok: false, error: error.message });
+      results.push({ url: product.url, ok: false, error: error.message });
     }
     if (results.length >= limit) break;
   }
