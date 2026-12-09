@@ -103,18 +103,18 @@ async function callCatalogTool(name, catalog, retryCount = 0, onRateLimit) {
     clearTimeout(timeout);
   }
 
-  if (response.status === 429 && retryCount < 3) {
+  if (response.status === 429) {
     const header = response.headers.get("retry-after");
     const seconds = Number(header);
     const retryAfterMs = header && Number.isFinite(seconds)
       ? seconds * 1000 : Date.parse(header || "") - Date.now();
     const delay = Math.max(1000, Number.isFinite(retryAfterMs) ? retryAfterMs : 30000 * (retryCount + 1));
     if (onRateLimit) await onRateLimit(Date.now() + delay);
+    if (retryCount >= 3) throw new Error("Avinari limitó temporalmente las solicitudes UCP (HTTP 429).");
     console.warn(`[avinari] HTTP 429: reintento ${retryCount + 1}/3 en ${Math.ceil(delay / 1000)} s.`);
     await sleep(delay);
     return callCatalogTool(name, catalog, retryCount + 1, onRateLimit);
   }
-  if (response.status === 429) throw new Error("Avinari limitó temporalmente las solicitudes UCP (HTTP 429).");
   if (!response.ok) throw new Error(`Avinari UCP respondió HTTP ${response.status}.`);
   return parseMcpResult(await response.json());
 }

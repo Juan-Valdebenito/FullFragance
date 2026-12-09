@@ -275,3 +275,16 @@ test("respeta Retry-After y reintenta HTTP 429 antes de fallar el lote", async (
   assert.equal(calls, 2);
   assert.ok(until >= started + 1000);
 });
+
+test("conserva también Retry-After cuando se agotan los reintentos", async (t) => {
+  let calls = 0;
+  const deadlines = [];
+  t.mock.method(global, "fetch", async () => {
+    calls += 1;
+    return new Response("rate limited", { status: 429, headers: { "retry-after": calls === 4 ? "3600" : "0" } });
+  });
+  await assert.rejects(searchCatalog({ onRateLimit: async (until) => deadlines.push(until) }), /HTTP 429/);
+  assert.equal(calls, 4);
+  assert.equal(deadlines.length, 4);
+  assert.ok(deadlines[3] > Date.now() + 3599000);
+});
