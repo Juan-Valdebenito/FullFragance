@@ -26,12 +26,21 @@ async function main() {
   checkpoint.results ||= {};
   const results = new Map(Object.entries(checkpoint.results));
   await save();
+  const backoff = (checkpoint.retryAfterUntil || 0) - Date.now();
+  if (backoff > 0) {
+    console.log(`[avinari] Checkpoint: respeta Retry-After hasta ${new Date(checkpoint.retryAfterUntil).toISOString()}.`);
+    await new Promise((resolve) => setTimeout(resolve, backoff));
+  }
   const totalPages = Math.ceil(checkpoint.urls.length / 24);
   for (let page = checkpoint.batches.length + 1; page <= totalPages; page += 1) {
     try {
       const result = await scrapeDirectCatalogPage(page, {
         urls: checkpoint.urls,
         results,
+        onRateLimit: async (until) => {
+          checkpoint.retryAfterUntil = until;
+          await save();
+        },
         onProduct: async (url, result) => {
           checkpoint.results[url] = result;
           await save();

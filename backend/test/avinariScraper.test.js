@@ -13,6 +13,7 @@ const {
   isFragrance,
   scrapeDirectCatalogPage,
   scrapeProduct,
+  searchCatalog,
 } = require("../src/services/avinariScraper");
 const { samePerfume } = require("../src/models/productMatcher");
 
@@ -263,11 +264,14 @@ test("restaura fichas de un checkpoint parcial y guarda cada ficha nueva", async
 
 test("respeta Retry-After y reintenta HTTP 429 antes de fallar el lote", async (t) => {
   let calls = 0;
+  let until;
   t.mock.method(global, "fetch", async () => {
     calls += 1;
     return calls === 1 ? new Response("rate limited", { status: 429, headers: { "retry-after": "0" } }) : mcpResponse([ucpProduct]);
   });
-  const product = await scrapeProduct(ucpProduct.url);
-  assert.equal(product.url, ucpProduct.url);
+  const started = Date.now();
+  const data = await searchCatalog({ query: `handle:${ucpProduct.handle}`, onRateLimit: async (value) => { until = value; } });
+  assert.equal(data.products[0].url, ucpProduct.url);
   assert.equal(calls, 2);
+  assert.ok(until >= started + 1000);
 });

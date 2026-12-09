@@ -77,7 +77,7 @@ function parseMcpResult(response) {
   return data;
 }
 
-async function callCatalogTool(name, catalog, retryCount = 0) {
+async function callCatalogTool(name, catalog, retryCount = 0, onRateLimit) {
   await waitForRateLimit();
   lastRequestAt = Date.now();
   const controller = new AbortController();
@@ -109,9 +109,10 @@ async function callCatalogTool(name, catalog, retryCount = 0) {
     const retryAfterMs = header && Number.isFinite(seconds)
       ? seconds * 1000 : Date.parse(header || "") - Date.now();
     const delay = Math.max(1000, Number.isFinite(retryAfterMs) ? retryAfterMs : 30000 * (retryCount + 1));
+    if (onRateLimit) await onRateLimit(Date.now() + delay);
     console.warn(`[avinari] HTTP 429: reintento ${retryCount + 1}/3 en ${Math.ceil(delay / 1000)} s.`);
     await sleep(delay);
-    return callCatalogTool(name, catalog, retryCount + 1);
+    return callCatalogTool(name, catalog, retryCount + 1, onRateLimit);
   }
   if (response.status === 429) throw new Error("Avinari limitó temporalmente las solicitudes UCP (HTTP 429).");
   if (!response.ok) throw new Error(`Avinari UCP respondió HTTP ${response.status}.`);
@@ -124,7 +125,7 @@ async function callCatalogTool(name, catalog, retryCount = 0) {
 // Fuente: github.com/Shopify/product-taxonomy, dist/es/categories.txt.
 const FRAGRANCE_CATEGORY = "gid://shopify/TaxonomyCategory/hb-3-2-8";
 
-async function searchCatalog({ query = "", cursor = null, limit = PAGE_SIZE } = {}) {
+async function searchCatalog({ query = "", cursor = null, limit = PAGE_SIZE, onRateLimit } = {}) {
   const safeLimit = Math.min(Math.max(Number(limit) || PAGE_SIZE, 1), PAGE_SIZE);
   const catalog = {
     query,
@@ -132,7 +133,7 @@ async function searchCatalog({ query = "", cursor = null, limit = PAGE_SIZE } = 
     filters: { available: false },
     pagination: { limit: safeLimit, ...(cursor ? { cursor } : {}) },
   };
-  const result = await callCatalogTool("search_catalog", catalog);
+  const result = await callCatalogTool("search_catalog", catalog, 0, onRateLimit);
   if (!Array.isArray(result.products)) throw new Error("Avinari UCP no devolvió productos de catálogo.");
   return result;
 }
@@ -332,7 +333,7 @@ function isFragrance(product) {
       || category.value?.startsWith(`${FRAGRANCE_CATEGORY}-`)));
 }
 
-async function findProduct(productUrl) {
+async function findProduct(productUrl, onRateLimit) {
   const url = new URL(assertAvinariUrl(productUrl));
   const handle = url.pathname.match(/^\/products\/([^/]+)\/?$/i)?.[1];
   if (!handle) throw new Error("La URL debe apuntar a una ficha pública /products/{handle}.");
@@ -341,14 +342,14 @@ async function findProduct(productUrl) {
   // el handle como texto libre omite fichas reales (por ejemplo Adyan Norah).
   // Se exige además coincidencia exacta para no
   // confundir EDT/EDP ni tamaños similares entre resultados por relevancia.
-  const data = await searchCatalog({ query: `handle:${decodeURIComponent(handle)}`, limit: PAGE_SIZE });
+  const data = await searchCatalog({ query: `handle:${decodeURIComponent(handle)}`, limit: PAGE_SIZE, onRateLimit });
   const product = data.products.find((item) => item.handle === decodeURIComponent(handle)
     || item.url?.replace(/\/$/, "") === `${url.origin}${url.pathname}`.replace(/\/$/, ""));
   if (!product) throw new Error(`Avinari UCP no encontró el producto solicitado: ${url.pathname}.`);
   return product;
 }
 
-async function scrapeDirectCatalogPage(page = 1, { urls, results, onProduct } = {}) {
+async function scrapeDirectCatalogPage(page = 1, { urls, results, onProduct, onRateLimit } = {}) {
   if (!Number.isInteger(page) || page < 1) throw new Error("La página de Avinari debe ser un entero positivo.");
   // Un snapshot se mantiene durante todo el recorrido, aunque dure más de
   // quince minutos. También se puede restaurar desde un checkpoint en disco.
@@ -365,7 +366,7 @@ async function scrapeDirectCatalogPage(page = 1, { urls, results, onProduct } = 
   const discardedProducts = [];
   for (const url of batch) {
     if (!snapshot.results.has(url)) {
-      const product = await findProduct(url);
+      const product = await findProduct(url, onRateLimit);
       snapshot.results.set(url, isFragrance(product)
         ? { product: normalizeProduct(product) }
         : { discarded: { url, categories: product.categories || [], reason: "Categoría Shopify distinta de Fragancias" } });
