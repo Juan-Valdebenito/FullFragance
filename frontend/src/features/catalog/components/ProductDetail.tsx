@@ -8,6 +8,7 @@ import { BrandIcon } from "@/shared/components/BrandIcon";
 import { Icon } from "@/shared/components/Icon";
 import { useImageFallback } from "@/shared/hooks/useImageFallback";
 import { readCatalogReturn } from "@/shared/navigation/catalogReturn";
+import { isCollaboratorStore } from "../domain/stores";
 import { FavoriteButton } from "./FavoriteButton";
 import styles from "./ProductDetail.module.css";
 
@@ -30,6 +31,7 @@ const stores: Record<string, string> = {
   "Dreams Parfums": "https://dreamsparfums.cl",
   Hites: "https://www.hites.com",
   "La Polar": "https://www.lapolar.cl",
+  Avinari: "https://avinari.cl",
 };
 
 const noteIconFor = (family: string): "leaf" | "tree" | "flower" =>
@@ -325,6 +327,7 @@ export function ProductDetail({ productId, backHref: backHrefProp, initialResult
               <strong className={styles.bestPrice}>{money.format(best.price)}</strong>
               <p className={styles.bestStore}>
                 en <strong>{best.storeName}</strong>
+                {isCollaboratorStore(best.storeId) && <span className={styles.collaboratorBadge}>Tienda colaboradora</span>}
                 {savings > 0 && <> · ahorras hasta <strong>{money.format(savings)}</strong></>}
               </p>
               <div className={styles.bestActions}>
@@ -376,7 +379,10 @@ export function ProductDetail({ productId, backHref: backHrefProp, initialResult
                     className={`${styles.offerRow} ${isBest ? styles.offerBest : ""} ${available ? "" : styles.offerSoldOut}`}
                   >
                     <span className={styles.offerStore}>
-                      <strong>{price.storeName}</strong>
+                      <span className={styles.offerStoreName}>
+                        <strong>{price.storeName}</strong>
+                        {isCollaboratorStore(price.storeId) && <span className={styles.collaboratorBadge}>Colaboradora</span>}
+                      </span>
                       <small>{isBest ? "Más barato" : available ? "Disponible online" : "Sin stock"}</small>
                     </span>
                     <strong className={styles.offerPrice}>{money.format(price.price)}</strong>

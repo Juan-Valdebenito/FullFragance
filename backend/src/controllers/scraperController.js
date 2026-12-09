@@ -31,6 +31,10 @@ const {
   scrapePerfumeCatalog: scrapeCosmeticPerfumeCatalog,
 } = require("../services/cosmeticScraper");
 const {
+  scrapeProductOrFallback: scrapeAvinariProductOrFallback,
+  scrapePerfumeCatalog: scrapeAvinariPerfumeCatalog,
+} = require("../services/avinariScraper");
+const {
   scrapePerfumeCatalog: scrapeParisPerfumeCatalog,
 } = require("../services/parisScraper");
 const {
@@ -413,6 +417,51 @@ function listCosmetic(_req, res) {
   res.json({ products: listProducts("cosmetic-cl") });
 }
 
+async function syncAvinari(req, res, next) {
+  try {
+    const urls = req.body?.productUrls;
+    if (!Array.isArray(urls) || urls.length < 1 || urls.length > 25 || urls.some((url) => typeof url !== "string")) {
+      return res.status(400).json({ error: "productUrls debe ser un arreglo de 1 a 25 URLs de producto." });
+    }
+    const results = [];
+    for (const url of urls) {
+      try {
+        const { product, warning } = await scrapeAvinariProductOrFallback(url);
+        await upsertProduct(product);
+        results.push({ url, ok: true, product, ...(warning ? { warning } : {}) });
+      } catch (error) {
+        results.push({ url, ok: false, error: error.message });
+      }
+    }
+    if (results.some((result) => result.ok)) invalidateCatalogCache("avinari-cl");
+    res.status(results.every((result) => result.ok) ? 200 : 207).json({ results });
+  } catch (error) {
+    next(error);
+  }
+}
+
+async function syncAvinariPerfumeCatalog(req, res, next) {
+  try {
+    if (req.body?.fullCatalog) {
+      return res.status(202).json({ job: startCatalogSync("avinari-cl") });
+    }
+    const maxProducts = Number(req.body?.maxProducts || 12);
+    if (!Number.isInteger(maxProducts) || maxProducts < 1 || maxProducts > 250) {
+      return res.status(400).json({ error: "maxProducts debe ser un entero entre 1 y 250." });
+    }
+    const results = await scrapeAvinariPerfumeCatalog(maxProducts);
+    for (const result of results.filter((item) => item.ok)) await upsertProduct(result.product);
+    if (results.some((result) => result.ok)) invalidateCatalogCache("avinari-cl");
+    res.status(results.every((result) => result.ok) ? 200 : 207).json({ results });
+  } catch (error) {
+    next(error);
+  }
+}
+
+function listAvinari(_req, res) {
+  res.json({ products: listProducts("avinari-cl") });
+}
+
 async function syncParis(req, res, next) {
   try {
     const maxProducts = Number(req.body?.maxProducts || 12);
@@ -600,6 +649,9 @@ module.exports = {
   syncCosmetic,
   syncCosmeticPerfumeCatalog,
   listCosmetic,
+  syncAvinari,
+  syncAvinariPerfumeCatalog,
+  listAvinari,
   syncParis,
   syncParisPerfumeCatalog,
   listParis,

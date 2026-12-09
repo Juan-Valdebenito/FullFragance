@@ -29,6 +29,7 @@ export const ADMIN_STORES: AdminStore[] = [
   store("silk-cl", "silkperfumes.cl", "Shopify", "#4a78c2", api.syncSilkPerfumes),
   store("elite-cl", "eliteperfumes.cl", "Shopify", "#b8862f", api.syncElitePerfumes),
   store("cosmetic-cl", "cosmetic.cl", "Shopify", "#3a9478", api.syncCosmeticPerfumes),
+  store("avinari-cl", "avinari.cl", "Shopify", "#c9435c", api.syncAvinariPerfumes),
   store("leparis-cl", "leparisparfums.com", "Shopify", "#3d5fc4", api.syncLeparisPerfumes),
   store("lodoro-cl", "lodoro.cl", "UCP / MCP", "#8a63c9", api.syncLodoroPerfumes),
   store("dreams-cl", "dreamsparfums.cl", "Jumpseller", "#9b4f93", api.syncDreamsPerfumes),

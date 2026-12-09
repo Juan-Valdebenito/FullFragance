@@ -27,6 +27,9 @@ router.post("/dreams/sync-perfumes", requireAdmin, scraperController.syncDreamsP
 router.get("/cosmetic/products", requireAdmin, scraperController.listCosmetic);
 router.post("/cosmetic/sync", requireAdmin, scraperController.syncCosmetic);
 router.post("/cosmetic/sync-perfumes", requireAdmin, scraperController.syncCosmeticPerfumeCatalog);
+router.get("/avinari/products", requireAdmin, scraperController.listAvinari);
+router.post("/avinari/sync", requireAdmin, scraperController.syncAvinari);
+router.post("/avinari/sync-perfumes", requireAdmin, scraperController.syncAvinariPerfumeCatalog);
 router.get("/paris/products", requireAdmin, scraperController.listParis);
 router.post("/paris/sync", requireAdmin, scraperController.syncParis);
 router.post("/paris/sync-perfumes", requireAdmin, scraperController.syncParisPerfumeCatalog);

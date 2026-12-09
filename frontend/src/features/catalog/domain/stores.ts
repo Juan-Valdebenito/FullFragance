@@ -14,8 +14,19 @@ export const storeLabels: Record<string, string> = {
   "leparis-cl": "Le Paris Parfums",
   "dreams-cl": "Dreams Parfums",
   "hites-cl": "Hites",
+  "avinari-cl": "Avinari",
 };
 
 export function storeLabel(source: string) {
   return storeLabels[source] ?? source.replace(/-cl$/, "");
+}
+
+// Tiendas que pagan por aparecer destacadas en el comparador. No afecta el
+// orden ni el precio mostrado, solo agrega la etiqueta "Tienda colaboradora"
+// junto a su nombre. Se identifican por storeId (el que trae cada ApiPrice),
+// no por el "source" interno del scraper.
+const COLLABORATOR_STORE_IDS = new Set(["avinari-online"]);
+
+export function isCollaboratorStore(storeId?: string | null) {
+  return Boolean(storeId && COLLABORATOR_STORE_IDS.has(storeId));
 }

@@ -91,6 +91,7 @@ export const api = {
   syncSilkPerfumes: () => request<{ job: SyncJob }>("/scrapers/silk/sync-perfumes", { method: "POST", body: JSON.stringify({ fullCatalog: true }) }),
   syncElitePerfumes: () => request<{ job: SyncJob }>("/scrapers/elite/sync-perfumes", { method: "POST", body: JSON.stringify({ fullCatalog: true }) }),
   syncCosmeticPerfumes: () => request<{ job: SyncJob }>("/scrapers/cosmetic/sync-perfumes", { method: "POST", body: JSON.stringify({ fullCatalog: true }) }),
+  syncAvinariPerfumes: () => request<{ job: SyncJob }>("/scrapers/avinari/sync-perfumes", { method: "POST", body: JSON.stringify({ fullCatalog: true }) }),
   syncParisPerfumes: () => request<{ job: SyncJob }>("/scrapers/paris/sync-perfumes", { method: "POST", body: JSON.stringify({ fullCatalog: true }) }),
   syncAbcPerfumes: () => request<{ job: SyncJob }>("/scrapers/abc/sync-perfumes", { method: "POST", body: JSON.stringify({ fullCatalog: true }) }),
   syncPreunicPerfumes: () => request<{ job: SyncJob }>("/scrapers/preunic/sync-perfumes", { method: "POST", body: JSON.stringify({ fullCatalog: true }) }),

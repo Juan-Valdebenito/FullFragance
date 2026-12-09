@@ -6,7 +6,7 @@ const env = require("../config/env");
 
 // Orden fijo: el merge depende del orden de entrada, así que debe ser el mismo
 // que el de la versión que descargaba todas las tiendas en cada reconstrucción.
-const CATALOG_SOURCES = ["falabella-cl", "ripley-cl", "alisha-cl", "silk-cl", "elite-cl", "cosmetic-cl", "paris-cl", "abc-cl", "preunic-cl", "lodoro-cl", "leparis-cl", "dreams-cl", "hites-cl"];
+const CATALOG_SOURCES = ["falabella-cl", "ripley-cl", "alisha-cl", "silk-cl", "elite-cl", "cosmetic-cl", "paris-cl", "abc-cl", "preunic-cl", "lodoro-cl", "leparis-cl", "dreams-cl", "hites-cl", "avinari-cl"];
 
 let cachedProducts = null;
 let cachedOlfactoryNotes = null;

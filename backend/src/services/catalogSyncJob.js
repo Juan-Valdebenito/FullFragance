@@ -11,6 +11,7 @@ const { scrapeDirectCatalogPage: scrapeElitePage } = require("./eliteScraper");
 const { scrapeDirectCatalogPage: scrapeLeparisPage } = require("./leparisScraper");
 const { scrapeDirectCatalogPage: scrapeDreamsPage } = require("./dreamsScraper");
 const { scrapeDirectCatalogPage: scrapeCosmeticPage } = require("./cosmeticScraper");
+const { scrapeDirectCatalogPage: scrapeAvinariPage } = require("./avinariScraper");
 const { scrapeDirectCatalogPage: scrapeParisPage } = require("./parisScraper");
 const { scrapeDirectCatalogPage: scrapeAbcPage } = require("./abcScraper");
 const { scrapeDirectCatalogPage: scrapePreunicPage } = require("./preunicScraper");
@@ -42,6 +43,7 @@ const scrapers = {
   "leparis-cl": scrapeLeparisPage,
   "dreams-cl": scrapeDreamsPage,
   "cosmetic-cl": scrapeCosmeticPage,
+  "avinari-cl": scrapeAvinariPage,
   "paris-cl": scrapeParisPage,
   "abc-cl": scrapeAbcPage,
   "preunic-cl": scrapePreunicPage,

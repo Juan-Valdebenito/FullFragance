@@ -238,10 +238,32 @@
   min-width: 0;
 }
 
-.offerStore strong {
+.offerStoreName {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+
+.offerStoreName strong {
   overflow: hidden;
   font-weight: 600;
   text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Divulga que la tienda paga por aparecer destacada: nunca el mismo color que
+   "Más barato", para no confundir publicidad con el precio más bajo real. */
+.collaboratorBadge {
+  flex: none;
+  border: 1px solid var(--border-subtle);
+  border-radius: 999px;
+  padding: 2px 8px;
+  color: var(--on-surface-muted);
+  font-size: .68rem;
+  font-weight: 600;
+  letter-spacing: .02em;
+  text-transform: uppercase;
   white-space: nowrap;
 }
 
