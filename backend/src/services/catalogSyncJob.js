@@ -59,6 +59,7 @@ function publicJob(job) {
     currentPage: job.currentPage,
     totalPages: job.totalPages,
     scanned: job.scanned,
+    discarded: job.discarded,
     imported: job.imported,
     singleStore: job.singleStore ?? null,
     targetProducts: job.targetProducts || null,
@@ -82,6 +83,7 @@ async function run(job) {
       job.totalPages = result.totalPages;
       job.currentPage = page;
       job.scanned += result.scanned;
+      job.discarded += result.discarded || 0;
       if (result.directTotal) job.targetProducts = result.directTotal;
       result.products.forEach((product) => products.set(product.sku, product));
       job.imported = products.size;
@@ -136,6 +138,7 @@ function startCatalogSync(source) {
     currentPage: 0,
     totalPages: 1,
     scanned: 0,
+    discarded: 0,
     imported: 0,
     targetProducts: null,
     startedAt: new Date().toISOString(),

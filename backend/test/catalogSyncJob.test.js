@@ -26,6 +26,20 @@ stubModule("src/services/parisScraper", {
     scanned: 1,
   }),
 });
+stubModule("src/services/avinariScraper", {
+  scrapeDirectCatalogPage: async (page) => {
+    const scanned = page === 32 ? 23 : 24;
+    const kept = page <= 30 ? 24 : page === 31 ? 20 : 0;
+    return {
+      products: Array.from({ length: kept }, (_, index) => ({ source: "avinari-cl", sku: `${page}-${index}` })),
+      page,
+      totalPages: 32,
+      directTotal: 767,
+      scanned,
+      discarded: scanned - kept,
+    };
+  },
+});
 
 const { startCatalogSync, getCatalogSyncJob } = require("../src/services/catalogSyncJob");
 
@@ -67,5 +81,19 @@ test("sincronización completa del catálogo", async (t) => {
     assert.equal(job.status, "failed");
     assert.match(job.error, /conexión perdida/);
     assert.deepEqual(events, []);
+  });
+
+  await t.test("cuenta los 32 lotes del sitemap incluso cuando el último sólo contiene descartes", async () => {
+    let saved;
+    replaceImpl = async (source, products) => { saved = { source, count: products.length }; };
+    const job = await waitForJob(startCatalogSync("avinari-cl").id);
+    assert.equal(job.status, "completed");
+    assert.equal(job.currentPage, 32);
+    assert.equal(job.totalPages, 32);
+    assert.equal(job.targetProducts, 767);
+    assert.equal(job.scanned, 767);
+    assert.equal(job.imported, 740);
+    assert.equal(job.discarded, 27);
+    assert.deepEqual(saved, { source: "avinari-cl", count: 740 });
   });
 });

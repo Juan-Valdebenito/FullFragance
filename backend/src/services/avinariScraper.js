@@ -9,12 +9,12 @@ const {
 const { inferBrandFromName } = require("../models/productMatcher");
 
 // Avinari solicita explícitamente UCP/MCP para el catálogo (mismo protocolo que
-// Cosmetic). Este servicio es estrictamente de lectura: usa search_catalog y
+// Cosmetic). Este servicio es estrictamente de lectura: usa sitemap y search_catalog y
 // nunca crea carrito ni checkout.
 const PAGE_SIZE = 24;
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 let lastRequestAt = 0;
-let cursorCache = { expiresAt: 0, cursors: new Map([[1, null]]) };
+let catalogSnapshot = null;
 
 function assertAvinariUrl(value) {
   const url = new URL(value);
@@ -67,10 +67,14 @@ function parseMcpResult(response) {
     const message = result.content?.find((item) => item.type === "text")?.text;
     throw new Error(`Avinari UCP: ${message || "la operación de catálogo falló"}.`);
   }
-  if (result.structuredContent) return result.structuredContent;
+  let data = result.structuredContent;
   const text = result.content?.find((item) => item.type === "text")?.text;
-  if (text) return JSON.parse(text);
-  throw new Error("Avinari UCP no devolvió contenido estructurado.");
+  if (!data && text) data = JSON.parse(text);
+  if (!data) throw new Error("Avinari UCP no devolvió contenido estructurado.");
+  if (data.ucp?.status === "error") {
+    throw new Error(`Avinari UCP: ${data.messages?.find((item) => item.type === "error")?.content || "la operación de catálogo falló"}.`);
+  }
+  return data;
 }
 
 async function callCatalogTool(name, catalog, retryCount = 0) {
@@ -99,9 +103,14 @@ async function callCatalogTool(name, catalog, retryCount = 0) {
     clearTimeout(timeout);
   }
 
-  if (response.status === 429 && retryCount < 1) {
-    const retryAfter = Number(response.headers.get("retry-after") || 0);
-    await sleep(Math.max(1000, Math.min(retryAfter || 2, 60) * 1000));
+  if (response.status === 429 && retryCount < 3) {
+    const header = response.headers.get("retry-after");
+    const seconds = Number(header);
+    const retryAfterMs = header && Number.isFinite(seconds)
+      ? seconds * 1000 : Date.parse(header || "") - Date.now();
+    const delay = Math.max(1000, Number.isFinite(retryAfterMs) ? retryAfterMs : 30000 * (retryCount + 1));
+    console.warn(`[avinari] HTTP 429: reintento ${retryCount + 1}/3 en ${Math.ceil(delay / 1000)} s.`);
+    await sleep(delay);
     return callCatalogTool(name, catalog, retryCount + 1);
   }
   if (response.status === 429) throw new Error("Avinari limitó temporalmente las solicitudes UCP (HTTP 429).");
@@ -109,21 +118,18 @@ async function callCatalogTool(name, catalog, retryCount = 0) {
   return parseMcpResult(await response.json());
 }
 
-// La búsqueda por texto libre ("perfume") es relevancia, no catálogo completo:
-// Shopify la corta a un puñado de resultados (24, sin siguiente página) porque
-// los títulos de Avinari no contienen literalmente la palabra "perfume" (dicen
-// "Edp", la marca, etc.). Todos los productos comparten esta categoría de la
-// taxonomía estándar de Shopify ("Fragancias"); filtrar por ella en vez de por
-// texto sí pagina el catálogo completo (verificado: 71 productos reales contra
-// los 24 que devolvía la búsqueda por palabra).
-const FRAGRANCE_CATEGORY = "gid://shopify/TaxonomyCategory/hb-3-2-8-3";
+// La taxonomía oficial evita inferir el tipo de producto por su nombre.
+// hb-3-2-8 es Perfumes y colonias (Fragancias), con EDT, EDP y extractos
+// como descendientes. hb-3-2-8-3 por sí sola sólo incluye aguas de perfume.
+// Fuente: github.com/Shopify/product-taxonomy, dist/es/categories.txt.
+const FRAGRANCE_CATEGORY = "gid://shopify/TaxonomyCategory/hb-3-2-8";
 
 async function searchCatalog({ query = "", cursor = null, limit = PAGE_SIZE } = {}) {
   const safeLimit = Math.min(Math.max(Number(limit) || PAGE_SIZE, 1), PAGE_SIZE);
   const catalog = {
     query,
     context: { address_country: "CL", currency: "CLP" },
-    filters: { categories: [FRAGRANCE_CATEGORY] },
+    filters: { available: false },
     pagination: { limit: safeLimit, ...(cursor ? { cursor } : {}) },
   };
   const result = await callCatalogTool("search_catalog", catalog);
@@ -277,36 +283,113 @@ function normalizeProduct(product) {
   };
 }
 
-function resetCursorCache() {
-  cursorCache = { expiresAt: Date.now() + 15 * 60 * 1000, cursors: new Map([[1, null]]) };
+function sitemapLocations(xml) {
+  if (!/<(?:sitemapindex|urlset)\b/i.test(xml)) {
+    throw new Error("Avinari no devolvió un sitemap XML válido.");
+  }
+  // Sólo <loc>, nunca <image:loc>; las imágenes no son fichas de producto.
+  return [...xml.matchAll(/<loc>\s*([^<]+)\s*<\/loc>/gi)]
+    .map((match) => match[1].trim().replace(/&amp;/g, "&"));
 }
 
-async function scrapeDirectCatalogPage(page = 1) {
-  if (!Number.isInteger(page) || page < 1) throw new Error("La página de Avinari debe ser un entero positivo.");
-  if (cursorCache.expiresAt <= Date.now()) resetCursorCache();
-  if (!cursorCache.cursors.has(page)) {
-    throw new Error("No se puede saltar páginas UCP: la sincronización debe recorrer sus cursores en orden.");
+async function fetchSitemap(url) {
+  const safeUrl = new URL(assertAvinariUrl(url));
+  if (!/^\/sitemap(?:_products_\d+)?\.xml$/.test(safeUrl.pathname)) {
+    throw new Error("La URL no es un sitemap de productos de Avinari.");
   }
-  const data = await searchCatalog({ cursor: cursorCache.cursors.get(page), limit: PAGE_SIZE });
-  const pagination = data.pagination || { has_next_page: false };
-  if (pagination.has_next_page && pagination.cursor) cursorCache.cursors.set(page + 1, pagination.cursor);
-  const products = data.products.map(normalizeProduct);
+  await waitForRateLimit();
+  lastRequestAt = Date.now();
+  const response = await fetch(safeUrl.toString(), {
+    headers: { "User-Agent": avinariUserAgent },
+    signal: AbortSignal.timeout(avinariRequestTimeoutMs),
+  });
+  if (!response.ok) throw new Error(`El sitemap de Avinari respondió HTTP ${response.status}.`);
+  return sitemapLocations(await response.text());
+}
+
+async function getCatalogProductUrls() {
+  const locations = await fetchSitemap("https://avinari.cl/sitemap.xml");
+  const urls = new Set();
+  for (const location of locations) {
+    const url = new URL(assertAvinariUrl(location));
+    if (!/^\/sitemap_products_\d+\.xml$/.test(url.pathname)) continue;
+    for (const productUrl of await fetchSitemap(url.toString())) {
+      const product = new URL(assertAvinariUrl(productUrl));
+      if (!/^\/products\/[^/]+\/?$/.test(product.pathname)) continue;
+      product.search = "";
+      product.hash = "";
+      urls.add(product.toString().replace(/\/$/, ""));
+    }
+  }
+  if (!urls.size) throw new Error("El sitemap de Avinari no contiene productos.");
+  // Orden estable para los lotes y sus checkpoints; no depende del orden XML.
+  return [...urls].sort();
+}
+
+function isFragrance(product) {
+  return (product?.categories || []).some((category) =>
+    category.taxonomy === "shopify" && (category.value === FRAGRANCE_CATEGORY
+      || category.value?.startsWith(`${FRAGRANCE_CATEGORY}-`)));
+}
+
+async function findProduct(productUrl) {
+  const url = new URL(assertAvinariUrl(productUrl));
+  const handle = url.pathname.match(/^\/products\/([^/]+)\/?$/i)?.[1];
+  if (!handle) throw new Error("La URL debe apuntar a una ficha pública /products/{handle}.");
+  // get_product sólo acepta GID: URL y handle devuelven product_not_found.
+  // search_catalog con el campo handle: resuelve el identificador exacto;
+  // el handle como texto libre omite fichas reales (por ejemplo Adyan Norah).
+  // Se exige además coincidencia exacta para no
+  // confundir EDT/EDP ni tamaños similares entre resultados por relevancia.
+  const data = await searchCatalog({ query: `handle:${decodeURIComponent(handle)}`, limit: PAGE_SIZE });
+  const product = data.products.find((item) => item.handle === decodeURIComponent(handle)
+    || item.url?.replace(/\/$/, "") === `${url.origin}${url.pathname}`.replace(/\/$/, ""));
+  if (!product) throw new Error(`Avinari UCP no encontró el producto solicitado: ${url.pathname}.`);
+  return product;
+}
+
+async function scrapeDirectCatalogPage(page = 1, { urls, results, onProduct } = {}) {
+  if (!Number.isInteger(page) || page < 1) throw new Error("La página de Avinari debe ser un entero positivo.");
+  // Un snapshot se mantiene durante todo el recorrido, aunque dure más de
+  // quince minutos. También se puede restaurar desde un checkpoint en disco.
+  if (urls) {
+    if (catalogSnapshot?.urls !== urls) catalogSnapshot = { urls, results: results || new Map() };
+  } else if (!catalogSnapshot || (page === 1 && catalogSnapshot.firstPageComplete)) {
+    catalogSnapshot = { urls: await getCatalogProductUrls(), results: new Map() };
+  }
+  const snapshot = catalogSnapshot;
+  const totalPages = Math.ceil(snapshot.urls.length / PAGE_SIZE);
+  if (page > totalPages) throw new Error("El lote de Avinari está fuera del sitemap.");
+  const batch = snapshot.urls.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE);
+  const products = [];
+  const discardedProducts = [];
+  for (const url of batch) {
+    if (!snapshot.results.has(url)) {
+      const product = await findProduct(url);
+      snapshot.results.set(url, isFragrance(product)
+        ? { product: normalizeProduct(product) }
+        : { discarded: { url, categories: product.categories || [], reason: "Categoría Shopify distinta de Fragancias" } });
+      if (onProduct) await onProduct(url, snapshot.results.get(url));
+    }
+    const result = snapshot.results.get(url);
+    if (result.product) products.push(result.product);
+    else discardedProducts.push(result.discarded);
+  }
+  if (page === 1) snapshot.firstPageComplete = true;
   return {
     products,
     page,
-    totalPages: pagination.has_next_page ? page + 1 : page,
-    scanned: data.products.length,
-    ...(Number.isInteger(pagination.total_count) ? { directTotal: pagination.total_count } : {}),
+    totalPages,
+    scanned: batch.length,
+    directTotal: snapshot.urls.length,
+    discarded: discardedProducts.length,
+    discardedProducts,
   };
 }
 
 async function scrapeProduct(productUrl) {
-  const url = new URL(assertAvinariUrl(productUrl));
-  const handle = url.pathname.match(/^\/products\/([^/]+)\/?$/i)?.[1];
-  if (!handle) throw new Error("La URL debe apuntar a una ficha pública /products/{handle}.");
-  const data = await searchCatalog({ query: decodeURIComponent(handle), limit: PAGE_SIZE });
-  const product = data.products.find((item) => item.handle === handle || item.url === url.toString());
-  if (!product) throw new Error("Avinari UCP no encontró el producto solicitado.");
+  const product = await findProduct(productUrl);
+  if (!isFragrance(product)) throw new Error("El producto de Avinari no pertenece a la categoría Shopify Fragancias.");
   return normalizeProduct(product);
 }
 
@@ -316,15 +399,18 @@ async function scrapeProductOrFallback(productUrl) {
 
 async function scrapePerfumeCatalog(maxProducts = 12) {
   const limit = Math.min(Math.max(Number(maxProducts) || 12, 1), PAGE_SIZE);
-  const data = await searchCatalog({ limit });
-  return data.products.map((product) => {
+  const results = [];
+  for (const url of await getCatalogProductUrls()) {
+    const product = await findProduct(url);
+    if (!isFragrance(product)) continue;
     try {
-      const normalized = normalizeProduct(product);
-      return { url: normalized.url, ok: true, product: normalized };
+      results.push({ url, ok: true, product: normalizeProduct(product) });
     } catch (error) {
-      return { url: product?.url || null, ok: false, error: error.message };
+      results.push({ url, ok: false, error: error.message });
     }
-  });
+    if (results.length >= limit) break;
+  }
+  return results;
 }
 
 module.exports = {
@@ -336,6 +422,9 @@ module.exports = {
   productBrand,
   normalizeProduct,
   searchCatalog,
+  sitemapLocations,
+  getCatalogProductUrls,
+  isFragrance,
   scrapeDirectCatalogPage,
   scrapeProduct,
   scrapeProductOrFallback,
