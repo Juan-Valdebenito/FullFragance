@@ -72,7 +72,7 @@ test("reuses cached metrics within the TTL", async () => {
   calls.length = 0;
   const [first, second] = await Promise.all([analytics.getDashboardMetrics(), analytics.getDashboardMetrics()]);
   const third = await analytics.getDashboardMetrics();
-  assert.equal(calls.length, 5, "one round of queries for three reads");
+  assert.equal(calls.length, 6, "one round of queries for three reads");
   assert.equal(first, second);
   assert.equal(first, third);
 });

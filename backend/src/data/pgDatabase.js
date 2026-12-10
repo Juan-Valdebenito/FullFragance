@@ -18,6 +18,7 @@ const memoryStore = {
   priceHistory: new Map(), // key: `${source}:${sku}:${observed_on}`
   appMetadata: new Map(),
   analyticsEvents: [],
+  outboundClicks: [],
   reviews: [],
 };
 const FALLBACK_DATA_PATH = path.join(__dirname, "local-data.json");
@@ -34,6 +35,7 @@ function loadPersistentFallback() {
     memoryStore.priceHistory = new Map(saved.priceHistory || []);
     memoryStore.appMetadata = new Map(saved.appMetadata || []);
     memoryStore.analyticsEvents = saved.analyticsEvents || [];
+    memoryStore.outboundClicks = saved.outboundClicks || [];
     memoryStore.reviews = saved.reviews || [];
     return true;
   } catch (error) {
@@ -52,6 +54,7 @@ function savePersistentFallback() {
     priceHistory: [...memoryStore.priceHistory.entries()],
     appMetadata: [...memoryStore.appMetadata.entries()],
     analyticsEvents: memoryStore.analyticsEvents,
+    outboundClicks: memoryStore.outboundClicks,
     reviews: memoryStore.reviews,
   };
   fs.writeFileSync(FALLBACK_DATA_PATH, JSON.stringify(data, null, 2));
@@ -261,6 +264,8 @@ async function initDatabase() {
           ON users(LOWER(email));
       `);
 
+      await p.query(fs.readFileSync(path.join(__dirname, "../../scripts/migrations/001-outbound-clicks.sql"), "utf8"));
+
       // Compatible con instalaciones creadas antes de la revocación de sesiones.
       await p.query("ALTER TABLE users ADD COLUMN IF NOT EXISTS session_version INTEGER NOT NULL DEFAULT 0");
       // Compatible con instalaciones creadas antes de guardar la descripción de la tienda.
@@ -422,6 +427,31 @@ function seedMemoryFromLegacy() {
 // Emulador mínimo para memoria si PostgreSQL no está disponible
 function memoryQuery(text, params = []) {
   const sql = text.trim();
+  if (sql.includes("INSERT INTO analytics_outbound_clicks")) {
+    memoryStore.outboundClicks.push({ store_id: params[0], product_id: params[1], page: params[2], occurred_at: new Date().toISOString() });
+    savePersistentFallback();
+    return { rows: [] };
+  }
+  if (sql.includes("FROM analytics_outbound_clicks")) {
+    const [since30, since7, until] = params.map(value => new Date(value).getTime());
+    const groups = new Map();
+    for (const event of memoryStore.outboundClicks) {
+      const time = new Date(event.occurred_at).getTime();
+      if (time < since30 || time > until) continue;
+      for (const dimension of ["store_id", "product_id"]) {
+        const key = `${dimension}:${event[dimension]}`;
+        const row = groups.get(key) || { [dimension]: event[dimension], clicks_7: 0, clicks_30: 0, affiliate_7: 0, affiliate_30: 0 };
+        row.clicks_30++;
+        if (time >= since7) row.clicks_7++;
+        if (event.store_id === "mercadolibre") {
+          row.affiliate_30++;
+          if (time >= since7) row.affiliate_7++;
+        }
+        groups.set(key, row);
+      }
+    }
+    return { rows: [...groups.values()] };
+  }
   if (sql.startsWith("SELECT COUNT(*) FROM olfactory_notes")) {
     return { rows: [{ count: String(memoryStore.olfactoryNotes.length) }] };
   }

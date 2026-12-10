@@ -44,7 +44,9 @@ app.use("/api", apiLimiter);
 app.use("/api/auth/login", loginIpLimiter, loginLimiter);
 app.use("/api/auth/google", googleLimiter);
 app.use("/api/auth/register", registrationLimiter);
-app.use("/api/analytics/page-view", analyticsLimiter);
+app.use(["/api/analytics/page-view", "/api/analytics/outbound-click"], analyticsLimiter);
+// text/plain evita el preflight de CORS al enviar beacons a otro origen.
+app.use("/api/analytics/outbound-click", express.json({ type: "text/plain", limit: "2kb", strict: true }));
 
 app.get("/api/images/ripley/:sku?", imageController.ripleyImage);
 if (!isProduction) {

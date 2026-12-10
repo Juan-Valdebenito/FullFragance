@@ -1,7 +1,9 @@
 "use client";
 
 import { FormEvent, useState } from "react";
+import Link from "next/link";
 import { ApiError } from "@/shared/api/client";
+import { storeLabel } from "@/features/catalog/domain/stores";
 import { useAdmin } from "../AdminContext";
 import { AreaChart } from "./AreaChart";
 import { Panel, SectionHeader, StatCard } from "./ui";
@@ -26,11 +28,14 @@ const MONTH_RANGE_OPTIONS = [
 ];
 
 export function MonitoringSection() {
-  const { metrics, loadingMetrics, saveAdRevenue } = useAdmin();
+  const { items, metrics, loadingMetrics, saveAdRevenue } = useAdmin();
+  const productNames = new Map(items.map(({ product }) => [product.id, `${product.brand} ${product.name} ${product.unit}`]));
   const [revenueInput, setRevenueInput] = useState("");
   const [status, setStatus] = useState("");
   const [saving, setSaving] = useState(false);
   const [monthsRange, setMonthsRange] = useState(12);
+  const [clickDays, setClickDays] = useState<7 | 30>(7);
+  const clicks = metrics?.outboundClicks?.[clickDays === 7 ? "last7Days" : "last30Days"];
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -138,6 +143,31 @@ export function MonitoringSection() {
           )}
         </Panel>
       </div>
+
+      <Panel title="Clics hacia tiendas" meta={`Últimos ${clickDays} días`}>
+        <label className={styles.monitoringPeriod}>
+          <span>Período de clics</span>
+          <select aria-label="Días de clics a mostrar" value={clickDays} onChange={event => setClickDays(Number(event.target.value) as 7 | 30)}>
+            <option value={7}>7 días</option><option value={30}>30 días</option>
+          </select>
+        </label>
+        {loadingMetrics ? <div className={styles.skeletonBlock} /> : <>
+          <p>{count(clicks?.total)} clics en total · <strong>Mercado Libre (afiliados): {count(clicks?.mercadolibre)}</strong></p>
+          <p>Los clics de afiliados no equivalen a ventas ni comisiones confirmadas.</p>
+          <div className={styles.split}>
+            <div><h3>Por tienda</h3>
+              {clicks?.byStore.length ? <ol className={styles.rankList}>{clicks.byStore.map(row => (
+                <li key={row.store}><span>{row.store === "mercadolibre" ? "Mercado Libre (afiliados)" : storeLabel(row.store)}</span><strong>{count(row.clicks)}</strong></li>
+              ))}</ol> : <p className={styles.empty}>Aún no hay clics registrados.</p>}
+            </div>
+            <div><h3>Por perfume</h3>
+              {clicks?.byProduct.length ? <ol className={styles.rankList}>{clicks.byProduct.map(row => (
+                <li key={row.productId}><Link href={`/perfumes/${encodeURIComponent(row.productId)}`}>{productNames.get(row.productId) || row.productId}</Link><span>{count(row.clicks)} · ML: {count(row.mercadolibre)}</span></li>
+              ))}</ol> : <p className={styles.empty}>Aún no hay clics registrados.</p>}
+            </div>
+          </div>
+        </>}
+      </Panel>
 
       <Panel title="Ingreso publicitario del mes" meta="Registro manual" className={styles.revenuePanel}>
         <form className={styles.inlineForm} onSubmit={submit}>

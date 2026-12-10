@@ -11,6 +11,7 @@ import { readCatalogReturn } from "@/shared/navigation/catalogReturn";
 import { isCollaboratorStore } from "../domain/stores";
 import { FavoriteButton } from "./FavoriteButton";
 import { AffiliateLinks } from "./AffiliateLinks";
+import { OutboundLink } from "@/shared/analytics/OutboundLink";
 import styles from "./ProductDetail.module.css";
 
 const money = new Intl.NumberFormat("es-CL", { style: "currency", currency: "CLP", maximumFractionDigits: 0 });
@@ -331,9 +332,9 @@ export function ProductDetail({ productId, backHref: backHrefProp, initialResult
                 {savings > 0 && <> · ahorras hasta <strong>{money.format(savings)}</strong></>}
               </p>
               <div className={styles.bestActions}>
-                <a className={styles.buyButton} href={storeUrl(best, fullName)} target="_blank" rel="noopener noreferrer">
+                <OutboundLink store={best.storeId} productId={product.id} page="detail" className={styles.buyButton} href={storeUrl(best, fullName)} target="_blank" rel="noopener noreferrer">
                   Ir a {best.storeName} <span aria-hidden="true">↗</span>
-                </a>
+                </OutboundLink>
                 <FavoriteButton productId={product.id} aliases={product.aliases} large />
               </div>
             </div>
@@ -386,9 +387,9 @@ export function ProductDetail({ productId, backHref: backHrefProp, initialResult
                       <small>{isBest ? "Más barato" : available ? "Disponible online" : "Sin stock"}</small>
                     </span>
                     <strong className={styles.offerPrice}>{money.format(price.price)}</strong>
-                    <a href={storeUrl(price, fullName)} target="_blank" rel="noopener noreferrer" aria-label={`Ver ${product.name} en ${price.storeName}`}>
+                    <OutboundLink store={price.storeId} productId={product.id} page="comparison" href={storeUrl(price, fullName)} target="_blank" rel="noopener noreferrer" aria-label={`Ver ${product.name} en ${price.storeName}`}>
                       Ver <span aria-hidden="true">↗</span>
-                    </a>
+                    </OutboundLink>
                   </li>
                 );
               })}
@@ -401,7 +402,7 @@ export function ProductDetail({ productId, backHref: backHrefProp, initialResult
               <Icon name="search" size={14} /> Verificamos que es el mismo perfume, formato y concentración en cada tienda.
             </p>
           )}
-          <AffiliateLinks links={result?.affiliateLinks} />
+          <AffiliateLinks links={result?.affiliateLinks} productId={product.id} />
         </section>
       </section>
 

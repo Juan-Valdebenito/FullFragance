@@ -129,7 +129,14 @@ export type SuggestResult = {
 
 export type Recommendation = { product: ApiProduct; score: number | null; matchedNotes: ApiNote[]; reason: string };
 export type SyncJob = { id: string; source: string; status: "running" | "completed" | "failed"; currentPage: number; totalPages: number; scanned: number; imported: number; targetProducts: number | null; error: string | null; phase?: "queued" | "scraping" | "saving" | "completed" | "failed"; scrapeDurationMs?: number | null; saveDurationMs?: number | null };
+export type OutboundClickMetrics = {
+  total: number;
+  mercadolibre: number;
+  byStore: { store: string; clicks: number }[];
+  byProduct: { productId: string; clicks: number; mercadolibre: number }[];
+};
 export type AdminMetrics = {
+  outboundClicks: { last7Days: OutboundClickMetrics; last30Days: OutboundClickMetrics };
   users: { total: number; newToday: number; newLast7Days: number };
   views: { today: number; last7Days: number; previous7Days: number; uniquePages: number; allTime: number; series: { date: string; views: number }[]; monthly: { month: string; views: number }[]; topPages: { page: string; views: number }[] };
   ads: { currentMonth: string; revenueCLP: number; source: "manual"; connected: boolean };

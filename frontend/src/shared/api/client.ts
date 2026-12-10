@@ -3,7 +3,7 @@ import type { ApiNote, CatalogStats, Comparison, Recommendation, SyncJob, User }
 // Cuando se abre la web desde otro equipo, localhost es ese equipo y no el
 // computador que ejecuta el backend. Sin variable de entorno, conservamos el
 // hostname actual y sólo cambiamos al puerto de la API.
-function apiUrl() {
+export function apiUrl() {
   const configured = process.env.NEXT_PUBLIC_API_URL?.replace(/\/$/, "");
   // Ruta relativa (proxy de desarrollo, ver app/api-proxy): en el navegador
   // va al mismo origen; en el servidor hay que darle el host de Next.

@@ -13,6 +13,36 @@ async function recordPageView(page) {
   await query("INSERT INTO analytics_events (event_type, page) VALUES ($1, $2)", ["page_view", page]);
 }
 
+async function recordOutboundClick({ store, productId, page }) {
+  await query("INSERT INTO analytics_outbound_clicks (store_id, product_id, page) VALUES ($1, $2, $3)", [store, productId, page]);
+  clearMetricsCache();
+}
+
+async function getOutboundMetrics(now) {
+  const until = now.toISOString();
+  const since = days => new Date(now.getTime() - days * 86400000).toISOString();
+  const { rows } = await query(`SELECT store_id, product_id,
+    COUNT(*) FILTER (WHERE occurred_at >= $2)::int AS clicks_7,
+    COUNT(*)::int AS clicks_30,
+    COUNT(*) FILTER (WHERE store_id = 'mercadolibre' AND occurred_at >= $2)::int AS affiliate_7,
+    COUNT(*) FILTER (WHERE store_id = 'mercadolibre')::int AS affiliate_30
+    FROM analytics_outbound_clicks WHERE occurred_at >= $1 AND occurred_at <= $3
+    GROUP BY GROUPING SETS ((store_id), (product_id))`, [since(30), since(7), until]);
+  const period = days => {
+    const byStore = [], byProduct = [];
+    for (const row of rows || []) {
+      const clicks = Number(row[`clicks_${days}`]) || 0;
+      if (!clicks) continue;
+      if (row.store_id != null) byStore.push({ store: row.store_id, clicks });
+      else byProduct.push({ productId: row.product_id, clicks, mercadolibre: Number(row[`affiliate_${days}`]) || 0 });
+    }
+    byStore.sort((a, b) => b.clicks - a.clicks || a.store.localeCompare(b.store));
+    byProduct.sort((a, b) => b.clicks - a.clicks || a.productId.localeCompare(b.productId));
+    return { total: byStore.reduce((sum, row) => sum + row.clicks, 0), mercadolibre: byStore.find(row => row.store === "mercadolibre")?.clicks || 0, byStore, byProduct };
+  };
+  return { last7Days: period(7), last30Days: period(30) };
+}
+
 // El panel se recarga a mano y con cada cambio de ingresos: dentro del TTL
 // se reutiliza el mismo resultado (o la consulta en curso) en vez de volver a
 // consultar la base.
@@ -49,7 +79,7 @@ async function computeDashboardMetrics(now) {
   const tomorrowStart = new Date(weekAgo);
   tomorrowStart.setUTCDate(tomorrowStart.getUTCDate() + 7);
 
-  const [userResult, dailyResult, pagesResult, revenueResult, monthlyResult] = await Promise.all([
+  const [userResult, dailyResult, pagesResult, revenueResult, monthlyResult, outboundClicks] = await Promise.all([
     query(
       `SELECT COUNT(*)::int AS total,
         COUNT(*) FILTER (WHERE created_at >= $1 AND created_at < $2)::int AS new_today,
@@ -84,6 +114,7 @@ async function computeDashboardMetrics(now) {
        GROUP BY month
        ORDER BY month ASC`
     ),
+    getOutboundMetrics(now),
   ]);
 
   const userCounts = userResult.rows?.[0] || {};
@@ -106,6 +137,7 @@ async function computeDashboardMetrics(now) {
   const monthly = (monthlyResult.rows || []).map(row => ({ month: row.month, views: Number(row.views) || 0 }));
   const allTime = monthly.reduce((sum, row) => sum + row.views, 0);
   return {
+    outboundClicks,
     users: {
       total: Number(userCounts.total) || 0,
       newToday: Number(userCounts.new_today) || 0,
@@ -140,4 +172,4 @@ async function setReportedAdRevenue(revenue) {
   clearMetricsCache();
 }
 
-module.exports = { recordPageView, getDashboardMetrics, setReportedAdRevenue, clearMetricsCache };
+module.exports = { recordPageView, recordOutboundClick, getDashboardMetrics, setReportedAdRevenue, clearMetricsCache };
