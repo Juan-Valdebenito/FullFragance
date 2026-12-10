@@ -23,3 +23,14 @@ test("la cinta detiene el desplazamiento con movimiento reducido", () => {
   assert.match(css, /@media\s*\(prefers-reduced-motion:\s*reduce\)[\s\S]*?animation:\s*none/);
   assert.match(css, /\.group\s*\+\s*\.group\s*\{\s*display:\s*none/);
 });
+
+test("el ticker repite bloques iguales y mantiene velocidad constante", () => {
+  const { SocialRibbon } = loadSource(component);
+  const html = renderToStaticMarkup(React.createElement(SocialRibbon));
+  assert.equal((html.match(/Síguenos en nuestras redes/g) || []).length, 16);
+  const css = fs.readFileSync(component.replace(".tsx", ".module.css"), "utf8");
+  assert.match(css, /flex:\s*0 0 480px/);
+  assert.match(css, /animation:\s*marquee 80s linear infinite/);
+  assert.match(css, /translateX\(-50%\)/);
+  assert.match(css, /:hover \.track[\s\S]*?animation-play-state:\s*paused/);
+});

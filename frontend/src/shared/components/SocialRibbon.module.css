@@ -2,19 +2,26 @@
   display: flex;
   height: 36px;
   overflow: hidden;
-  background: #39271d;
-  color: #f7e5c5;
+  background: #f3f3f2;
+  color: #343838;
+  border-bottom: 1px solid #dededc;
   font-family: var(--font-body);
   font-size: .75rem;
 }
+:global([data-theme="dark"]) .ribbon,
+:global([data-theme="pitch-black"]) .ribbon {
+  background: #282828;
+  color: #e3e3e3;
+  border-bottom-color: #414141;
+}
 .viewport { flex: 1; min-width: 0; overflow: hidden; }
-.track { display: flex; width: max-content; min-width: 200%; height: 100%; animation: marquee 28s linear infinite; }
-.group { display: flex; flex: 1 0 50%; align-items: center; justify-content: space-around; gap: 28px; padding: 0 28px; white-space: nowrap; }
+.track { display: flex; width: max-content; height: 100%; animation: marquee 80s linear infinite; }
+.group { display: flex; flex: 0 0 480px; box-sizing: border-box; align-items: center; justify-content: space-around; gap: 12px; padding: 0 12px; white-space: nowrap; }
 .group a { display: inline-flex; align-items: center; gap: 6px; color: inherit; }
-.group a:hover, .whatsapp:hover { color: #fff; }
+.group a:hover, .whatsapp:hover { color: var(--gold); }
 .viewport:hover .track, .viewport:focus-within .track { animation-play-state: paused; }
-.whatsapp { display: grid; flex: 0 0 48px; place-items: center; color: inherit; border-left: 1px solid #9b805a; }
-.ribbon a:focus-visible { outline: 2px solid #fff; outline-offset: -2px; }
+.whatsapp { display: grid; flex: 0 0 48px; place-items: center; color: inherit; border-left: 1px solid currentColor; }
+.ribbon a:focus-visible { outline: 2px solid currentColor; outline-offset: -2px; }
 @keyframes marquee { to { transform: translateX(-50%); } }
 @media (prefers-reduced-motion: reduce) {
   .ribbon { height: auto; min-height: 36px; }

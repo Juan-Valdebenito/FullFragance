@@ -22,8 +22,9 @@ export function SocialRibbon() {
     <div className={styles.ribbon}>
       <div className={styles.viewport}>
         <div className={styles.track}>
-          <SocialLinks />
-          <SocialLinks duplicate />
+          {Array.from({ length: 16 }, (_, index) => (
+            <SocialLinks key={index} duplicate={index !== 0} />
+          ))}
         </div>
       </div>
       <a className={styles.whatsapp} href={SITE_WHATSAPP} target="_blank" rel="noopener noreferrer" aria-label="Escríbenos por WhatsApp">
