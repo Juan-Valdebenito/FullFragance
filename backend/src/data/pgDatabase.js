@@ -531,6 +531,11 @@ function memoryQuery(text, params = []) {
     savePersistentFallback();
     return { rows: [], rowCount: before - memoryStore.reviews.length };
   }
+  if (sql.includes("FROM app_metadata WHERE starts_with(key, $1)")) {
+    return { rows: [...memoryStore.appMetadata.entries()]
+      .filter(([key]) => key.startsWith(params[0]))
+      .map(([key, value]) => ({ key, value })) };
+  }
   if (sql.includes("FROM app_metadata WHERE key = $1")) {
     const value = memoryStore.appMetadata.get(params[0]);
     return { rows: value === undefined ? [] : [{ value }] };

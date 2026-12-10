@@ -60,6 +60,24 @@ test("logout clears cookie after revoking upstream session", async t => {
   assert.equal(response.cookies.get("__Host-fullfragance_session").maxAge, 0);
 });
 
+test("affiliate administration uses the HttpOnly session and retains CSRF checks", async t => {
+  let called = false;
+  t.mock.method(global, "fetch", async (url, options) => {
+    called = true;
+    assert.equal(url, "https://api.example.test/api/affiliates/admin/link-id");
+    assert.equal(options.headers.get("authorization"), "Bearer admin-token");
+    assert.equal(options.method, "PUT");
+    return Response.json({ link: { id: "link-id" } });
+  });
+  const endpoint = "affiliates/admin/link-id";
+  const denied = await route.PUT(request(endpoint, { method: "PUT", headers: { "content-type": "application/json" }, body: "{}" }), context(endpoint));
+  assert.equal(denied.status, 403);
+  assert.equal(called, false);
+  const accepted = await route.PUT(request(endpoint, { method: "PUT", headers: { ...postHeaders, cookie: "__Host-fullfragance_session=admin-token" }, body: "{}" }), context(endpoint));
+  assert.equal(accepted.status, 200);
+  assert.equal(called, true);
+});
+
 test("oversized bodies and path traversal are blocked", async () => {
   const response = await route.POST(request("auth/login", { method: "POST", headers: postHeaders, body: "x".repeat(102401) }), context("auth/login"));
   assert.equal(response.status, 413);

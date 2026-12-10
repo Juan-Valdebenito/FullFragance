@@ -10,6 +10,7 @@ import { useImageFallback } from "@/shared/hooks/useImageFallback";
 import { readCatalogReturn } from "@/shared/navigation/catalogReturn";
 import { isCollaboratorStore } from "../domain/stores";
 import { FavoriteButton } from "./FavoriteButton";
+import { AffiliateLinks } from "./AffiliateLinks";
 import styles from "./ProductDetail.module.css";
 
 const money = new Intl.NumberFormat("es-CL", { style: "currency", currency: "CLP", maximumFractionDigits: 0 });
@@ -401,6 +402,7 @@ export function ProductDetail({ productId, backHref: backHrefProp, initialResult
               <Icon name="search" size={14} /> Verificamos que es el mismo perfume, formato y concentración en cada tienda.
             </p>
           )}
+          <AffiliateLinks links={result?.affiliateLinks} />
         </section>
       </section>
 

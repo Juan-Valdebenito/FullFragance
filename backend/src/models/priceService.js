@@ -1,6 +1,7 @@
 const { getProducts, getProductById } = require("./catalogRepository");
 const { listPriceHistory } = require("../data/catalogDatabase");
 const { normalize } = require("./productMatcher");
+const affiliateRepository = require("./affiliateRepository");
 
 const SOURCE_STORES = {
   "falabella-cl": { storeId: "falabella-online", storeName: "Falabella" },
@@ -212,6 +213,7 @@ async function getComparisonForProduct(productId) {
   return {
     product,
     prices,
+    affiliateLinks: await affiliateRepository.forProduct(product),
     minPrice: currentMinPrice,
     maxPrice: range.max || currentMinPrice,
     history,

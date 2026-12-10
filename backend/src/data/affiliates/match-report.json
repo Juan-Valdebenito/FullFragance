@@ -1,0 +1,1588 @@
+{
+  "generatedAt": "2026-12-10T00:51:10.205Z",
+  "catalogProducts": 3551,
+  "counts": {
+    "matched": 71,
+    "ambiguous": 7,
+    "unmatched": 61
+  },
+  "missing": [
+    "Halloween Man EDT 125 ml",
+    "Armaf Club de Nuit Intense Man EDP 200 ml"
+  ],
+  "entries": [
+    {
+      "id": "232XjAe",
+      "name": "Lattafa Qimmah Mujer EDP 100 ml",
+      "status": "matched",
+      "productId": "silk-lttf106",
+      "candidates": [
+        {
+          "id": "silk-lttf106",
+          "name": "Lattafa Qimmah Women EDP 100 ml",
+          "brand": "Lattafa",
+          "unit": "100 ml"
+        }
+      ]
+    },
+    {
+      "id": "12kQoy1",
+      "name": "Lattafa Asad Collection 25 ml 4 piezas",
+      "status": "unmatched",
+      "productId": null,
+      "candidates": []
+    },
+    {
+      "id": "1GhEbyb",
+      "name": "Halloween Mujer 100 ml",
+      "status": "unmatched",
+      "productId": null,
+      "candidates": []
+    },
+    {
+      "id": "1aabSvp",
+      "name": "Mykonos Dreamscape EDP 100 ml",
+      "status": "unmatched",
+      "productId": null,
+      "candidates": []
+    },
+    {
+      "id": "21RTUX6",
+      "name": "Armaf Club de Nuit Urban Elixir EDP 105 ml",
+      "status": "unmatched",
+      "productId": null,
+      "candidates": []
+    },
+    {
+      "id": "1GfK5kP",
+      "name": "Rasasi Hawas Ice EDP 100 ml",
+      "status": "matched",
+      "productId": "silk-rass22",
+      "candidates": [
+        {
+          "id": "silk-rass22",
+          "name": "Rasasi Hawas Ice Hombre EDP 100ml",
+          "brand": "Rasasi",
+          "unit": "100ml"
+        }
+      ]
+    },
+    {
+      "id": "1N1kFjr",
+      "name": "Victoria's Secret Bare Vanilla Shimmer Body Mist 250 ml",
+      "status": "unmatched",
+      "productId": null,
+      "candidates": []
+    },
+    {
+      "id": "2rfaxZb",
+      "name": "Dolce & Gabbana Light Blue Woman EDT 100 ml",
+      "status": "unmatched",
+      "productId": null,
+      "candidates": []
+    },
+    {
+      "id": "2mesGmH",
+      "name": "Valentino Uomo Born in Roma Green Stravaganza EDT 50 ml",
+      "status": "unmatched",
+      "productId": null,
+      "candidates": []
+    },
+    {
+      "id": "2RHVRAe",
+      "name": "Emper Stallion 53 EDP 100 ml",
+      "status": "unmatched",
+      "productId": null,
+      "candidates": []
+    },
+    {
+      "id": "2qesx3p",
+      "name": "Azzaro The Most Wanted Intense EDP 100 ml",
+      "status": "matched",
+      "productId": "falabella-80600212",
+      "candidates": [
+        {
+          "id": "falabella-80600212",
+          "name": "Perfume Hombre The Most Wanted Eau De Parfum Intense 100 Ml",
+          "brand": "Azzaro",
+          "unit": "100 Ml"
+        }
+      ]
+    },
+    {
+      "id": "1Utonk2",
+      "name": "Armaf Odyssey Mandarin Elixir EDP 100 ml",
+      "status": "unmatched",
+      "productId": null,
+      "candidates": []
+    },
+    {
+      "id": "2Kb1nHq",
+      "name": "Lattafa Asad Bourbon EDP 100 ml",
+      "status": "ambiguous",
+      "productId": null,
+      "candidates": [
+        {
+          "id": "falabella-80765860",
+          "name": "Perfume Asad Bourbon EDP Hombre 100 ml",
+          "brand": "Lattafa",
+          "unit": "100 ml"
+        },
+        {
+          "id": "paris-959929999",
+          "name": "Perfume Asad Bourbon EDP 100 ml",
+          "brand": "Lattafa",
+          "unit": "100 ml"
+        }
+      ]
+    },
+    {
+      "id": "2hh1duV",
+      "name": "Carolina Herrera Good Girl EDP 80 ml",
+      "status": "ambiguous",
+      "productId": null,
+      "candidates": [
+        {
+          "id": "falabella-5157438",
+          "name": "Perfume Mujer Good Girl EDP 80Ml",
+          "brand": "Carolina Herrera",
+          "unit": "80Ml"
+        },
+        {
+          "id": "p9",
+          "name": "Good Girl",
+          "brand": "Carolina Herrera",
+          "unit": "EDP 80 ml"
+        }
+      ]
+    },
+    {
+      "id": "2dLsXKm",
+      "name": "Lattafa Yara EDP 50 ml",
+      "status": "unmatched",
+      "productId": null,
+      "candidates": []
+    },
+    {
+      "id": "28xX1Hk",
+      "name": "French Avenue Liquid Brun EDP 100 ml",
+      "status": "matched",
+      "productId": "alisha-6290360375694",
+      "candidates": [
+        {
+          "id": "alisha-6290360375694",
+          "name": "FRENCH AVENUE LIQUID BRUN MEN EDP 100ML",
+          "brand": "French Avenue",
+          "unit": "100ML"
+        }
+      ]
+    },
+    {
+      "id": "1sJbbaK",
+      "name": "Ralph Lauren Polo Red EDT 200 ml",
+      "status": "matched",
+      "productId": "alisha-3605970625245",
+      "candidates": [
+        {
+          "id": "alisha-3605970625245",
+          "name": "Polo Red de Ralph Lauren Eau de Toilette 200 ml",
+          "brand": "Ralph Lauren",
+          "unit": "200 ml"
+        }
+      ]
+    },
+    {
+      "id": "1EPtQjC",
+      "name": "Calvin Klein CK One EDT 200 ml",
+      "status": "matched",
+      "productId": "silk-cakl36",
+      "candidates": [
+        {
+          "id": "silk-cakl36",
+          "name": "Calvin Klein Ck One EDT 200 ml",
+          "brand": "Calvin Klein",
+          "unit": "200 ml"
+        }
+      ]
+    },
+    {
+      "id": "2RcSW7g",
+      "name": "Lattafa Asad Elixir EDP 100 ml",
+      "status": "matched",
+      "productId": "falabella-80765849",
+      "candidates": [
+        {
+          "id": "falabella-80765849",
+          "name": "Perfume Hombre Asad Elixir Edp 100 Ml",
+          "brand": "Lattafa",
+          "unit": "100 Ml"
+        }
+      ]
+    },
+    {
+      "id": "182N6XU",
+      "name": "Lattafa Eclaire EDP 100 ml",
+      "status": "matched",
+      "productId": "falabella-80765824",
+      "candidates": [
+        {
+          "id": "falabella-80765824",
+          "name": "Perfume EDP Eclaire Mujer 100 Ml",
+          "brand": "Lattafa",
+          "unit": "100 Ml"
+        }
+      ]
+    },
+    {
+      "id": "1vE8HZD",
+      "name": "Lattafa Hayaati EDP 100 ml",
+      "status": "matched",
+      "productId": "silk-lttf26",
+      "candidates": [
+        {
+          "id": "silk-lttf26",
+          "name": "Lattafa Hayaati Men EDP 100 ml",
+          "brand": "Lattafa",
+          "unit": "100 ml"
+        }
+      ]
+    },
+    {
+      "id": "1e44mWD",
+      "name": "DKNY Be Delicious Lime Mojito Body Mist 250 ml",
+      "status": "unmatched",
+      "productId": null,
+      "candidates": []
+    },
+    {
+      "id": "1LqxHxv",
+      "name": "Ralph Lauren Polo 67 EDT 200 ml",
+      "status": "matched",
+      "productId": "paris-780430999",
+      "candidates": [
+        {
+          "id": "paris-780430999",
+          "name": "Perfume Polo 67 EDT Hombre 200 ml Ralph Lauren",
+          "brand": "Ralph Lauren",
+          "unit": "200 ml"
+        }
+      ]
+    },
+    {
+      "id": "2ZGLdkn",
+      "name": "Terre d'Hermès Intense EDP 100 ml",
+      "status": "unmatched",
+      "productId": null,
+      "candidates": []
+    },
+    {
+      "id": "2FY1PqQ",
+      "name": "K Parfum 50 ml (05088)",
+      "status": "unmatched",
+      "productId": null,
+      "candidates": []
+    },
+    {
+      "id": "2q3ZfjV",
+      "name": "Cyzone Nitro Negra / Nitro Air",
+      "status": "unmatched",
+      "productId": null,
+      "candidates": []
+    },
+    {
+      "id": "1NrRaqG",
+      "name": "Afnan 9 PM Night Out Extrait 100 ml",
+      "status": "matched",
+      "productId": "falabella-80874222",
+      "candidates": [
+        {
+          "id": "falabella-80874222",
+          "name": "9 PM Night Out Extrait de Parfum 100 ml",
+          "brand": "Afnan",
+          "unit": "100 ml"
+        }
+      ]
+    },
+    {
+      "id": "2PFa4hM",
+      "name": "Rasasi Hawas Fire EDP 100 ml",
+      "status": "matched",
+      "productId": "silk-rass26",
+      "candidates": [
+        {
+          "id": "silk-rass26",
+          "name": "Rasasi Hawas Fire For Him EDP 100 ml",
+          "brand": "Rasasi",
+          "unit": "100 ml"
+        }
+      ]
+    },
+    {
+      "id": "1CvcCG2",
+      "name": "Antonio Banderas Mediterráneo EDT 200 ml",
+      "status": "matched",
+      "productId": "falabella-2798641",
+      "candidates": [
+        {
+          "id": "falabella-2798641",
+          "name": "Banderas Perfume Mediterráneo Edt 200Ml Banderas",
+          "brand": "Antonio Banderas",
+          "unit": "200Ml"
+        }
+      ]
+    },
+    {
+      "id": "31WPo3d",
+      "name": "Rasasi Hawas Tropical EDP 100 ml",
+      "status": "matched",
+      "productId": "alisha-614514464441",
+      "candidates": [
+        {
+          "id": "alisha-614514464441",
+          "name": "Rasasi Hawas Tropical Men Edp 100Ml",
+          "brand": "Rasasi",
+          "unit": "100Ml"
+        }
+      ]
+    },
+    {
+      "id": "24HV2tc",
+      "name": "Armaf Odyssey Mandarin Sky Ltd Edition EDP 100 ml",
+      "status": "unmatched",
+      "productId": null,
+      "candidates": []
+    },
+    {
+      "id": "2M9Hbx8",
+      "name": "Tommy EDT 100 ml",
+      "status": "unmatched",
+      "productId": null,
+      "candidates": []
+    },
+    {
+      "id": "1MMzUea",
+      "name": "Rasasi Hawas Kobra EDP 100 ml",
+      "status": "matched",
+      "productId": "alisha-614514331064",
+      "candidates": [
+        {
+          "id": "alisha-614514331064",
+          "name": "RASASI HAWAS KOBRA MEN EDP 100ML",
+          "brand": "Rasasi",
+          "unit": "100ML"
+        }
+      ]
+    },
+    {
+      "id": "1pPMPfc",
+      "name": "Lattafa Mayar Natural Intense EDP 100 ml",
+      "status": "matched",
+      "productId": "elite-6290360598970",
+      "candidates": [
+        {
+          "id": "elite-6290360598970",
+          "name": "Lattafa Mayar Natural Intense EDP 100 ML (M)",
+          "brand": "Lattafa",
+          "unit": "100 ML"
+        }
+      ]
+    },
+    {
+      "id": "2diN4YJ",
+      "name": "Lancôme Idôle EDP 100 ml",
+      "status": "matched",
+      "productId": "falabella-80854586",
+      "candidates": [
+        {
+          "id": "falabella-80854586",
+          "name": "Perfume Mujer Idôle Eau de Parfum 100ml Lancôme",
+          "brand": "Lancôme",
+          "unit": "100ml"
+        }
+      ]
+    },
+    {
+      "id": "2aQLTau",
+      "name": "Jovan Musk Mujer aerosol 59 ml",
+      "status": "unmatched",
+      "productId": null,
+      "candidates": []
+    },
+    {
+      "id": "2AdnR7B",
+      "name": "Rasasi Hawas Chrome EDP 100 ml",
+      "status": "matched",
+      "productId": "alisha-614514331095",
+      "candidates": [
+        {
+          "id": "alisha-614514331095",
+          "name": "RASASI HAWAS CHROME FOR HIM EDP 100ML",
+          "brand": "Rasasi",
+          "unit": "100ML"
+        }
+      ]
+    },
+    {
+      "id": "2Sf5tuc",
+      "name": "Paris Corner Marshmallow Blush EDP 100 ml",
+      "status": "matched",
+      "productId": "silk-prcr64",
+      "candidates": [
+        {
+          "id": "silk-prcr64",
+          "name": "Paris Corner Marshmallow Blush EDP 100 ml",
+          "brand": "Paris Corner",
+          "unit": "100 ml"
+        }
+      ]
+    },
+    {
+      "id": "12oHFvG",
+      "name": "Antonio Banderas Blue Seduction Woman EDT 200 ml",
+      "status": "matched",
+      "productId": "silk-anba31",
+      "candidates": [
+        {
+          "id": "silk-anba31",
+          "name": "Antonio Banderas Blue Seduction Mujer EDT 200 ml",
+          "brand": "Antonio Banderas",
+          "unit": "200 ml"
+        }
+      ]
+    },
+    {
+      "id": "1FGMFEe",
+      "name": "Grandeur Tubbees Chocolate Fudge EDP 50 ml",
+      "status": "matched",
+      "productId": "silk-grdr3",
+      "candidates": [
+        {
+          "id": "silk-grdr3",
+          "name": "Grandeur Tubbees Chocolate Fudge EDP 50 ml",
+          "brand": "Grandeur",
+          "unit": "50 ml"
+        }
+      ]
+    },
+    {
+      "id": "2raP1oD",
+      "name": "Lattafa Najdia Intense EDP 100 ml",
+      "status": "matched",
+      "productId": "silk-lttf227",
+      "candidates": [
+        {
+          "id": "silk-lttf227",
+          "name": "Lattafa Najdia Intense EDP 100 ml",
+          "brand": "Lattafa",
+          "unit": "100 ml"
+        }
+      ]
+    },
+    {
+      "id": "1xFv35Q",
+      "name": "Ralph Lauren Ralph EDT 30 ml",
+      "status": "unmatched",
+      "productId": null,
+      "candidates": []
+    },
+    {
+      "id": "1bs6V9W",
+      "name": "Fragrance World Hayaati EDP 100 ml",
+      "status": "matched",
+      "productId": "silk-frwd45",
+      "candidates": [
+        {
+          "id": "silk-frwd45",
+          "name": "Fragrance World Hayaati EDP 100 ml",
+          "brand": "Fragrance World",
+          "unit": "100 ml"
+        }
+      ]
+    },
+    {
+      "id": "2AebDMT",
+      "name": "Cacharel Amor Amor EDT 100 ml",
+      "status": "matched",
+      "productId": "falabella-15722504",
+      "candidates": [
+        {
+          "id": "falabella-15722504",
+          "name": "Perfume Mujer Amor Amor Edt 100Ml",
+          "brand": "Cacharel",
+          "unit": "100Ml"
+        }
+      ]
+    },
+    {
+      "id": "2qGhsLJ",
+      "name": "Versace Eros EDT 200 ml",
+      "status": "matched",
+      "productId": "falabella-4691467",
+      "candidates": [
+        {
+          "id": "falabella-4691467",
+          "name": "Perfume Hombre Eros EDT 200Ml",
+          "brand": "Versace",
+          "unit": "200Ml"
+        }
+      ]
+    },
+    {
+      "id": "14cq8eS",
+      "name": "Azzaro Pour Homme EDT 100 ml",
+      "status": "matched",
+      "productId": "elite-3351500980406",
+      "candidates": [
+        {
+          "id": "elite-3351500980406",
+          "name": "Azzaro Pour Homme EDT 100 ML (H)",
+          "brand": "Azzaro",
+          "unit": "100 ML"
+        }
+      ]
+    },
+    {
+      "id": "2bEDNBW",
+      "name": "Lattafa Fakhar Black EDP 100 ml",
+      "status": "matched",
+      "productId": "silk-lttf78",
+      "candidates": [
+        {
+          "id": "silk-lttf78",
+          "name": "Lattafa Fakhar Black EDP 100 ml",
+          "brand": "Lattafa",
+          "unit": "100 ml"
+        }
+      ]
+    },
+    {
+      "id": "1AkaMhv",
+      "name": "Armaf Odyssey Candee EDP 100 ml",
+      "status": "matched",
+      "productId": "silk-armf68",
+      "candidates": [
+        {
+          "id": "silk-armf68",
+          "name": "Armaf Odyssey Candee EDP 100 ml",
+          "brand": "Armaf",
+          "unit": "100 ml"
+        }
+      ]
+    },
+    {
+      "id": "1ySJyN6",
+      "name": "Rave Now EDP 100 ml",
+      "status": "ambiguous",
+      "productId": null,
+      "candidates": [
+        {
+          "id": "silk-rave1",
+          "name": "Rave Now EDP 100 ml",
+          "brand": "Lattafa Rave",
+          "unit": "100 ml"
+        },
+        {
+          "id": "silk-rave5",
+          "name": "Rave Now Woman EDP 100 ml",
+          "brand": "Lattafa Rave",
+          "unit": "100 ml"
+        },
+        {
+          "id": "lodoro-01latrnowepmun100",
+          "name": "Rave Now Edp 100 Ml Hombre",
+          "brand": "Rave",
+          "unit": "100 Ml"
+        }
+      ]
+    },
+    {
+      "id": "1AdbQvP",
+      "name": "Paco Rabanne Pour Homme EDT 100 ml",
+      "status": "matched",
+      "productId": "silk-para61",
+      "candidates": [
+        {
+          "id": "silk-para61",
+          "name": "Paco Rabanne Pour Homme EDT 100 ml",
+          "brand": "Paco Rabanne",
+          "unit": "100 ml"
+        }
+      ]
+    },
+    {
+      "id": "2pFzFYp",
+      "name": "Lattafa Asad EDP 100 ml",
+      "status": "ambiguous",
+      "productId": null,
+      "candidates": [
+        {
+          "id": "falabella-80060226",
+          "name": "Asad EDP 100 Ml",
+          "brand": "Lattafa",
+          "unit": "100 Ml"
+        },
+        {
+          "id": "falabella-80765831",
+          "name": "Perfume ASAD 100 ml EDP Hombre",
+          "brand": "Lattafa",
+          "unit": "100 ml"
+        }
+      ]
+    },
+    {
+      "id": "1y9FPfZ",
+      "name": "Afnan 9 PM EDP 100 ml",
+      "status": "ambiguous",
+      "productId": null,
+      "candidates": [
+        {
+          "id": "elite-6290171002338",
+          "name": "Afnan 9 PM Hombre EDP 100 ML (H)",
+          "brand": "Afnan",
+          "unit": "100 ML"
+        },
+        {
+          "id": "elite-6290171072607",
+          "name": "Afnan 9 PM Pour Femme EDP 100 ML (M)",
+          "brand": "Afnan",
+          "unit": "100 ML"
+        }
+      ]
+    },
+    {
+      "id": "1n7E8TN",
+      "name": "Sabrina Carpenter Sweet Tooth EDP",
+      "status": "unmatched",
+      "productId": null,
+      "candidates": []
+    },
+    {
+      "id": "2kF78fh",
+      "name": "Armaf Odyssey Homme 100 ml",
+      "status": "matched",
+      "productId": "falabella-80059607",
+      "candidates": [
+        {
+          "id": "falabella-80059607",
+          "name": "Odyssey Homme EDP 100Ml",
+          "brand": "Armaf",
+          "unit": "100Ml"
+        }
+      ]
+    },
+    {
+      "id": "1mvMzd2",
+      "name": "Carolina Herrera 212 NYC EDT 100 ml",
+      "status": "matched",
+      "productId": "falabella-242114",
+      "candidates": [
+        {
+          "id": "falabella-242114",
+          "name": "Perfume Mujer 212 Nyc Edt 100Ml",
+          "brand": "Carolina Herrera",
+          "unit": "100Ml"
+        }
+      ]
+    },
+    {
+      "id": "1TZYvjK",
+      "name": "Khadlaj Island Extrait 100 ml",
+      "status": "matched",
+      "productId": "silk-kdlj5",
+      "candidates": [
+        {
+          "id": "silk-kdlj5",
+          "name": "Khadlaj Island Extrait de Parfum 100 ml",
+          "brand": "Khadlaj",
+          "unit": "100 ml"
+        }
+      ]
+    },
+    {
+      "id": "1ZaJkDj",
+      "name": "Azzaro The Most Wanted Parfum 100 ml",
+      "status": "matched",
+      "productId": "falabella-50070699",
+      "candidates": [
+        {
+          "id": "falabella-50070699",
+          "name": "The Most Wanted Parfum 100Ml",
+          "brand": "Azzaro",
+          "unit": "100Ml"
+        }
+      ]
+    },
+    {
+      "id": "2eceAmE",
+      "name": "Dolce & Gabbana Light Blue EDT 200 ml",
+      "status": "unmatched",
+      "productId": null,
+      "candidates": []
+    },
+    {
+      "id": "1gus4BS",
+      "name": "Al Haramain Amber Oud Gold Edition",
+      "status": "unmatched",
+      "productId": null,
+      "candidates": []
+    },
+    {
+      "id": "33jbgBm",
+      "name": "Lattafa Yara Elixir EDP 100 ml",
+      "status": "matched",
+      "productId": "silk-lttf267",
+      "candidates": [
+        {
+          "id": "silk-lttf267",
+          "name": "Lattafa Yara Elixir EDP 100 ml",
+          "brand": "Lattafa",
+          "unit": "100 ml"
+        }
+      ]
+    },
+    {
+      "id": "1imaWEb",
+      "name": "Tommy Hilfiger EDT 100 ml",
+      "status": "unmatched",
+      "productId": null,
+      "candidates": []
+    },
+    {
+      "id": "1Xn6ZcB",
+      "name": "Carolina Herrera Very Good Girl Elixir 30 ml",
+      "status": "matched",
+      "productId": "falabella-80126921",
+      "candidates": [
+        {
+          "id": "falabella-80126921",
+          "name": "Perfume Femenino Very Good Girl Elixir Eau de Parfum Elixir 30 ml",
+          "brand": "Carolina Herrera",
+          "unit": "30 ml"
+        }
+      ]
+    },
+    {
+      "id": "2CrWmu8",
+      "name": "Afnan 9 PM Elixir 100 ml",
+      "status": "unmatched",
+      "productId": null,
+      "candidates": []
+    },
+    {
+      "id": "1h7dYas",
+      "name": "DKNY Be Delicious Fresh Blossom EDP 100 ml",
+      "status": "matched",
+      "productId": "silk-dkny63",
+      "candidates": [
+        {
+          "id": "silk-dkny63",
+          "name": "Dkny Be Delicious Fresh Blossom EDP 100 ml",
+          "brand": "DKNY",
+          "unit": "100 ml"
+        }
+      ]
+    },
+    {
+      "id": "18n7BS3",
+      "name": "Homem Coragio EDP 100 ml",
+      "status": "unmatched",
+      "productId": null,
+      "candidates": []
+    },
+    {
+      "id": "25kwRrB",
+      "name": "Armaf Odyssey Mega EDP 100 ml",
+      "status": "matched",
+      "productId": "silk-armf39",
+      "candidates": [
+        {
+          "id": "silk-armf39",
+          "name": "Armaf Odyssey Mega EDP 100 ml",
+          "brand": "Armaf",
+          "unit": "100 ml"
+        }
+      ]
+    },
+    {
+      "id": "1R8gq43",
+      "name": "Antonio Banderas King of Seduction EDT 200 ml",
+      "status": "matched",
+      "productId": "falabella-4703626",
+      "candidates": [
+        {
+          "id": "falabella-4703626",
+          "name": "Banderas Perfume King Of Seduction Edt 200Ml Banderas",
+          "brand": "Antonio Banderas",
+          "unit": "200Ml"
+        }
+      ]
+    },
+    {
+      "id": "1xtLvn4",
+      "name": "Jessica Twain Yaran Candy EDP 100 ml",
+      "status": "unmatched",
+      "productId": null,
+      "candidates": []
+    },
+    {
+      "id": "2XfD1DD",
+      "name": "Antonio Banderas Diávolo EDT 200 ml",
+      "status": "matched",
+      "productId": "silk-anba50",
+      "candidates": [
+        {
+          "id": "silk-anba50",
+          "name": "Antonio Banderas Diavolo For Men EDT 200 ml",
+          "brand": "Antonio Banderas",
+          "unit": "200 ml"
+        }
+      ]
+    },
+    {
+      "id": "2ymeToz",
+      "name": "Sabrina Carpenter Sweet Tooth EDP 30 ml",
+      "status": "matched",
+      "productId": "elite-810023672920",
+      "candidates": [
+        {
+          "id": "elite-810023672920",
+          "name": "Sabrina Carpenter Sweet Tooth EDP 30 ML (M)",
+          "brand": "Sabrina Carpenter",
+          "unit": "30 ML"
+        }
+      ]
+    },
+    {
+      "id": "1vGuBX5",
+      "name": "Paco Rabanne Black XS for Him EDT 100 ml",
+      "status": "ambiguous",
+      "productId": null,
+      "candidates": [
+        {
+          "id": "falabella-1462988",
+          "name": "Perfume Hombre Black Xs Edt 100Ml",
+          "brand": "Paco Rabanne",
+          "unit": "100Ml"
+        },
+        {
+          "id": "silk-para32",
+          "name": "Paco Rabanne Black XS Hombre EDT 100 ml",
+          "brand": "Paco Rabanne",
+          "unit": "100 ml"
+        }
+      ]
+    },
+    {
+      "id": "1DEv58J",
+      "name": "Lattafa Khamrah Qahwa EDP 100 ml",
+      "status": "matched",
+      "productId": "falabella-80863587",
+      "candidates": [
+        {
+          "id": "falabella-80863587",
+          "name": "Khamrah Qahwa Edp 100Ml Unisex",
+          "brand": "Lattafa",
+          "unit": "100Ml"
+        }
+      ]
+    },
+    {
+      "id": "1A2eR5G",
+      "name": "Elizabeth Arden Fifth Avenue EDP 125 ml",
+      "status": "unmatched",
+      "productId": null,
+      "candidates": []
+    },
+    {
+      "id": "1vNhXGc",
+      "name": "Ésika Impredecible 50 ml",
+      "status": "unmatched",
+      "productId": null,
+      "candidates": []
+    },
+    {
+      "id": "25a89dp",
+      "name": "Bharara King EDP 100 ml",
+      "status": "matched",
+      "productId": "alisha-192139474606",
+      "candidates": [
+        {
+          "id": "alisha-192139474606",
+          "name": "BHARARA KING EDP 100ML",
+          "brand": "Bharara",
+          "unit": "100ML"
+        }
+      ]
+    },
+    {
+      "id": "1eUGMNf",
+      "name": "Lattafa Give Me Gourmand Berry on Top EDP 75 ml",
+      "status": "matched",
+      "productId": "silk-lttf230",
+      "candidates": [
+        {
+          "id": "silk-lttf230",
+          "name": "Lattafa Give Me Gourmand Berry On Top EDP 75 ml",
+          "brand": "Lattafa",
+          "unit": "75 ml"
+        }
+      ]
+    },
+    {
+      "id": "2RTtU73",
+      "name": "Armaf Club de Nuit Untold EDP 105 ml",
+      "status": "matched",
+      "productId": "falabella-80060240",
+      "candidates": [
+        {
+          "id": "falabella-80060240",
+          "name": "Club De Nuit Untold EDP 105Ml",
+          "brand": "Armaf",
+          "unit": "105Ml"
+        }
+      ]
+    },
+    {
+      "id": "2xG8zk9",
+      "name": "Lattafa His Confession EDP 100 ml",
+      "status": "matched",
+      "productId": "silk-lttf195",
+      "candidates": [
+        {
+          "id": "silk-lttf195",
+          "name": "Lattafa His Confession EDP 100 ml",
+          "brand": "Lattafa",
+          "unit": "100 ml"
+        }
+      ]
+    },
+    {
+      "id": "2kXM1J5",
+      "name": "Jean Paul Gaultier Le Male Ultra Male Intense EDT 125 ml",
+      "status": "matched",
+      "productId": "alisha-8435415012027",
+      "candidates": [
+        {
+          "id": "alisha-8435415012027",
+          "name": "JEAN PAUL GAULTIER ULTRA LE MALE EDT INTENSE 125ML",
+          "brand": "Jean Paul Gaultier",
+          "unit": "125ML"
+        }
+      ]
+    },
+    {
+      "id": "2PLzFq1",
+      "name": "Calvin Klein CK Be EDT 200 ml",
+      "status": "matched",
+      "productId": "alisha-88300104437",
+      "candidates": [
+        {
+          "id": "alisha-88300104437",
+          "name": "CALVIN KLEIN CK BE EDT 200ML",
+          "brand": "Calvin Klein",
+          "unit": "200ML"
+        }
+      ]
+    },
+    {
+      "id": "27WewoZ",
+      "name": "Armaf Odyssey Mandarin Sky 60 ml",
+      "status": "matched",
+      "productId": "abc-29651337",
+      "candidates": [
+        {
+          "id": "abc-29651337",
+          "name": "Perfume Hombre Armaf Odyssey Mandarin Sky EDP 60ml",
+          "brand": "Armaf",
+          "unit": "60ml"
+        }
+      ]
+    },
+    {
+      "id": "1i24BT1",
+      "name": "Lattafa Mayar EDP 100 ml",
+      "status": "matched",
+      "productId": "silk-lttf91",
+      "candidates": [
+        {
+          "id": "silk-lttf91",
+          "name": "Lattafa Mayar EDP 100 ml",
+          "brand": "Lattafa",
+          "unit": "100 ml"
+        }
+      ]
+    },
+    {
+      "id": "1z2qvMM",
+      "name": "Lattafa Rave Now Women EDP 100 ml",
+      "status": "matched",
+      "productId": "elite-6291107456485",
+      "candidates": [
+        {
+          "id": "elite-6291107456485",
+          "name": "Lattafa Rave Now EDP 100 ML (U)",
+          "brand": "Lattafa",
+          "unit": "100 ML"
+        }
+      ]
+    },
+    {
+      "id": "1STx5oS",
+      "name": "Lattafa Yara Moi EDP 100 ml",
+      "status": "matched",
+      "productId": "falabella-80060233",
+      "candidates": [
+        {
+          "id": "falabella-80060233",
+          "name": "Yara Moi EDP 100Ml",
+          "brand": "Lattafa",
+          "unit": "100Ml"
+        }
+      ]
+    },
+    {
+      "id": "2QJzSYs",
+      "name": "Plaisance Hotphoria Power EDP",
+      "status": "unmatched",
+      "productId": null,
+      "candidates": []
+    },
+    {
+      "id": "2LZWBq1",
+      "name": "Lancôme Idôle EDP 50 ml",
+      "status": "unmatched",
+      "productId": null,
+      "candidates": []
+    },
+    {
+      "id": "22N4uCC",
+      "name": "Armaf Noche Club Fuego Intenso EDP 105 ml",
+      "status": "unmatched",
+      "productId": null,
+      "candidates": []
+    },
+    {
+      "id": "1eLgVas",
+      "name": "Rabanne Phantom Parfum 100 ml",
+      "status": "matched",
+      "productId": "alisha-3349668614592",
+      "candidates": [
+        {
+          "id": "alisha-3349668614592",
+          "name": "PACO RABANNE PHANTOM MEN PARFUM 100ML",
+          "brand": "Paco Rabanne",
+          "unit": "100ML"
+        }
+      ]
+    },
+    {
+      "id": "2wUCJrw",
+      "name": "Xerjoff Erba Pura EDP 50 ml",
+      "status": "matched",
+      "productId": "silk-xrjf1",
+      "candidates": [
+        {
+          "id": "silk-xrjf1",
+          "name": "Xerjoff Erba Pura EDP 50 ml",
+          "brand": "Xerjoff",
+          "unit": "50 ml"
+        }
+      ]
+    },
+    {
+      "id": "1qdwYq8",
+      "name": "Armaf Club de Nuit Maleka EDP 105 ml",
+      "status": "unmatched",
+      "productId": null,
+      "candidates": []
+    },
+    {
+      "id": "2LvbtEZ",
+      "name": "Hugo Boss XX Mujer EDT 100 ml",
+      "status": "matched",
+      "productId": "silk-hubo3",
+      "candidates": [
+        {
+          "id": "silk-hubo3",
+          "name": "Hugo Boss XX Mujer EDT 100 ml",
+          "brand": "Hugo Boss",
+          "unit": "100 ml"
+        }
+      ]
+    },
+    {
+      "id": "1gTo4cq",
+      "name": "Lattafa Fakhar Gold Extrait 100 ml",
+      "status": "unmatched",
+      "productId": null,
+      "candidates": []
+    },
+    {
+      "id": "125zRVz",
+      "name": "Mykonos Conquer EDP 100 ml",
+      "status": "unmatched",
+      "productId": null,
+      "candidates": []
+    },
+    {
+      "id": "1zojLTy",
+      "name": "Rabanne Phantom EDT 100 ml",
+      "status": "matched",
+      "productId": "alisha-3349668582297",
+      "candidates": [
+        {
+          "id": "alisha-3349668582297",
+          "name": "PACO RABANNE PHANTOM MEN EDT 100ML",
+          "brand": "Paco Rabanne",
+          "unit": "100ML"
+        }
+      ]
+    },
+    {
+      "id": "1kHszUe",
+      "name": "Armaf Odyssey Homme White Edition EDP 100 ml",
+      "status": "unmatched",
+      "productId": null,
+      "candidates": []
+    },
+    {
+      "id": "18Q7Lrb",
+      "name": "Maison Alhambra Glacier Gold EDP 100 ml",
+      "status": "matched",
+      "productId": "silk-mahb307",
+      "candidates": [
+        {
+          "id": "silk-mahb307",
+          "name": "Maison Alhambra Glacier Gold EDP 100 ml",
+          "brand": "Maison Alhambra",
+          "unit": "100 ml"
+        }
+      ]
+    },
+    {
+      "id": "1Qy61ih",
+      "name": "Ahmed Al Maghribi Kaaf Extrait 100 ml",
+      "status": "unmatched",
+      "productId": null,
+      "candidates": []
+    },
+    {
+      "id": "2iXZTuw",
+      "name": "Oscar de la Renta Volupté EDT 100 ml",
+      "status": "unmatched",
+      "productId": null,
+      "candidates": []
+    },
+    {
+      "id": "24cZkT6",
+      "name": "Dolce & Gabbana Light Blue Pour Homme EDT 100 ml",
+      "status": "unmatched",
+      "productId": null,
+      "candidates": []
+    },
+    {
+      "id": "2ZyH8Xx",
+      "name": "Lattafa Art of Universe EDP 100 ml",
+      "status": "matched",
+      "productId": "silk-lttf243",
+      "candidates": [
+        {
+          "id": "silk-lttf243",
+          "name": "Lattafa Art Of Universe EDP 100 ml",
+          "brand": "Lattafa",
+          "unit": "100 ml"
+        }
+      ]
+    },
+    {
+      "id": "2e8GRLf",
+      "name": "Armaf Odyssey Eau de Montagne EDP 100 ml",
+      "status": "matched",
+      "productId": "alisha-6295199805664",
+      "candidates": [
+        {
+          "id": "alisha-6295199805664",
+          "name": "ARMAF ODYSSEY EAU DE MONTAGNE EDP 100ML",
+          "brand": "Armaf",
+          "unit": "100ML"
+        }
+      ]
+    },
+    {
+      "id": "2f92X2X",
+      "name": "Lattafa Jouri 100 ml",
+      "status": "unmatched",
+      "productId": null,
+      "candidates": []
+    },
+    {
+      "id": "13LkrcN",
+      "name": "Les de Lancôme Off Now EDT 100 ml",
+      "status": "unmatched",
+      "productId": null,
+      "candidates": []
+    },
+    {
+      "id": "29Wirr2",
+      "name": "Natura Kaiak Aventura Mujer 100 ml",
+      "status": "unmatched",
+      "productId": null,
+      "candidates": []
+    },
+    {
+      "id": "28Tyz7m",
+      "name": "Lancôme La Vie Est Belle EDP 100 ml",
+      "status": "unmatched",
+      "productId": null,
+      "candidates": []
+    },
+    {
+      "id": "22HFxFi",
+      "name": "Ésika Magnat 90 ml",
+      "status": "unmatched",
+      "productId": null,
+      "candidates": []
+    },
+    {
+      "id": "15vk24T",
+      "name": "Bharara King EDP 200 ml",
+      "status": "matched",
+      "productId": "lodoro-1bharakingedp200",
+      "candidates": [
+        {
+          "id": "lodoro-1bharakingedp200",
+          "name": "Bharara King EDP 200ML Hombre",
+          "brand": "Bharara",
+          "unit": "200ML"
+        }
+      ]
+    },
+    {
+      "id": "1a8eovj",
+      "name": "Armaf Odyssey Mandarin Sky EDP 200 ml",
+      "status": "matched",
+      "productId": "silk-armf103",
+      "candidates": [
+        {
+          "id": "silk-armf103",
+          "name": "Armaf Odyssey Mandarin Sky EDP 200 ml",
+          "brand": "Armaf",
+          "unit": "200 ml"
+        }
+      ]
+    },
+    {
+      "id": "1NhLDCZ",
+      "name": "Fragrance World Bad Lad EDP 100 ml",
+      "status": "unmatched",
+      "productId": null,
+      "candidates": []
+    },
+    {
+      "id": "135f33f",
+      "name": "Lattafa Khamrah EDP 100 ml",
+      "status": "matched",
+      "productId": "falabella-80765826",
+      "candidates": [
+        {
+          "id": "falabella-80765826",
+          "name": "Perfume Khamrah EDP 100 ML Unisex.",
+          "brand": "Lattafa",
+          "unit": "100 ML"
+        }
+      ]
+    },
+    {
+      "id": "1PTwf26",
+      "name": "Calvin Klein CK One Shock Her EDT 200 ml",
+      "status": "matched",
+      "productId": "silk-cakl49",
+      "candidates": [
+        {
+          "id": "silk-cakl49",
+          "name": "Calvin Klein CK One Shock Mujer EDT 200 ml",
+          "brand": "Calvin Klein",
+          "unit": "200 ml"
+        }
+      ]
+    },
+    {
+      "id": "2xrxZCi",
+      "name": "Lancôme La Vie Est Belle EDP 30 ml",
+      "status": "unmatched",
+      "productId": null,
+      "candidates": []
+    },
+    {
+      "id": "2bDqfqZ",
+      "name": "Mast Rome Extradose EDP 100 ml",
+      "status": "unmatched",
+      "productId": null,
+      "candidates": []
+    },
+    {
+      "id": "2D1cMpt",
+      "name": "Armaf Odyssey Mega EDP 60 ml",
+      "status": "matched",
+      "productId": "silk-armf87",
+      "candidates": [
+        {
+          "id": "silk-armf87",
+          "name": "Armaf Odyssey Mega EDP 60 ml",
+          "brand": "Armaf",
+          "unit": "60 ml"
+        }
+      ]
+    },
+    {
+      "id": "2Y2SYaB",
+      "name": "Maison Alhambra Maître de Blue EDP 100 ml",
+      "status": "matched",
+      "productId": "silk-mahb90",
+      "candidates": [
+        {
+          "id": "silk-mahb90",
+          "name": "Maison Alhambra Maitre De Blue EDP 100 ml",
+          "brand": "Maison Alhambra",
+          "unit": "100 ml"
+        }
+      ]
+    },
+    {
+      "id": "1yZEZvE",
+      "name": "Lancôme Idôle Now EDP 50 ml",
+      "status": "unmatched",
+      "productId": null,
+      "candidates": []
+    },
+    {
+      "id": "2mGbG3i",
+      "name": "Armaf Odyssey Aqua Edition EDP 60 ml",
+      "status": "unmatched",
+      "productId": null,
+      "candidates": []
+    },
+    {
+      "id": "1FBEqQy",
+      "name": "Givenchy Ange ou Démon Le Secret EDP 100 ml",
+      "status": "matched",
+      "productId": "alisha-3274870002717",
+      "candidates": [
+        {
+          "id": "alisha-3274870002717",
+          "name": "GIVENCHY ANGE OU DEMON LE SECRET WOMAN EDP 100ML",
+          "brand": "Givenchy",
+          "unit": "100ML"
+        }
+      ]
+    },
+    {
+      "id": "1nPVbpR",
+      "name": "Cacharel Eden EDP 50 ml",
+      "status": "unmatched",
+      "productId": null,
+      "candidates": []
+    },
+    {
+      "id": "1yNDTUN",
+      "name": "Maison Alhambra Philos Pura EDP 100 ml",
+      "status": "matched",
+      "productId": "silk-mahb124",
+      "candidates": [
+        {
+          "id": "silk-mahb124",
+          "name": "Maison Alhambra Philos Pura EDP 100 ml",
+          "brand": "Maison Alhambra",
+          "unit": "100 ml"
+        }
+      ]
+    },
+    {
+      "id": "1KUN4cy",
+      "name": "Nike Man Ultra Blue EDT 100 ml",
+      "status": "unmatched",
+      "productId": null,
+      "candidates": []
+    },
+    {
+      "id": "2Z56joh",
+      "name": "French Avenue Safari Breeze EDP 100 ml",
+      "status": "unmatched",
+      "productId": null,
+      "candidates": []
+    },
+    {
+      "id": "24bGaRA",
+      "name": "Rabanne Fame EDP Intense 30 ml",
+      "status": "matched",
+      "productId": "falabella-50369058",
+      "candidates": [
+        {
+          "id": "falabella-50369058",
+          "name": "Perfume Mujer Fame Intense Edp 30 Ml",
+          "brand": "Paco Rabanne",
+          "unit": "30 Ml"
+        }
+      ]
+    },
+    {
+      "id": "26LFnRE",
+      "name": "Antonio Banderas Black Seduction EDT 200 ml",
+      "status": "matched",
+      "productId": "silk-anba19",
+      "candidates": [
+        {
+          "id": "silk-anba19",
+          "name": "Antonio Banderas Black Seduction EDT 200 ml",
+          "brand": "Antonio Banderas",
+          "unit": "200 ml"
+        }
+      ]
+    },
+    {
+      "id": "11hCBKx",
+      "name": "Antonio Banderas The Icon EDP 100 ml",
+      "status": "ambiguous",
+      "productId": null,
+      "candidates": [
+        {
+          "id": "falabella-50044666",
+          "name": "Perfume Hombre The Icon Edp 100 Ml Banderas",
+          "brand": "Antonio Banderas",
+          "unit": "100 Ml"
+        },
+        {
+          "id": "falabella-50205381",
+          "name": "Banderas The Icon Edp 100 ml Para Mujer Banderas",
+          "brand": "Antonio Banderas",
+          "unit": "100 ml"
+        },
+        {
+          "id": "silk-anba232",
+          "name": "Antonio Banderas The Icon The Perfume EDP 100 ml",
+          "brand": "Antonio Banderas",
+          "unit": "100 ml"
+        }
+      ]
+    },
+    {
+      "id": "2RuyXDb",
+      "name": "Set Blue Seduction EDT 100 ml + deo",
+      "status": "unmatched",
+      "productId": null,
+      "candidates": []
+    },
+    {
+      "id": "2jWYt5H",
+      "name": "Set Seduction X EDP 100 ml + deo",
+      "status": "unmatched",
+      "productId": null,
+      "candidates": []
+    },
+    {
+      "id": "1Vq3kCv",
+      "name": "Set Dalia Absoluta Elixir 120 ml + 10 ml + loción",
+      "status": "unmatched",
+      "productId": null,
+      "candidates": []
+    },
+    {
+      "id": "1m4C8DV",
+      "name": "Set Hello Kitty EDT 100 ml + espejo",
+      "status": "unmatched",
+      "productId": null,
+      "candidates": []
+    },
+    {
+      "id": "14Xg9uU",
+      "name": "Set Lattafa Yara mini 4 x 5 ml",
+      "status": "unmatched",
+      "productId": null,
+      "candidates": []
+    },
+    {
+      "id": "14DiKfD",
+      "name": "Set L'Bel Bleu Glacial + Bleu Acqua",
+      "status": "unmatched",
+      "productId": null,
+      "candidates": []
+    },
+    {
+      "id": "1LHhzks",
+      "name": "Set Noir 100 ml + mochila Etienne",
+      "status": "unmatched",
+      "productId": null,
+      "candidates": []
+    },
+    {
+      "id": "2TYEjaa",
+      "name": "Set Ésika Kromo Black + Kromo Fire",
+      "status": "unmatched",
+      "productId": null,
+      "candidates": []
+    },
+    {
+      "id": "1JKmXPm",
+      "name": "Agatha Ruiz de la Prada Look EDT 80 ml + De Beso en Beso 10 ml",
+      "status": "matched",
+      "productId": "falabella-80726295",
+      "candidates": [
+        {
+          "id": "falabella-80726295",
+          "name": "Perfume Mujer Estuche Look Eau de Toilette 80 ml + De beso en beso Eau de Toilette 10 ml",
+          "brand": "Agatha Ruiz de la Prada",
+          "unit": "80 ml"
+        }
+      ]
+    },
+    {
+      "id": "2XWjxLm",
+      "name": "Ariana Grande Cloud Body Mist 236 ml",
+      "status": "matched",
+      "productId": "silk-argr9",
+      "candidates": [
+        {
+          "id": "silk-argr9",
+          "name": "Ariana Grande Cloud Body Mist 236 ml",
+          "brand": "Ariana Grande",
+          "unit": "236 ml"
+        }
+      ]
+    },
+    {
+      "id": "1nUPrrp",
+      "name": "Ariana Grande Thank U Next Body Mist 236 ml",
+      "status": "unmatched",
+      "productId": null,
+      "candidates": []
+    },
+    {
+      "id": "1QdQzqQ",
+      "name": "DKNY Be Delicious Body Mist 250 ml",
+      "status": "matched",
+      "productId": "alisha-085715950505",
+      "candidates": [
+        {
+          "id": "alisha-085715950505",
+          "name": "Dkny Be Delicious Body Mist 250Ml",
+          "brand": "DKNY",
+          "unit": "250Ml"
+        }
+      ]
+    },
+    {
+      "id": "1T11uV1",
+      "name": "Nike Coral Crush Body Mist 200 ml",
+      "status": "unmatched",
+      "productId": null,
+      "candidates": []
+    },
+    {
+      "id": "1DXjhRD",
+      "name": "Britney Spears Curious Fragancia Corporal",
+      "status": "unmatched",
+      "productId": null,
+      "candidates": []
+    }
+  ]
+}

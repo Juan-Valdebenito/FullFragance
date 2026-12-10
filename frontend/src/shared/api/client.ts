@@ -25,7 +25,7 @@ function hasSession() {
 async function request<T>(path: string, options: RequestOptions = {}): Promise<T> {
   const headers = new Headers(options.headers); headers.set("Content-Type", "application/json");
   const privateEndpoint = /^\/(auth|users|scrapers)\//.test(path) ||
-    /^\/analytics\/(metrics|ad-revenue)/.test(path) || /^\/reviews\/admin/.test(path) || /^\/season\/admin/.test(path) || /^\/health\/admin/.test(path) || path === "/prices?q=";
+    /^\/analytics\/(metrics|ad-revenue)/.test(path) || /^\/affiliates\/admin/.test(path) || /^\/reviews\/admin/.test(path) || /^\/season\/admin/.test(path) || /^\/health\/admin/.test(path) || path === "/prices?q=";
   const browserSession = typeof window !== "undefined" && options.authenticated !== false && privateEndpoint;
   if (browserSession) headers.set("x-fullfragance-request", "1");
   let response: Response;
@@ -68,11 +68,13 @@ export const api = {
   similarProducts: (productId: string) => request<{ items: Comparison[] }>(`/catalog/similar/${encodeURIComponent(productId)}`).then(data => data.items),
   suggest: (query: string, signal?: AbortSignal) => request<import("./types").SuggestResult>(`/catalog/suggest?q=${encodeURIComponent(query)}`, { signal, authenticated: false }),
   searchCatalog: (params: URLSearchParams, init?: RequestOptions) => request<import("./types").CatalogSearchResult>(`/catalog/search?${params.toString()}`, init),
-  // En el servidor la ficha se guarda una hora en la caché de datos de Next:
-  // Google recibe el HTML aunque el backend de Render esté dormido. Los precios
-  // cambian una vez al día, así que una hora de desfase no se nota.
-  productPrices: (productId: string) => request<import("./types").ProductDetailResult>(`/prices/${productId}`, { next: { revalidate: 3600 } }),
-  // Ids vigentes del catálogo (sin aliases), cacheados una hora como la ficha.
+  // La ficha incluye enlaces activables y precios manuales: una visita nueva
+  // debe reflejar las ediciones del administrador. El catálogo sigue cacheado
+  // en memoria del backend y la página conserva el reintento para crawlers.
+  productPrices: (productId: string) => request<import("./types").ProductDetailResult>(`/prices/${productId}`, { cache: "no-store" }),
+  adminAffiliateLinks: () => request<{ links: import("./types").AffiliateLink[]; report: import("./types").AffiliateMatch[] }>("/affiliates/admin", { cache: "no-store" }),
+  saveAffiliateLink: (link: Omit<import("./types").AffiliateLink, "id" | "priceUpdatedAt"> & { id?: string }) => request<{ link: import("./types").AffiliateLink }>(`/affiliates/admin${link.id ? `/${encodeURIComponent(link.id)}` : ""}`, { method: link.id ? "PUT" : "POST", body: JSON.stringify(link) }),
+  // Ids vigentes del catálogo (sin aliases), cacheados una hora.
   catalogIds: () => request<{ ids: string[] }>("/catalog/ids?minStores=1", { authenticated: false, next: { revalidate: 3600 } }).then(data => data.ids),
   notes: () => request<{ notes: ApiNote[] }>("/catalog/notes").then(data => data.notes),
   // Las páginas de servidor que muestran cifras del catálogo se regeneran cada hora.

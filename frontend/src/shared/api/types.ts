@@ -51,6 +51,7 @@ export type PriceHistoryPoint = { date: string; minPrice: number; maxPrice: numb
 export type StorePriceHistoryPoint = { date: string; price: number; storeId: string; storeName: string; available: boolean };
 
 export type ProductDetailResult = {
+  affiliateLinks?: AffiliateLink[];
   product: ApiProduct;
   prices: ApiPrice[];
   minPrice: number;
@@ -58,6 +59,24 @@ export type ProductDetailResult = {
   history: PriceHistoryPoint[];
   /** Observaciones diarias sin agregar, para comparar cada tienda en el gráfico. */
   storeHistory?: StorePriceHistoryPoint[];
+};
+
+export type AffiliateLink = {
+  id: string;
+  name: string;
+  affiliateUrl: string;
+  productId: string | null;
+  manualPrice: number | null;
+  priceUpdatedAt: string | null;
+  category: "perfume" | "set" | "body mist";
+  active: boolean;
+};
+export type AffiliateMatch = {
+  id: string;
+  name: string;
+  status: "matched" | "ambiguous" | "unmatched";
+  productId: string | null;
+  candidates: Pick<ApiProduct, "id" | "name" | "brand" | "unit">[];
 };
 
 export type Comparison = {

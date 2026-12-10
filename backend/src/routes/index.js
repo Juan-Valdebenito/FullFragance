@@ -22,6 +22,7 @@ router.use("/analytics", analyticsRoutes);
 router.use("/reviews", reviewRoutes);
 router.use("/season", seasonRoutes);
 router.use("/health", healthRoutes);
+router.use("/affiliates/admin", require("./affiliateRoutes"));
 router.use("/", priceRoutes); // expone /api/products, /api/prices
 
 module.exports = router;

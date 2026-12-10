@@ -42,11 +42,9 @@ async function fetchProduct(id: string): Promise<ProductLoad> {
   }
 }
 
-// La caché de fetch de Next sólo guarda respuestas 200: cuando un perfume
-// sale del catálogo, el 404 del backend nunca reemplaza la ficha cacheada y
-// se seguiría sirviendo para siempre. La lista de ids vigentes sí se renueva
-// cada hora, así que con ella se detectan las fichas retiradas. Si no se pudo
-// obtener (cold start), no se descarta nada.
+// La lista de IDs vigentes permite detectar fichas retiradas y se renueva cada
+// hora. El detalle se consulta sin caché para reflejar ediciones de afiliados.
+// Si no se pudo obtener la lista (cold start), no se descarta nada.
 async function currentProductIds(): Promise<Set<string> | null> {
   try {
     return new Set(await api.catalogIds());
