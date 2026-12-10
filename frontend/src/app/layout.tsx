@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { SITE_INSTAGRAM, SITE_TIKTOK } from "@/shared/social";
 import { IBM_Plex_Sans, Josefin_Sans } from "next/font/google";
 import { OptionalSessionProvider } from "@/shared/auth/OptionalSessionProvider";
 import { ThemeProvider } from "@/shared/theme/ThemeContext";
@@ -86,7 +87,7 @@ const siteStructuredData = JSON.stringify([
       { "@type": "Person", name: "Juan Pablo Valdebenito" },
     ],
     address: { "@type": "PostalAddress", addressLocality: "Temuco", addressCountry: "CL" },
-    sameAs: ["https://www.instagram.com/fullfragance67/"],
+    sameAs: [SITE_INSTAGRAM.href, SITE_TIKTOK.href],
   },
   {
     "@context": "https://schema.org",

@@ -1,3 +1,4 @@
+import { SocialRibbon } from "./SocialRibbon";
 import { Brand } from "./Brand";
 import { HeaderNav } from "./HeaderNav";
 import { HeaderActions } from "./HeaderActions";
@@ -7,6 +8,8 @@ import styles from "./shared.module.css";
 
 export function Header({ active, search = true }: { active?: "catalog" | "test"; search?: boolean }) {
   return (
+    <>
+    <SocialRibbon />
     <header className={styles.topbar}>
       {/* Una sola grilla: en escritorio marca · buscador · cuenta y abajo las
           categorías; en móvil el buscador baja a su propia fila. */}
@@ -26,5 +29,6 @@ export function Header({ active, search = true }: { active?: "catalog" | "test";
         <HeaderNav active={active} />
       </div>
     </header>
+    </>
   );
 }

@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { SITE_INSTAGRAM } from "@/shared/social";
 import { Brand } from "./Brand";
 import { FooterPlatformLinks } from "./FooterPlatformLinks";
 import { AdBanner } from "./AdBanner";
@@ -31,7 +32,6 @@ const FOOTER_GUIDES = FOOTER_GUIDE_SLUGS
   .map(slug => GUIDES.find(guide => guide.slug === slug))
   .filter(guide => guide !== undefined);
 
-const SITE_INSTAGRAM = { handle: "fullfragance67", href: "https://www.instagram.com/fullfragance67/" };
 
 const STUDIO = { name: "Cosmo Software", href: "https://portafolioweb-inky.vercel.app/" };
 

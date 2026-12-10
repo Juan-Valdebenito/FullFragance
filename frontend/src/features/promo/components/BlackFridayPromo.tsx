@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
+import { SITE_INSTAGRAM } from "@/shared/social";
 import { Icon } from "@/shared/components/Icon";
 import styles from "./promo.module.css";
 
@@ -10,7 +11,6 @@ const STARTS_AT = Date.parse("2026-11-27T00:00:00-03:00");
 // Las tiendas extienden el evento hasta el domingo; el lunes la promo se retira sola.
 const ENDS_AT = Date.parse("2026-11-30T00:00:00-03:00");
 
-const INSTAGRAM_URL = "https://www.instagram.com/fullfragance67/";
 
 type Phase = "upcoming" | "live" | "over";
 // A medida que se acerca la fecha, el contador pasa de dorado (calm) a
@@ -105,7 +105,7 @@ export function BlackFridayCopy({ state }: { state: BlackFridayState }) {
         <Link className={styles.primary} href="/ofertas/black-friday">
           {live ? "Ver ofertas Black Friday" : "Ver ofertas de hoy"} <Icon name="arrow" size={18} />
         </Link>
-        <a className={styles.secondary} href={INSTAGRAM_URL} target="_blank" rel="noopener noreferrer">
+        <a className={styles.secondary} href={SITE_INSTAGRAM.href} target="_blank" rel="noopener noreferrer">
           <Icon name="instagram" size={18} /> Síguenos para las alertas
         </a>
       </div>
