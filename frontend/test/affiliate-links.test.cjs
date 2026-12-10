@@ -1,30 +1,66 @@
-/* eslint-disable @typescript-eslint/no-require-imports -- Compila el componente React para comprobar el HTML público. */
+/* eslint-disable @typescript-eslint/no-require-imports */
 const test = require("node:test");
 const assert = require("node:assert/strict");
 const path = require("node:path");
 const React = require("react");
 const { renderToStaticMarkup } = require("react-dom/server");
-const filename = path.resolve(__dirname, "../src/features/catalog/components/AffiliateLinks.tsx");
-const { AffiliateLinks } = require("./load-source.cjs")(filename);
+const { ProductDetail } = require("./load-source.cjs")(path.resolve(__dirname, "../src/features/catalog/components/ProductDetail.tsx"));
+const product = { id: "p1", name: "Perfume", brand: "Marca", unit: "100 ml" };
+const prices = [
+  { storeId: "silk-online", storeName: "Silk Perfumes", price: 20000, available: true },
+  { storeId: "ripley-online", storeName: "Ripley", price: 25000, available: true },
+  { storeId: "sold-out", storeName: "Agotada", price: 10000, available: false },
+];
 const link = { id: "1", name: "Perfume", affiliateUrl: "https://meli.la/AbC123", productId: "p1", manualPrice: null, priceUpdatedAt: null, category: "perfume", active: true };
-const render = links => renderToStaticMarkup(React.createElement(AffiliateLinks, { links }));
+const render = (affiliateLinks, compared = prices) => renderToStaticMarkup(React.createElement(ProductDetail, {
+  productId: product.id, initialResult: { product, prices: compared, history: [], affiliateLinks },
+}));
+const rows = html => html.match(/<ol[^>]*>(.*?)<\/ol>/)?.[1].match(/<li[^>]*>.*?<\/li>/g) ?? [];
+const meliRows = html => rows(html).filter(row => row.includes("Mercado Libre"));
 
-test("el botón conserva exactamente la URL, el destino y la declaración de afiliado", () => {
+function assertComparisonUnchanged(html) {
+  assert.match(html, /3 tiendas comparadas/);
+  assert.match(html, /en <strong>Silk Perfumes<\/strong>/);
+  assert.match(html, /ahorras hasta <strong>\$5\.000<\/strong>/);
+  assert.equal((html.match(/Más barato/g) ?? []).length, 1);
+  assert.doesNotMatch(meliRows(html).join(""), /Más barato|Sin stock/);
+  assert.doesNotMatch(html, /Enlace de afiliado|Podemos recibir|actualizado manualmente|Ver en Mercado Libre|Ver precio en Mercado Libre/);
+}
+
+test("Mercado Libre sin precio comparte la lista y queda al final con Ver precio", () => {
   const html = render([link]);
-  assert.match(html, /href="https:\/\/meli.la\/AbC123" target="_blank" rel="sponsored noopener noreferrer"/);
-  assert.match(html, /Ver en Mercado Libre/);
-  assert.match(html, /Ver precio en Mercado Libre/);
-  assert.match(html, /Enlace de afiliado/);
-  assert.doesNotMatch(html, /Mejor precio|Más barato|actualizado manualmente/);
+  assert.match(html, /Ofertas actuales en 4 tiendas/);
+  assert.equal(meliRows(html).length, 1);
+  assert.equal(rows(html).at(-1), meliRows(html)[0]);
+  assert.match(meliRows(html)[0], /<strong>Mercado Libre<\/strong>.*<small>Disponible online<\/small>.*<strong[^>]*>Ver precio<\/strong>.*>Ver <span aria-hidden="true">↗/);
+  assert.match(meliRows(html)[0], /href="https:\/\/meli.la\/AbC123" target="_blank" rel="sponsored noopener noreferrer"/);
+  assertComparisonUnchanged(html);
 });
-test("un precio manual muestra CLP, fecha y origen manual", () => {
-  const html = render([{ ...link, manualPrice: 19990, priceUpdatedAt: "2026-12-09T15:00:00.000Z" }]);
-  assert.match(html, /19\.990/);
-  assert.match(html, /Precio actualizado manualmente/);
-  assert.match(html, /dateTime="2026-12-09T15:00:00.000Z"/);
-  assert.doesNotMatch(html, /Ver precio en Mercado Libre/);
+
+test("precios manuales menores o mayores no alteran mejor precio ni ahorro", () => {
+  for (const manualPrice of [9990, 99990]) {
+    const html = render([{ ...link, manualPrice }]);
+    assert.match(html, /Ofertas actuales en 4 tiendas/);
+    assert.match(meliRows(html)[0], new RegExp(manualPrice === 9990 ? "9\\.990" : "99\\.990"));
+    assert.doesNotMatch(meliRows(html)[0], /Ver precio/);
+    assertComparisonUnchanged(html);
+  }
 });
-test("no muestra enlaces inactivos o sin asociar", () => {
-  assert.equal(render([]), "");
-  assert.equal(render([{ ...link, active: false }, { ...link, productId: null }]), "");
+
+test("enlaces inactivos o sin asociar no aparecen ni cuentan", () => {
+  const html = render([{ ...link, active: false }, { ...link, productId: null }]);
+  assert.match(html, /Ofertas actuales en 3 tiendas/);
+  assert.equal(meliRows(html).length, 0);
+});
+
+test("sin tiendas comparadas el afiliado no se convierte en mejor precio", () => {
+  const html = render([{ ...link, manualPrice: 9990 }], []);
+  assert.equal(meliRows(html).length, 1);
+  assert.doesNotMatch(html, /Mejor precio hoy|Más barato|tiendas comparadas|ahorras hasta/);
+});
+
+test("los enlaces sin precio quedan después de todos los precios manuales", () => {
+  const html = render([link, { ...link, id: "2", manualPrice: 19990 }]);
+  assert.match(html, /Ofertas actuales en 5 tiendas/);
+  assert.match(rows(html).at(-1), />Ver precio<\/strong>/);
 });

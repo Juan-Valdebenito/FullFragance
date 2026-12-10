@@ -10,7 +10,6 @@ import { useImageFallback } from "@/shared/hooks/useImageFallback";
 import { readCatalogReturn } from "@/shared/navigation/catalogReturn";
 import { isCollaboratorStore } from "../domain/stores";
 import { FavoriteButton } from "./FavoriteButton";
-import { AffiliateLinks } from "./AffiliateLinks";
 import { OutboundLink } from "@/shared/analytics/OutboundLink";
 import styles from "./ProductDetail.module.css";
 
@@ -270,6 +269,29 @@ export function ProductDetail({ productId, backHref: backHrefProp, initialResult
   }
 
   const fullName = `${product.brand} ${product.name}`;
+  // Los afiliados comparten la fila, pero nunca participan del comparador:
+  // su precio manual puede estar desactualizado.
+  const displayedOffers = [
+    ...offers.map(price => ({
+      ...price,
+      key: `store-${price.storeId}-${price.storeName}`,
+      isBest: price === best,
+      affiliate: false,
+      href: storeUrl(price, fullName),
+    })),
+    ...(result?.affiliateLinks ?? [])
+      .filter(link => link.active && link.productId)
+      .map(link => ({
+        key: `affiliate-${link.id}`,
+        storeId: "mercadolibre",
+        storeName: "Mercado Libre",
+        price: link.manualPrice,
+        available: true,
+        isBest: false,
+        affiliate: true,
+        href: link.affiliateUrl,
+      })),
+  ].sort((a, b) => Number(a.price === null) - Number(b.price === null));
   // Sólo datos reales: la descripción viene del perfil o de la tienda, y las
   // notas deducidas del nombre (notesInferred) no se presentan como hechos.
   const description = product.description?.trim() || null;
@@ -367,16 +389,16 @@ export function ProductDetail({ productId, backHref: backHrefProp, initialResult
 
         <section className={styles.offers} aria-labelledby="offers-title">
           <h2 id="offers-title">
-            {offers.length === 1 ? "Oferta actual" : `Ofertas actuales en ${offers.length} tiendas`}
+            {displayedOffers.length === 1 ? "Oferta actual" : `Ofertas actuales en ${displayedOffers.length} tiendas`}
           </h2>
-          {offers.length ? (
+          {displayedOffers.length ? (
             <ol className={styles.offerList}>
-              {offers.map(price => {
-                const available = isAvailable(price);
-                const isBest = price === best;
+              {displayedOffers.map(price => {
+                const available = price.available !== false;
+                const isBest = price.isBest;
                 return (
                   <li
-                    key={`${price.storeId}-${price.storeName}`}
+                    key={price.key}
                     className={`${styles.offerRow} ${isBest ? styles.offerBest : ""} ${available ? "" : styles.offerSoldOut}`}
                   >
                     <span className={styles.offerStore}>
@@ -386,8 +408,8 @@ export function ProductDetail({ productId, backHref: backHrefProp, initialResult
                       </span>
                       <small>{isBest ? "Más barato" : available ? "Disponible online" : "Sin stock"}</small>
                     </span>
-                    <strong className={styles.offerPrice}>{money.format(price.price)}</strong>
-                    <OutboundLink store={price.storeId} productId={product.id} page="comparison" href={storeUrl(price, fullName)} target="_blank" rel="noopener noreferrer" aria-label={`Ver ${product.name} en ${price.storeName}`}>
+                    <strong className={styles.offerPrice}>{price.price === null ? "Ver precio" : money.format(price.price)}</strong>
+                    <OutboundLink store={price.storeId} productId={product.id} page={price.affiliate ? "detail" : "comparison"} href={price.href} target="_blank" rel={price.affiliate ? "sponsored noopener noreferrer" : "noopener noreferrer"} aria-label={`Ver ${product.name} en ${price.storeName}`}>
                       Ver <span aria-hidden="true">↗</span>
                     </OutboundLink>
                   </li>
@@ -402,7 +424,6 @@ export function ProductDetail({ productId, backHref: backHrefProp, initialResult
               <Icon name="search" size={14} /> Verificamos que es el mismo perfume, formato y concentración en cada tienda.
             </p>
           )}
-          <AffiliateLinks links={result?.affiliateLinks} productId={product.id} />
         </section>
       </section>
 

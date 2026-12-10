@@ -197,19 +197,6 @@
   transition: background var(--transition);
 }
 
-.affiliatePanel {
-  margin-top: 24px;
-  padding: 20px;
-  border: 1px solid var(--border-subtle);
-  border-radius: 12px;
-  background: var(--surface-lowest);
-}
-.affiliatePanel h2 { margin: 0; }
-.affiliatePanel small { color: var(--on-surface-muted); }
-.affiliateLink { margin: 16px 0; }
-.affiliateLink p { margin: 0 0 12px; }
-.affiliateLink .buyButton { display: inline-flex; }
-
 .buyButton:hover {
   background: var(--gold-dark);
 }

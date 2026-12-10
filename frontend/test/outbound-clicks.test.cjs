@@ -71,21 +71,26 @@ test("respeta Do Not Track", t => {
 test("afiliados envían mercadolibre con el perfume visible y la URL literal", async t => {
   const calls = [];
   setup(t, (_url, body) => { calls.push(body); return true; });
-  const { AffiliateLinks } = loadSource(path.resolve(__dirname, "../src/features/catalog/components/AffiliateLinks.tsx"));
   const url = "https://meli.la/AbC123?foo=Bar";
-  const root = AffiliateLinks({ productId: "canonical-1", links: [{ id: "1", active: true, productId: "alias-1", affiliateUrl: url, manualPrice: null }] });
-  function findLink(node) {
-    if (!node || typeof node !== "object") return null;
-    if (typeof node.type === "function" && node.type.name === "OutboundLink") return node.type(node.props);
-    for (const child of [node.props?.children].flat(Infinity)) {
-      const found = findLink(child);
-      if (found) return found;
-    }
-    return null;
-  }
-  const link = findLink(root);
+  let link;
+  const cache = new Map([[path.resolve(__dirname, "../src/shared/analytics/OutboundLink.tsx"), { exports: {
+    OutboundLink: props => {
+      const anchor = OutboundLink(props);
+      if (props.store === "mercadolibre") link = anchor;
+      return anchor;
+    },
+  } }]]);
+  const { ProductDetail } = loadSource(path.resolve(__dirname, "../src/features/catalog/components/ProductDetail.tsx"), cache);
+  const React = require("react");
+  const { renderToStaticMarkup } = require("react-dom/server");
+  renderToStaticMarkup(React.createElement(ProductDetail, { productId: "canonical-1", initialResult: {
+    product: { id: "canonical-1", name: "Perfume", brand: "Marca", unit: "100 ml" },
+    prices: [], history: [],
+    affiliateLinks: [{ id: "1", active: true, productId: "alias-1", affiliateUrl: url, manualPrice: null }],
+  } }));
   assert.equal(link.props.href, url);
   assert.equal(link.props.rel, "sponsored noopener noreferrer");
+  assert.equal(link.props.target, "_blank");
   link.props.onClick();
   assert.deepEqual(JSON.parse(await calls[0].text()), { store: "mercadolibre", productId: "canonical-1", page: "detail" });
 });
