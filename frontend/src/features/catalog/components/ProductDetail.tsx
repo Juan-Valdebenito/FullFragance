@@ -225,7 +225,6 @@ export function ProductDetail({ productId, backHref: backHrefProp, initialResult
   const [similar, setSimilar] = useState<Comparison[]>([]);
 
   const loadProduct = useCallback(() => {
-    setError("");
     return api.productPrices(productId)
       .then(setResult)
       .catch(reason => setError(reason instanceof ApiError ? reason.message : "No se pudo cargar el perfume."));
@@ -260,7 +259,7 @@ export function ProductDetail({ productId, backHref: backHrefProp, initialResult
         {error ? (
           <>
             <p>{error}</p>
-            <div className={styles.stateActions}><button type="button" onClick={() => void loadProduct()}>Reintentar</button><Link href={backHref}>Volver al catálogo</Link></div>
+            <div className={styles.stateActions}><button type="button" onClick={() => { setError(""); void loadProduct(); }}>Reintentar</button><Link href={backHref}>Volver al catálogo</Link></div>
           </>
         ) : (
           <p aria-busy="true">Cargando perfume…</p>

@@ -1,5 +1,5 @@
 "use client";
-import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
+import { createContext, useCallback, useContext, useMemo, useState, useSyncExternalStore } from "react";
 import { api, session } from "@/shared/api/client";
 import type { User } from "@/shared/api/types";
 import { getGuestFavorites, toggleGuestFavorite } from "@/shared/favorites/guestFavorites";
@@ -17,18 +17,20 @@ type SessionValue = {
 };
 
 const SessionContext = createContext<SessionValue | null>(null);
+const noSubscription = () => () => {};
+const clientSnapshot = () => true;
+const serverSnapshot = () => false;
 
 export function SessionProvider({ initialUser, children }: { initialUser: User | null; children: React.ReactNode }) {
   const [user, setUser] = useState<User | null>(initialUser);
-  const [guestFavorites, setGuestFavorites] = useState<string[]>([]);
+  const [guestFavorites, setGuestFavorites] = useState<string[] | null>(null);
 
   // Se lee después de montar (no en el render del servidor) para no romper
   // la hidratación: localStorage no existe en el servidor.
-  useEffect(() => {
-    if (!user) setGuestFavorites(getGuestFavorites());
-  }, [user]);
+  const hydrated = useSyncExternalStore(noSubscription, clientSnapshot, serverSnapshot);
+  const storedFavorites = useMemo(() => guestFavorites ?? (hydrated && !user ? getGuestFavorites() : []), [guestFavorites, hydrated, user]);
 
-  const favorites = user?.favorites ?? guestFavorites;
+  const favorites = user?.favorites ?? storedFavorites;
 
   const refreshUser = useCallback(async () => {
     if (!session.hasToken()) {

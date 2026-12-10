@@ -8,23 +8,28 @@ import { ProductCard } from "./ProductCard";
 import { toProduct } from "./CatalogExplorer";
 import styles from "./catalog.module.css";
 
+const noFavorites: string[] = [];
+
 export function FavoritesCatalog({ className }: { className?: string }) {
   const session = useOptionalSession();
   // Funciona con o sin cuenta: sin cuenta, favorites viene de este navegador.
-  const favorites = session?.favorites ?? [];
-  const [items, setItems] = useState<Comparison[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState("");
+  const favorites = session?.favorites ?? noFavorites;
+  const [loaded, setLoaded] = useState<{ favorites: string[]; items: Comparison[]; error: string } | null>(null);
+  const loading = favorites.length > 0 && loaded?.favorites !== favorites;
+  const items = loaded?.favorites === favorites ? loaded.items : [];
+  const error = loaded?.favorites === favorites ? loaded.error : "";
 
   useEffect(() => {
     // Sin favoritos no hay nada que pedir; el render lo resuelve.
-    if (!favorites.length) { setLoading(false); return; }
+    if (!favorites.length) return;
+    let active = true;
     // Sólo se piden los perfumes guardados, no el catálogo completo.
-    setLoading(true);
     api.comparisonsByIds(favorites)
-      .then(setItems)
-      .catch(reason => setError(reason instanceof ApiError ? reason.message : "No se pudieron cargar tus favoritos."))
-      .finally(() => setLoading(false));
+      .then(items => { if (active) setLoaded({ favorites, items, error: "" }); })
+      .catch(reason => {
+        if (active) setLoaded({ favorites, items: [], error: reason instanceof ApiError ? reason.message : "No se pudieron cargar tus favoritos." });
+      });
+    return () => { active = false; };
   }, [favorites]);
 
   if (loading && favorites.length) return <p className={styles.empty}>Cargando tus favoritos…</p>;
