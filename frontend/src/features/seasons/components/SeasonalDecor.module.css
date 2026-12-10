@@ -1,11 +1,11 @@
 /* ---------- Guirnalda ---------- */
 
-/* El adorno de las puntas (muérdago) cuelga bajo la tira y queda sobre el
-   header pegajoso (z-index 30) sin bloquear clics. */
+/* Los adornos quedan dentro de la guirnalda, sin cubrir la cinta social. */
 .garland {
   position: relative;
   z-index: 31;
   pointer-events: none;
+  overflow: hidden;
 }
 
 .strip {

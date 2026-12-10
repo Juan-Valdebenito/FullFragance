@@ -80,7 +80,9 @@
 .cornerLeft,
 .cornerRight {
   position: absolute;
-  top: calc(100% - 6px);
+  top: 0;
+  width: 24px;
+  height: 36px;
   pointer-events: none;
   filter: drop-shadow(0 4px 6px rgb(0 0 0 / .2));
 }
