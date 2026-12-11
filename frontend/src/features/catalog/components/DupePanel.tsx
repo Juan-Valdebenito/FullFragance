@@ -1,10 +1,10 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useMemo } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { api, productImageCandidates } from "@/shared/api/client";
-import type { ApiProduct, DupeItem, DupeResult } from "@/shared/api/types";
+import { productImageCandidates } from "@/shared/api/client";
+import type { DupeItem, DupeResult } from "@/shared/api/types";
 import { BrandIcon } from "@/shared/components/BrandIcon";
 import { Icon } from "@/shared/components/Icon";
 import { useImageFallback } from "@/shared/hooks/useImageFallback";
@@ -24,8 +24,8 @@ function noteTone(family = "") {
   return "Fresh";
 }
 
-function Item({ item, inspiration, product }: { item: DupeItem; inspiration: boolean; product?: ApiProduct }) {
-  const candidates = useMemo(() => product ? productImageCandidates(product) : [], [product]);
+function Item({ item, inspiration }: { item: DupeItem; inspiration: boolean }) {
+  const candidates = useMemo(() => productImageCandidates(item.product), [item.product]);
   const { image, markFailed } = useImageFallback(candidates);
   return <li className={styles.item}>
     <Link href={`/perfumes/${encodeURIComponent(item.product.id)}`} className={`${catalog.card} ${styles.card} ${inspiration ? styles.inspiration : ""}`}>
@@ -54,17 +54,9 @@ function Item({ item, inspiration, product }: { item: DupeItem; inspiration: boo
 }
 
 export function DupePanel({ data }: { data?: DupeResult | null }) {
-  const ids = [...(data?.inspirations ?? []), ...(data?.alternatives ?? [])].map(item => item.product.id).join(",");
-  const [products, setProducts] = useState<ApiProduct[]>([]);
-  useEffect(() => {
-    if (!ids) return;
-    let active = true;
-    api.comparisonsByIds(ids.split(",")).then(items => { if (active) setProducts(items.map(item => item.product)); }).catch(() => { if (active) setProducts([]); });
-    return () => { active = false; };
-  }, [ids]);
   if (!data || !(data.inspirations.length || data.alternatives.length)) return null;
   const sorted = (items: DupeItem[]) => [...items].sort((a, b) => (a.minPrice ?? Infinity) - (b.minPrice ?? Infinity));
-  const renderItems = (items: DupeItem[], inspiration: boolean) => <ul className={`${styles.list} ${inspiration ? styles.wideList : ""}`}>{sorted(items).map(item => <Item key={item.id} item={item} inspiration={inspiration} product={products.find(product => product.id === item.product.id)} />)}</ul>;
+  const renderItems = (items: DupeItem[], inspiration: boolean) => <ul className={`${styles.list} ${inspiration ? styles.wideList : ""}`}>{sorted(items).map(item => <Item key={item.id} item={item} inspiration={inspiration} />)}</ul>;
   return <section className={styles.panel} aria-labelledby="dupes-title">
     <h2 id="dupes-title">{data.alternatives.length ? "Alternativas inspiradas en este perfume" : "La inspiración de este perfume"}</h2>
     {data.inspirations.length > 0 && renderItems(data.inspirations, true)}

@@ -7,7 +7,7 @@ const { renderToStaticMarkup } = require("react-dom/server");
 const load = require("./load-source.cjs");
 const { DupePanel } = load(path.resolve(__dirname, "../src/features/catalog/components/DupePanel.tsx"));
 const { ProductDetail } = load(path.resolve(__dirname, "../src/features/catalog/components/ProductDetail.tsx"));
-const product = { id: "dupe", name: "Alternativa", brand: "Lattafa", unit: "100 ml" };
+const product = { id: "dupe", name: "Alternativa", brand: "Lattafa", unit: "100 ml", imageUrl: "https://example.com/dupe.jpg" };
 const item = { id: "pair", product, source: "tienda", verified: false, sharedNotes: [{ id: "n1", name: "Bergamota" }], minPrice: 20000, stores: 2, savings: 80000 };
 const render = data => renderToStaticMarkup(React.createElement(DupePanel, { data }));
 test("sin relaciones no renderiza nada", () => {
@@ -17,7 +17,7 @@ test("sin relaciones no renderiza nada", () => {
 test("original muestra notas, precio, ahorro en CLP y enlace interno accesible", () => {
   const html = render({ inspirations: [], alternatives: [item] });
   for (const text of [/Alternativas inspiradas en este perfume/, /1 nota en común/, /Nota en común: Bergamota/, /Dato de la tienda/, /Desde \$20\.000<\/strong><span>en 2 tiendas/, /ahorras hasta <b>\$80\.000<\/b> frente al original/, /href="\/perfumes\/dupe"/, /no son equivalencias oficiales/]) assert.match(html, text);
-  assert.doesNotMatch(html, /%|muy similar|similitud estimada/i);
+  assert.doesNotMatch(html.replace(/<[^>]*>/g, ""), /%|muy similar|similitud estimada/i);
 });
 test("dupe muestra original verificado; sin precio nunca imprime cero", () => {
   const html = render({ inspirations: [{ ...item, product: { ...product, id: "original", name: "Original" }, verified: true, minPrice: null, savings: null, sharedNotes: [] }], alternatives: [] });
@@ -33,5 +33,6 @@ test("ProductDetail incluye dupes en el HTML inicial", () => {
   } }));
   assert.match(html, /Alternativas inspiradas en este perfume/);
   assert.match(html, /Bergamota/);
+  assert.match(html, /<img[^>]+src="https:\/\/example\.com\/dupe\.jpg"/);
   assert.match(html, /Desde \$20\.000<\/strong><span>en 2 tiendas/);
 });

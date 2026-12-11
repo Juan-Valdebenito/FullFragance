@@ -26,6 +26,7 @@ async function forProduct(productId) {
   const ids = [...new Set(pairs.flatMap(({ original, dupe }) => [original.id, dupe.id]))];
   const comparisons = ids.length ? await comparisonsByIds(ids) : [];
   const prices = new Map(comparisons.map(item => [item.product.id, currentPrice(item)]));
+  const catalogProducts = new Map(comparisons.map(item => [item.product.id, item.product]));
   const result = { productId: product.id, inspirations: [], alternatives: [] };
   const seen = new Set();
   for (const { row, original, dupe } of pairs) {
@@ -40,9 +41,11 @@ async function forProduct(productId) {
     const originalPrice = prices.get(original.id) || { minPrice: null, stores: 0 };
     const isOriginal = original.id === product.id;
     const target = isOriginal ? dupe : original;
+    const catalogProduct = catalogProducts.get(target.id);
     const price = isOriginal ? dupePrice : originalPrice;
     const savings = originalPrice.minPrice ? Math.max(0, originalPrice.minPrice - dupePrice.minPrice) : null;
-    const item = { id: row.id, product: { id: target.id, name: target.name, brand: target.brand, unit: target.unit },
+    const item = { id: row.id, product: { id: target.id, name: target.name, brand: target.brand, unit: target.unit,
+      imageUrl: catalogProduct?.imageUrl ?? null, imageUrls: catalogProduct?.imageUrls ?? [] },
       source: row.verified ? "verificado" : "tienda", verified: row.verified,
       sharedNotes: sharedNotes(original, dupe, notes), ...price, savings };
     result[isOriginal ? "alternatives" : "inspirations"].push(item);

@@ -8,8 +8,8 @@ db.query = async (sql, values = []) => {
   if (sql.includes("FROM app_metadata WHERE starts_with")) return { rows: [...metadata].filter(([key]) => key.startsWith(values[0])).map(([key, value]) => ({ key, value })) };
   return { rows: [] };
 };
-const original = { id: "original", aliases: ["old-original"], name: "Original", brand: "Marca", notes: ["n1", "n2"], notesInferred: false };
-const dupe = { id: "dupe", aliases: ["old-dupe"], name: "Dupe", brand: "Lattafa", notes: ["n1", "n3"], notesInferred: false };
+const original = { id: "original", aliases: ["old-original"], name: "Original", brand: "Marca", imageUrl: "https://example.com/original.jpg", notes: ["n1", "n2"], notesInferred: false };
+const dupe = { id: "dupe", aliases: ["old-dupe"], name: "Dupe", brand: "Lattafa", imageUrl: "https://example.com/dupe.jpg", imageUrls: ["https://example.com/dupe.jpg", "https://example.com/otro.jpg"], notes: ["n1", "n3"], notesInferred: false };
 const notes = [{ id: "n1", name: "Bergamota" }, { id: "n2", name: "Rosa" }];
 const catalog = require("../src/models/catalogRepository");
 catalog.getProducts = async () => [original, dupe];
@@ -69,12 +69,16 @@ test("lectura recíproca por aliases, sin inferidas, desactivación inmediata y 
     const data = await result.json();
     assert.equal(data.productId, "original");
     assert.equal(data.alternatives[0].product.id, "dupe");
+    assert.equal(data.alternatives[0].product.imageUrl, dupe.imageUrl);
+    assert.deepEqual(data.alternatives[0].product.imageUrls, dupe.imageUrls);
     assert.equal(data.alternatives[0].minPrice, 20000);
     assert.equal(data.alternatives[0].stores, 1);
     assert.equal(data.alternatives[0].savings, 80000);
     assert.deepEqual(data.alternatives[0].sharedNotes, [notes[0]]);
     const inverse = await service.forProduct("old-dupe");
     assert.equal(inverse.inspirations[0].product.id, "original");
+    assert.equal(inverse.inspirations[0].product.imageUrl, original.imageUrl);
+    assert.deepEqual(inverse.inspirations[0].product.imageUrls, []);
     dupe.notesInferred = true;
     assert.deepEqual((await service.forProduct("dupe")).inspirations[0].sharedNotes, []);
     dupe.notesInferred = false;

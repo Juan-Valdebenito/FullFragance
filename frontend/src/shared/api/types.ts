@@ -74,7 +74,7 @@ export type DupeRelation = {
 };
 export type DupeItem = {
   id: string;
-  product: Pick<ApiProduct, "id" | "name" | "brand" | "unit">;
+  product: Pick<ApiProduct, "id" | "name" | "brand" | "unit" | "imageUrl" | "imageUrls">;
   source: "tienda" | "verificado";
   verified: boolean;
   sharedNotes: ApiNote[];
