@@ -15,8 +15,8 @@ import styles from "./ProductDetail.module.css";
 import { DupePanel } from "./DupePanel";
 
 const money = new Intl.NumberFormat("es-CL", { style: "currency", currency: "CLP", maximumFractionDigits: 0 });
-const shortDate = new Intl.DateTimeFormat("es-CL", { day: "2-digit", month: "short" });
 const detailDate = new Intl.DateTimeFormat("es-CL", { day: "numeric", month: "long", year: "numeric" });
+const shortDate = new Intl.DateTimeFormat("es-CL", { day: "2-digit", month: "short" });
 const stores: Record<string, string> = {
   Sephora: "https://www.sephora.cl",
   Falabella: "https://www.falabella.com/falabella-cl",
@@ -114,7 +114,7 @@ function PriceHistory({ history, storeHistory = [], prices = [] }: { history: Pr
   const visible = observations.filter(point => (!from || point.date >= from) && (!until || point.date <= until));
   const dates = [...new Set(visible.map(point => point.date))].sort();
   const width = 900;
-  const height = 300;
+  const height = 220;
   const padding = { top: 18, right: 24, bottom: 48, left: 82 };
   const visiblePrices = visible.map(point => point.price);
   if (!visiblePrices.length) {
@@ -146,8 +146,8 @@ function PriceHistory({ history, storeHistory = [], prices = [] }: { history: Pr
   const baseline = height - padding.bottom;
   const labelEvery = Math.max(1, Math.ceil(dates.length / 12));
 
-  return (
-    <section className={styles.historyPanel} aria-labelledby="history-title">
+  const chart = (
+    <>
       <div className={styles.historyHeading}>
         <div>
           <h2 id="history-title">Precio histórico por tienda</h2>
@@ -199,6 +199,21 @@ function PriceHistory({ history, storeHistory = [], prices = [] }: { history: Pr
         <summary>Ver datos del gráfico en tabla</summary>
         <div><table><caption>Precios registrados por fecha y tienda</caption><thead><tr><th>Fecha</th><th>Tienda</th><th>Precio</th><th>Tipo</th></tr></thead><tbody>{visible.map(point => <tr key={`${point.storeId}-${point.date}-${point.isCurrent ? "current" : "history"}`}><td>{dateLabel(point.date)}</td><td>{point.storeName}</td><td>{money.format(point.price)}</td><td>{point.isCurrent ? "Precio actual" : "Historial"}</td></tr>)}</tbody></table></div>
       </details>
+    </>
+  );
+
+  return (
+    <section className={styles.historyPanel} aria-label="Historial de precios">
+      {allDates.length < 3 ? (
+        <>
+          <h2>Precio histórico por tienda</h2>
+          <p className={styles.historyEmpty}>{allDates.length} {allDates.length === 1 ? "fecha registrada" : "fechas registradas"} · precios desde {money.format(Math.min(...observations.map(point => point.price)))}.</p>
+          <details className={styles.historyData}>
+            <summary>Ver gráfico y datos</summary>
+            {chart}
+          </details>
+        </>
+      ) : chart}
     </section>
   );
 }
@@ -305,19 +320,6 @@ export function ProductDetail({ productId, backHref: backHrefProp, initialResult
   ].filter(fact => fact.value);
   const volume = volumeInMl(product.unit, product.isSet);
   const latestHistory = result?.history.at(-1);
-  const purchaseFacts = [
-    { label: "Precio por ml", value: best && volume ? `${money.format(best.price / volume)} / ml` : null },
-    { label: "Disponibilidad", value: offers.length ? `${buyable.length} de ${offers.length} tiendas` : "Sin ofertas" },
-    { label: "Ahorro posible", value: savings > 0 ? money.format(savings) : hasComparison ? "Mismo precio" : null },
-    { label: "Última revisión", value: latestHistory ? detailDate.format(new Date(`${latestHistory.date}T12:00:00`)) : null },
-  ].filter(fact => fact.value);
-  const purchaseMessage = !best
-    ? "No hay stock disponible por ahora. Puedes guardar el perfume y volver a revisar más adelante."
-    : savings > 0
-      ? `La oferta de ${best.storeName} permite ahorrar ${money.format(savings)} frente a la alternativa disponible más cara.`
-      : hasComparison
-        ? "Las tiendas disponibles tienen el mismo precio. Conviene elegir según despacho, retiro y condiciones de cada tienda."
-        : "Solo encontramos una tienda con esta presentación. Revisa el historial antes de comprar para tener una referencia del precio.";
 
   return (
     <main className={`container ${styles.main}`}>
@@ -354,6 +356,7 @@ export function ProductDetail({ productId, backHref: backHrefProp, initialResult
                 {isCollaboratorStore(best.storeId) && <span className={styles.collaboratorBadge}>Tienda colaboradora</span>}
                 {savings > 0 && <> · ahorras hasta <strong>{money.format(savings)}</strong></>}
               </p>
+              <p className={styles.bestMeta}>Disponible en {buyable.length} de {offers.length} tiendas{volume ? ` · ${money.format(best.price / volume)} / ml` : ""}{latestHistory ? ` · Última revisión: ${detailDate.format(new Date(`${latestHistory.date}T12:00:00`))}` : ""}</p>
               <div className={styles.bestActions}>
                 <OutboundLink store={best.storeId} productId={product.id} page="detail" className={styles.buyButton} href={storeUrl(best, fullName)} target="_blank" rel="noopener noreferrer">
                   Ir a {best.storeName} <span aria-hidden="true">↗</span>
@@ -365,6 +368,7 @@ export function ProductDetail({ productId, backHref: backHrefProp, initialResult
             <div className={styles.bestBox}>
               <div className={styles.bestTop}><span>Sin stock por ahora</span></div>
               <p className={styles.bestStore}>Ninguna tienda lo tiene disponible hoy. Guárdalo para revisarlo más tarde.</p>
+              <p className={styles.bestMeta}>Disponible en {buyable.length} de {offers.length} tiendas</p>
               <div className={styles.bestActions}>
                 <FavoriteButton productId={product.id} aliases={product.aliases} large />
               </div>
@@ -428,6 +432,40 @@ export function ProductDetail({ productId, backHref: backHrefProp, initialResult
         </section>
       </section>
 
+      <section className={styles.details} aria-labelledby="about-title">
+        <h2 id="about-title">Sobre este perfume</h2>
+        <div className={styles.about}>
+          <div className={styles.aboutText}>
+            {description && <p>{description}</p>}
+            {facts.length > 0 && (
+              <dl className={styles.facts}>
+                {facts.map(fact => <div key={fact.label}><dt>{fact.label}</dt><dd>{fact.value}</dd></div>)}
+              </dl>
+            )}
+          </div>
+          {notes.length > 0 && (
+            <div className={styles.aboutNotes}>
+              <h3>Notas olfativas</h3>
+              <div className={styles.notesGrid}>
+                {notes.map(note => (
+                  <article key={note.id} className={`${styles.noteBadge} ${styles[`note${noteToneFor(note.family)}`]}`}>
+                    <span className={styles.noteIcon} aria-hidden="true"><Icon name={noteIconFor(note.family)} size={20} /></span>
+                    <div>
+                      <strong>{note.name}</strong>
+                      <small>{note.family}</small>
+                      {note.description && <p>{note.description}</p>}
+                    </div>
+                  </article>
+                ))}
+              </div>
+            </div>
+          )}
+        </div>
+      </section>
+
+      <DupePanel data={result?.dupes} />
+      <PriceHistory history={result?.history ?? []} storeHistory={result?.storeHistory} prices={result?.prices ?? []} />
+
       {!hasComparison && similar.length > 0 && (
         <section className={styles.similarPanel} aria-labelledby="similar-title">
           <h2 id="similar-title">Otras versiones que sí se pueden comparar</h2>
@@ -444,47 +482,6 @@ export function ProductDetail({ productId, backHref: backHrefProp, initialResult
         </section>
       )}
 
-      <DupePanel data={result?.dupes} />
-      <PriceHistory history={result?.history ?? []} storeHistory={result?.storeHistory} prices={result?.prices ?? []} />
-
-      {/* Información editorial del perfume, después de la decisión de compra. */}
-      <section className={styles.details}>
-        <div className={styles.about}>
-          <h2>Acerca de este perfume</h2>
-          {facts.length > 0 && (
-            <dl className={styles.facts}>
-              {facts.map(fact => <div key={fact.label}><dt>{fact.label}</dt><dd>{fact.value}</dd></div>)}
-            </dl>
-          )}
-          {description && <p>{description}</p>}
-
-          <section className={styles.purchaseSummary} aria-labelledby="purchase-summary-title">
-            <h3 id="purchase-summary-title">Resumen de compra</h3>
-            <dl>
-              {purchaseFacts.map(fact => <div key={fact.label}><dt>{fact.label}</dt><dd>{fact.value}</dd></div>)}
-            </dl>
-            <p>{purchaseMessage}</p>
-          </section>
-
-          {notes.length > 0 && (
-            <>
-              <h3>Notas olfativas</h3>
-              <div className={styles.notesGrid}>
-                {notes.map(note => (
-                  <article key={note.id} className={`${styles.noteBadge} ${styles[`note${noteToneFor(note.family)}`]}`}>
-                    <span className={styles.noteIcon} aria-hidden="true"><Icon name={noteIconFor(note.family)} size={20} /></span>
-                    <div>
-                      <strong>{note.name}</strong>
-                      <small>{note.family}</small>
-                      {note.description && <p>{note.description}</p>}
-                    </div>
-                  </article>
-                ))}
-              </div>
-            </>
-          )}
-        </div>
-      </section>
     </main>
   );
 }

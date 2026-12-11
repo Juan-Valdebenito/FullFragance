@@ -407,16 +407,20 @@
 
 /* Ambas columnas pueden encogerse sin desbordar la pantalla. */
 .about {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 24px;
   width: 100%;
+  margin-top: 16px;
 }
 
-.about h2 {
+.details > h2 {
   font-family: var(--font-display);
   font-size: 1.5rem;
   font-weight: 700;
 }
 
-.about > p {
+.aboutText > p {
   max-width: 65ch;
   margin-top: 10px;
   color: var(--on-surface-muted);
@@ -425,7 +429,7 @@
 
 .facts {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 10px;
   margin-top: 14px;
 }
@@ -450,7 +454,7 @@
 }
 
 .about h3 {
-  margin-top: 24px;
+  margin-top: 0;
   font-size: 1.05rem;
   font-weight: 600;
 }
@@ -894,3 +898,6 @@
   .historyReadout { align-items: flex-start; flex-direction: column; }
   .historyValues { justify-content: flex-start; }
 }
+
+.bestMeta { margin-top: 10px; color: var(--on-surface-muted); font-size: .85rem; }
+@media (max-width: 900px) { .about { grid-template-columns: minmax(0, 1fr); } }

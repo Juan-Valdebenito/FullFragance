@@ -216,6 +216,11 @@ export default async function PerfumePage({
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: structuredData(id, data) }} />
       )}
       <Header active="catalog" />
+      <AdSidebarLayout left={false} right={monetizable}>
+        {/* Con datos del servidor la ficha llega completa en el HTML (SEO);
+            si el backend no respondió, el componente reintenta en el navegador. */}
+        <ProductDetail key={id} productId={id} backHref={backHref} initialResult={data} />
+      </AdSidebarLayout>
       {monetizable && (
         <section className="container" style={{ paddingTop: "18px" }} aria-label="Publicidad">
           <AdBanner
@@ -224,11 +229,6 @@ export default async function PerfumePage({
           />
         </section>
       )}
-      <AdSidebarLayout left={false} right={monetizable}>
-        {/* Con datos del servidor la ficha llega completa en el HTML (SEO);
-            si el backend no respondió, el componente reintenta en el navegador. */}
-        <ProductDetail key={id} productId={id} backHref={backHref} initialResult={data} />
-      </AdSidebarLayout>
       <Footer compact={!monetizable} />
     </>
   );
