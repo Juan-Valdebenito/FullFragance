@@ -13,6 +13,7 @@ const imageController = require("./controllers/imageController");
 const { isProduction, trustProxy } = require("./config/env");
 const { createRateLimiter, authKey } = require("./middleware/rateLimit");
 const { securityHeaders, corsOptions } = require("./middleware/security");
+const { verifyPending } = require("./services/loginSecurity");
 
 const app = express();
 
@@ -42,6 +43,14 @@ const analyticsLimiter = createRateLimiter({ windowMs: 60 * 1000, max: 60 });
 
 app.use("/api", apiLimiter);
 app.use("/api/auth/login", loginIpLimiter, loginLimiter);
+app.use("/api/auth/totp", loginIpLimiter, createRateLimiter({
+  windowMs: 15 * 60 * 1000, max: 5,
+  keyGenerator(req) {
+    let email = "";
+    try { email = verifyPending(req.body?.pendingToken).email; } catch { /* Invalid challenges share an IP bucket. */ }
+    return `${req.ip || "unknown"}:${email}`;
+  },
+}));
 app.use("/api/auth/google", googleLimiter);
 app.use("/api/auth/register", registrationLimiter);
 app.use(["/api/analytics/page-view", "/api/analytics/outbound-click"], analyticsLimiter);

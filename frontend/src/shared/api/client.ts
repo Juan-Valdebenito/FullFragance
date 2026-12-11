@@ -16,7 +16,9 @@ export function apiUrl() {
 }
 const TOKEN_KEY = "fullfragrance_token";
 type RequestOptions = RequestInit & { authenticated?: boolean };
-export class ApiError extends Error { constructor(message: string, public status: number) { super(message); } }
+export class ApiError extends Error { constructor(message: string, public status: number, public captchaRequired = false, public retryAfter = 0) { super(message); } }
+export type AdminLoginResult = { user?: User; pendingToken?: string; enrollmentRequired?: boolean; manualKey?: string; qrCode?: string; recoveryCodes?: string[] };
+export type FailedLoginAttempt = { timestamp: string; email: string; ip: string; reason: string };
 function hasSession() {
   if (typeof window === "undefined") return false;
   localStorage.removeItem(TOKEN_KEY);
@@ -31,10 +33,14 @@ async function request<T>(path: string, options: RequestOptions = {}): Promise<T
   let response: Response;
   try { response = await fetch(`${browserSession ? "/session-api" : apiUrl()}${path}`, { ...options, headers }); } catch { throw new ApiError("No se pudo conectar con el servidor. Comprueba que el backend esté iniciado.", 0); }
   const data = await response.json().catch(() => ({}));
-  if (!response.ok) throw new ApiError(data.error ?? "Ocurrió un error inesperado.", response.status);
+  if (!response.ok) throw new ApiError(data.error ?? "Ocurrió un error inesperado.", response.status, data.captchaRequired === true, Number(response.headers.get("retry-after") || 0));
   return data as T;
 }
-function saveSession(data: { user: User }) { localStorage.removeItem(TOKEN_KEY); return data.user; }
+function saveSession(data: { user: User }) {
+  localStorage.removeItem(TOKEN_KEY);
+  if (!data.user) throw new ApiError("Completa el acceso administrativo en /admin/login.", 401);
+  return data.user;
+}
 export const session = {
   hasToken: hasSession,
   clear: async () => {
@@ -55,6 +61,10 @@ export function productImageCandidates(product: { imageUrl?: string | null; imag
     .filter((imageUrl): imageUrl is string => Boolean(imageUrl)))];
 }
 export const api = {
+  adminLogin: (body: { email: string; password: string; captchaToken?: string }) => request<AdminLoginResult>("/auth/login", { method: "POST", body: JSON.stringify(body) }),
+  adminGoogleLogin: (body: { credential: string }) => request<AdminLoginResult>("/auth/google", { method: "POST", body: JSON.stringify(body) }),
+  verifyAdminTotp: (body: { pendingToken: string; code: string }) => request<AdminLoginResult>("/auth/totp", { method: "POST", body: JSON.stringify(body) }),
+  failedLoginAttempts: () => request<{ attempts: FailedLoginAttempt[] }>("/auth/failed-attempts", { cache: "no-store" }).then(data => data.attempts),
   productDupes: (id: string) => request<import("./types").DupeResult>(`/catalog/dupes/${encodeURIComponent(id)}`, { cache: "no-store" }),
   adminDupes: () => request<{ relations: import("./types").DupeRelation[] }>("/dupes", { cache: "no-store" }),
   saveDupe: (entry: import("./types").DupeRelation) => request<{ relation: import("./types").DupeRelation }>(entry.id ? `/dupes/${encodeURIComponent(entry.id)}` : "/dupes", { method: entry.id ? "PUT" : "POST", body: JSON.stringify(entry) }),

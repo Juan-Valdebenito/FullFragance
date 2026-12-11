@@ -6,9 +6,12 @@ try {
 
 const isProduction = process.env.NODE_ENV === "production";
 const configuredJwtSecret = process.env.JWT_SECRET || "";
-
+const totpEncryptionKey = process.env.TOTP_ENCRYPTION_KEY || "";
 if (isProduction && configuredJwtSecret.length < 32) {
   throw new Error("JWT_SECRET debe estar configurado y tener al menos 32 caracteres en producción.");
+}
+if ((isProduction || totpEncryptionKey) && !/^[a-fA-F0-9]{64}$/.test(totpEncryptionKey)) {
+  throw new Error("TOTP_ENCRYPTION_KEY debe contener 64 caracteres hexadecimales (32 bytes). Es obligatoria en producción.");
 }
 
 function parseOrigins(value) {
@@ -23,6 +26,8 @@ function parseOrigins(value) {
 module.exports = {
   port: process.env.PORT || 3000,
   isProduction,
+  totpEncryptionKey,
+  turnstileSecretKey: process.env.TURNSTILE_SECRET_KEY || "",
   jwtSecret: configuredJwtSecret || "dev-secret-no-usar-en-produccion",
   jwtExpiresIn: process.env.JWT_EXPIRES_IN || "1d",
   googleClientId: process.env.GOOGLE_CLIENT_ID || "",

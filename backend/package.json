@@ -30,7 +30,9 @@
     "jsonwebtoken": "^9.0.2",
     "morgan": "^1.10.0",
     "node-cron": "^4.6.0",
+    "otplib": "^13.6.0",
     "pg": "^8.22.0",
+    "qrcode": "^1.5.4",
     "swagger-ui-express": "^5.0.1"
   }
 }

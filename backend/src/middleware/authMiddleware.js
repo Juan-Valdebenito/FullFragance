@@ -21,6 +21,10 @@ async function requireAuth(req, res, next) {
     if (!user || Number(payload.sv || 0) !== user.sessionVersion) {
       return res.status(401).json({ error: "La sesión ya no es válida. Inicia sesión nuevamente." });
     }
+    if (user.role === "admin" && payload.mfa !== true) {
+      return res.status(401).json({ error: "Debes completar el segundo factor administrativo." });
+    }
+    req.sessionMfa = payload.mfa === true;
     req.userId = payload.sub;
     req.user = userRepository.toPublic(user);
     next();

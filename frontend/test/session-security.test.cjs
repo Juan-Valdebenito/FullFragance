@@ -43,6 +43,28 @@ test("login stores token in secure HttpOnly cookie, never in JSON", async t => {
   assert.equal(response.headers.get("cache-control"), "private, no-store");
 });
 
+test("pending admin login sets no session cookie; TOTP completion sets HttpOnly cookie and returns recovery codes", async t => {
+  const pending = { pendingToken: "pending-token", totpRequired: true, enrollmentRequired: true, manualKey: "test-enrollment-key" };
+  t.mock.method(global, "fetch", async () => Response.json(pending));
+  const start = await route.POST(request("auth/login", { method: "POST", headers: postHeaders, body: "{}" }), context("auth/login"));
+  assert.deepEqual(await start.json(), pending);
+  assert.equal(start.cookies.get("__Host-fullfragance_session"), undefined);
+  t.mock.method(global, "fetch", async () => Response.json({ token: "mfa-session", user: { id: "admin" }, recoveryCodes: ["test-recovery-code"] }));
+  const finish = await route.POST(request("auth/totp", { method: "POST", headers: postHeaders, body: JSON.stringify({ pendingToken: "pending-token", code: "123456" }) }), context("auth/totp"));
+  assert.deepEqual(await finish.json(), { user: { id: "admin" }, recoveryCodes: ["test-recovery-code"] });
+  assert.equal(finish.cookies.get("__Host-fullfragance_session").value, "mfa-session");
+  assert.equal(finish.cookies.get("__Host-fullfragance_session").httpOnly, true);
+});
+
+test("throttle and challenge information survives the session proxy", async t => {
+  t.mock.method(global, "fetch", async () => Response.json({ error: "Espera 60 segundos.", captchaRequired: true }, { status: 429, headers: { "Retry-After": "60" } }));
+  const response = await route.POST(request("auth/login", { method: "POST", headers: postHeaders, body: "{}" }), context("auth/login"));
+  assert.equal(response.status, 429);
+  assert.equal(response.headers.get("retry-after"), "60");
+  assert.equal((await response.json()).captchaRequired, true);
+  assert.equal(response.cookies.get("__Host-fullfragance_session"), undefined);
+});
+
 test("only the cookie supplies upstream authorization; redirects are rejected", async t => {
   t.mock.method(global, "fetch", async (url, options) => {
     assert.equal(url, "https://api.example.test/api/auth/me");

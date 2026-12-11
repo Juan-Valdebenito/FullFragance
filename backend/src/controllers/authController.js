@@ -6,6 +6,16 @@ const { googleClientId } = require("../config/env");
 const { isPlainObject, normalizedEmail, normalizedName, validPassword } = require("../utils/validation");
 
 const googleClient = new OAuth2Client();
+const securityRepository = require("../models/loginSecurityRepository");
+const security = require("../services/loginSecurity");
+// A missing user still pays the same bcrypt cost as an account with a password.
+const dummyPasswordHash = bcrypt.hashSync("comparación-de-credenciales-inexistentes", 12);
+
+function sendResult(res, result) {
+  res.set("Cache-Control", "no-store");
+  if (result.retryAfter) res.set("Retry-After", String(result.retryAfter));
+  return res.status(result.status).json(result.body);
+}
 
 async function register(req, res, next) {
   try {
@@ -32,11 +42,27 @@ async function login(req, res, next) {
     const email = normalizedEmail(req.body.email);
     const password = req.body.password;
     if (!email || typeof password !== "string" || password.length > 128) return res.status(400).json({ error: "Correo y contraseña son obligatorios." });
-    const user = await userRepository.findByEmail(email);
-    if (!user || !user.passwordHash || !(await bcrypt.compare(password, user.passwordHash))) {
-      return res.status(401).json({ error: "Credenciales inválidas." });
-    }
-    res.json({ token: signToken({ sub: user.id, sv: user.sessionVersion }), user: userRepository.toPublic(user) });
+    const result = await securityRepository.withAccount(email, async state => {
+      const wait = security.waiting(state.password);
+      if (wait) return { ...wait, reason: "Contraseña: intento durante la espera" };
+      if ((state.password.failures || 0) >= 3 && security.turnstileEnabled() &&
+          !(await security.verifyCaptcha(req.body.captchaToken, req.ip))) {
+        return { status: 401, reason: "Verificación Turnstile fallida", body: { error: "Completa la verificación de seguridad.", captchaRequired: true } };
+      }
+      const user = await userRepository.findByEmail(email);
+      const matches = await bcrypt.compare(password, user?.passwordHash || dummyPasswordHash);
+      if (!user?.passwordHash || !matches) {
+        security.fail(state.password);
+        return { ...(security.waiting(state.password) || { status: 401, body: { error: "Credenciales inválidas." } }),
+          reason: "Contraseña inválida", captchaRequired: state.password.failures >= 3 && security.turnstileEnabled() };
+      }
+      security.reset(state.password);
+      if (user.role === "admin") return security.beginSecondFactor(user, state);
+      return { status: 200, body: { token: signToken({ sub: user.id, sv: user.sessionVersion }), user: userRepository.toPublic(user) } };
+    });
+    if (result.reason) await securityRepository.recordFailure(email, req.ip, result.reason);
+    if (result.captchaRequired) result.body.captchaRequired = true;
+    return sendResult(res, result);
   } catch (err) { next(err); }
 }
 
@@ -68,6 +94,9 @@ async function googleAuth(req, res, next) {
       googleId: payload.sub,
       picture: payload.picture || null,
     });
+    if (user.role === "admin") {
+      return sendResult(res, await securityRepository.withAccount(email, state => security.beginSecondFactor(user, state)));
+    }
     res.json({ token: signToken({ sub: user.id, sv: user.sessionVersion }), user: userRepository.toPublic(user) });
   } catch (err) {
     if (err.message?.includes("Token used too late") || err.message?.includes("Wrong recipient") || err.message?.includes("Invalid token")) {
@@ -84,4 +113,36 @@ async function logout(req, res, next) {
   } catch (err) { next(err); }
 }
 
-module.exports = { register, login, me, googleAuth, logout };
+async function verifyTotp(req, res, next) {
+  let pending;
+  try {
+    pending = security.verifyPending(req.body?.pendingToken);
+  } catch {
+    try { await securityRepository.recordFailure("desconocido", req.ip, "Acceso TOTP pendiente inválido o expirado"); }
+    catch (err) { return next(err); }
+    return res.status(401).json({ error: "El acceso pendiente expiró. Inicia sesión nuevamente." });
+  }
+  try {
+    const result = await securityRepository.withAccount(pending.email, async state => {
+      const wait = security.waiting(state.totp);
+      if (wait) return { ...wait, reason: "TOTP: intento durante la espera" };
+      const user = await userRepository.findById(pending.sub);
+      if (!user || user.role !== "admin" || user.email !== pending.email) {
+        return { status: 401, body: { error: "El acceso pendiente ya no es válido." } };
+      }
+      const completed = security.completeSecondFactor(user, state, pending, req.body.code);
+      if (completed) return completed;
+      security.fail(state.totp);
+      return { ...(security.waiting(state.totp) || { status: 401, body: { error: "Código de verificación inválido." } }), reason: "Código TOTP o recuperación inválido" };
+    });
+    if (result.reason) await securityRepository.recordFailure(pending.email, req.ip, result.reason);
+    return sendResult(res, result);
+  } catch (err) { next(err); }
+}
+
+async function failedAttempts(_req, res, next) {
+  try { res.set("Cache-Control", "no-store").json({ attempts: await securityRepository.failedAttempts() }); }
+  catch (err) { next(err); }
+}
+
+module.exports = { register, login, me, googleAuth, logout, verifyTotp, failedAttempts };

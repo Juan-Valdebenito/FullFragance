@@ -1,8 +1,8 @@
 "use client";
 
-import { FormEvent, useState } from "react";
+import { FormEvent, useEffect, useState } from "react";
 import Link from "next/link";
-import { ApiError } from "@/shared/api/client";
+import { api, ApiError, type FailedLoginAttempt } from "@/shared/api/client";
 import { storeLabel } from "@/features/catalog/domain/stores";
 import { useAdmin } from "../AdminContext";
 import { AreaChart } from "./AreaChart";
@@ -28,6 +28,17 @@ const MONTH_RANGE_OPTIONS = [
 ];
 
 export function MonitoringSection() {
+  const [attempts, setAttempts] = useState<FailedLoginAttempt[]>([]);
+  const [attemptsError, setAttemptsError] = useState("");
+  const [attemptsLoading, setAttemptsLoading] = useState(true);
+  async function reloadAttempts() {
+    setAttemptsLoading(true);
+    setAttemptsError("");
+    try { setAttempts(await api.failedLoginAttempts()); }
+    catch { setAttemptsError("No se pudieron cargar los intentos fallidos."); }
+    finally { setAttemptsLoading(false); }
+  }
+  useEffect(() => { void reloadAttempts(); }, []);
   const { items, metrics, loadingMetrics, saveAdRevenue } = useAdmin();
   const productNames = new Map(items.map(({ product }) => [product.id, `${product.brand} ${product.name} ${product.unit}`]));
   const [revenueInput, setRevenueInput] = useState("");
@@ -92,6 +103,18 @@ export function MonitoringSection() {
         <StatCard icon="eye" label="Vistas hoy" value={count(metrics?.views.today)} hint={`${count(weekViews)} en 7 días${weeklyChange === null ? "" : ` · ${weeklyChange >= 0 ? "+" : ""}${weeklyChange}% vs. semana previa`}`} loading={loadingMetrics} />
         <StatCard icon="money" label="Ingresos por anuncios" value={money.format(metrics?.ads.revenueCLP ?? 0)} hint={metrics?.ads.currentMonth ?? "Mes actual"} loading={loadingMetrics} />
       </div>
+      <Panel title="Intentos de acceso fallidos" meta="Últimos 500 intentos">
+        <button type="button" className={styles.primaryButton} onClick={reloadAttempts} disabled={attemptsLoading}>Actualizar intentos</button>
+        {attemptsLoading && <p role="status">Cargando intentos…</p>}
+        {attemptsError && <p role="alert">{attemptsError}</p>}
+        {!attemptsLoading && !attemptsError && attempts.length === 0 && <p>No hay intentos fallidos registrados.</p>}
+        {attempts.length > 0 && <div className={styles.tableWrap}><table className={styles.table}>
+          <thead><tr><th>Fecha</th><th>Correo</th><th>IP</th><th>Motivo</th></tr></thead>
+          <tbody>{attempts.map((attempt, index) => <tr key={`${attempt.timestamp}-${index}`}>
+            <td>{new Date(attempt.timestamp).toLocaleString("es-CL")}</td><td>{attempt.email}</td><td>{attempt.ip}</td><td>{attempt.reason}</td>
+          </tr>)}</tbody>
+        </table></div>}
+      </Panel>
 
       {!loadingMetrics && <section className={styles.trafficBrief} aria-label="Lectura rápida del tráfico">
         <div><h2>Lectura rápida</h2><p>El tráfico se calcula con vistas agregadas, sin identificar a las personas.</p></div>

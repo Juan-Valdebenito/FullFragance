@@ -17,12 +17,12 @@ const connectSources = [
 
 const contentSecurityPolicy = [
   "default-src 'self'",
-  `script-src 'self' 'unsafe-inline'${isDev ? " 'unsafe-eval'" : ""} https://accounts.google.com https://pagead2.googlesyndication.com https://partner.googleadservices.com`,
+  `script-src 'self' 'unsafe-inline'${isDev ? " 'unsafe-eval'" : ""} https://challenges.cloudflare.com https://accounts.google.com https://pagead2.googlesyndication.com https://partner.googleadservices.com`,
   "style-src 'self' 'unsafe-inline'",
   "img-src 'self' data: blob: https:",
   "font-src 'self' data:",
-  `connect-src ${connectSources} https://accounts.google.com https://pagead2.googlesyndication.com`,
-  "frame-src https://accounts.google.com https://googleads.g.doubleclick.net https://tpc.googlesyndication.com",
+  `connect-src ${connectSources} https://challenges.cloudflare.com https://accounts.google.com https://pagead2.googlesyndication.com`,
+  "frame-src https://challenges.cloudflare.com https://accounts.google.com https://googleads.g.doubleclick.net https://tpc.googlesyndication.com",
   "object-src 'none'",
   "base-uri 'self'",
   "form-action 'self'",

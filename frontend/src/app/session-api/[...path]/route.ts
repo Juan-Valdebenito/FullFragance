@@ -64,7 +64,7 @@ async function proxy(request: NextRequest, { params }: { params: Promise<{ path:
       if (value) response.headers.set(name, value);
     }
     if (upstream.ok && typeof sessionToken === "string" &&
-        ["auth/login", "auth/register", "auth/google", "users/me/password"].includes(endpoint)) {
+        ["auth/login", "auth/totp", "auth/register", "auth/google", "users/me/password"].includes(endpoint)) {
       response.cookies.set(cookieName, sessionToken, cookieOptions);
       // Non-secret UI hint only. The API always validates the HttpOnly token.
       response.cookies.set("fullfragance_session_present", "1", { ...cookieOptions, httpOnly: false });

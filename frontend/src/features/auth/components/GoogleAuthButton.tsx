@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import { api, ApiError } from "@/shared/api/client";
+import { api, ApiError, type AdminLoginResult } from "@/shared/api/client";
 import { useOptionalSession } from "@/shared/auth/SessionContext";
 
 declare global {
@@ -13,11 +13,11 @@ declare global {
   }
 }
 
-type GoogleAuthButtonProps = { onSuccess?: () => void; onError?: (msg: string) => void };
+type GoogleAuthButtonProps = { onSuccess?: () => void; onError?: (msg: string) => void; onAdminResult?: (result: AdminLoginResult) => void };
 
 export const GOOGLE_LOGIN_ENABLED = Boolean(process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID);
 
-export function GoogleAuthButton({ onSuccess, onError }: GoogleAuthButtonProps) {
+export function GoogleAuthButton({ onSuccess, onError, onAdminResult }: GoogleAuthButtonProps) {
   const optionalSession = useOptionalSession();
   const googleBtnRef = useRef<HTMLDivElement>(null);
   const clientId = process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID || "";
@@ -31,6 +31,7 @@ export function GoogleAuthButton({ onSuccess, onError }: GoogleAuthButtonProps) 
         client_id: clientId,
         callback: async ({ credential }) => {
           try {
+            if (onAdminResult) { onAdminResult(await api.adminGoogleLogin({ credential })); return; }
             await api.loginWithGoogle({ credential });
             await optionalSession?.refreshUser();
             onSuccess?.();
@@ -53,7 +54,7 @@ export function GoogleAuthButton({ onSuccess, onError }: GoogleAuthButtonProps) 
       script.addEventListener("load", initialize, { once: true });
       document.head.appendChild(script);
     }
-  }, [clientId, onSuccess, onError, optionalSession]);
+  }, [clientId, onSuccess, onError, onAdminResult, optionalSession]);
 
   // Sin client id no se muestra nada: el aviso de configuración era para
   // desarrolladores y lo veían los usuarios.

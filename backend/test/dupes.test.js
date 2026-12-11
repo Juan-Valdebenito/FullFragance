@@ -44,7 +44,7 @@ test("lectura recíproca por aliases, sin inferidas, desactivación inmediata y 
   await new Promise(resolve => server.listen(0, "127.0.0.1", resolve));
   const base = `http://127.0.0.1:${server.address().port}/api`;
   const call = (url, method = "GET", body, role) => fetch(base + url, { method,
-    headers: { "Content-Type": "application/json", ...(role ? { Authorization: `Bearer ${signToken({ sub: role })}` } : {}) },
+    headers: { "Content-Type": "application/json", ...(role ? { Authorization: `Bearer ${signToken({ sub: role, mfa: role === "admin" })}` } : {}) },
     ...(body ? { body: JSON.stringify(body) } : {}),
   });
   try {

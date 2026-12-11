@@ -571,6 +571,7 @@ function memoryQuery(text, params = []) {
     return { rows: value === undefined ? [] : [{ value }] };
   }
   if (sql.includes("INSERT INTO app_metadata")) {
+    if (sql.includes("DO NOTHING") && memoryStore.appMetadata.has(params[0])) return { rows: [] };
     memoryStore.appMetadata.set(params[0], params[1]);
     savePersistentFallback();
     return { rows: [] };

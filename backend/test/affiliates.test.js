@@ -75,7 +75,7 @@ test("rutas admin, edición, precio manual y detalle fuera del ranking", async (
   await new Promise(resolve => server.listen(0, "127.0.0.1", resolve));
   const base = `http://127.0.0.1:${server.address().port}/api`;
   const call = (path, method = "GET", body, role) => fetch(base + path, {
-    method, headers: { "Content-Type": "application/json", ...(role ? { Authorization: `Bearer ${signToken({ sub: role })}` } : {}) },
+    method, headers: { "Content-Type": "application/json", ...(role ? { Authorization: `Bearer ${signToken({ sub: role, mfa: role === "admin" })}` } : {}) },
     ...(body === undefined ? {} : { body: JSON.stringify(body) }),
   });
   const valid = { name: product.name, affiliateUrl: "https://meli.la/TestLink", productId: product.id, manualPrice: 1000, category: "perfume", active: true };

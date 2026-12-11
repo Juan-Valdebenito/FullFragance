@@ -46,7 +46,7 @@ async function changePassword(req, res, next) {
 
     await userRepository.updatePassword(user.id, await bcrypt.hash(newPassword, 12));
     const sessionVersion = await userRepository.invalidateSessions(user.id);
-    res.json({ message: "Contraseña actualizada correctamente.", token: signToken({ sub: user.id, sv: sessionVersion }) });
+    res.json({ message: "Contraseña actualizada correctamente.", token: signToken({ sub: user.id, sv: sessionVersion, ...(req.sessionMfa ? { mfa: true } : {}) }) });
   } catch (err) {
     next(err);
   }
