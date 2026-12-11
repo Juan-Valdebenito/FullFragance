@@ -85,6 +85,23 @@ test("oversized bodies and path traversal are blocked", async () => {
   assert.equal(traversal.status, 404);
 });
 
+test("dupes CRUD uses HttpOnly admin session and CSRF protection", async t => {
+  let called = false;
+  t.mock.method(global, "fetch", async (url, options) => {
+    called = true;
+    assert.equal(url, "https://api.example.test/api/dupes/pair-id");
+    assert.equal(options.headers.get("authorization"), "Bearer admin-token");
+    return Response.json({ relation: { id: "pair-id" } });
+  });
+  const endpoint = "dupes/pair-id";
+  const denied = await route.PUT(request(endpoint, { method: "PUT", body: "{}" }), context(endpoint));
+  assert.equal(denied.status, 403);
+  assert.equal(called, false);
+  const accepted = await route.PUT(request(endpoint, { method: "PUT", headers: { ...postHeaders, cookie: "__Host-fullfragance_session=admin-token" }, body: "{}" }), context(endpoint));
+  assert.equal(accepted.status, 200);
+  assert.equal(called, true);
+});
+
 test("return paths cannot execute scripts or navigate to external origins", () => {
   const helperFile = path.resolve(__dirname, "../src/shared/navigation/safeReturnPath.ts");
   const helper = new Module(helperFile, module);

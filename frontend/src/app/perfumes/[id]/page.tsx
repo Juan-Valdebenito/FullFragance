@@ -36,7 +36,8 @@ const RETRY_DELAY_MS = 4_000;
 
 async function fetchProduct(id: string): Promise<ProductLoad> {
   try {
-    return { data: await api.productPrices(id), status: 200 };
+    const [data, dupes] = await Promise.all([api.productPrices(id), api.productDupes(id).catch(() => null)]);
+    return { data: { ...data, dupes }, status: 200 };
   } catch (reason) {
     return { data: null, status: reason instanceof ApiError ? reason.status : 0 };
   }
@@ -132,7 +133,7 @@ export async function generateMetadata({
   };
 }
 
-function structuredData(id: string, { product, prices }: ProductDetailResult) {
+function structuredData(id: string, { product, prices, dupes }: ProductDetailResult) {
   const url = `${SITE_URL}/perfumes/${id}`;
   const name = `${product.brand} ${product.name}`.trim();
   const buyable = prices.filter(price => price.available !== false && price.price > 0);
@@ -146,6 +147,11 @@ function structuredData(id: string, { product, prices }: ProductDetailResult) {
     url,
     description: product.description || undefined,
     brand: { "@type": "Brand", name: product.brand },
+    isSimilarTo: dupes && [...dupes.inspirations, ...dupes.alternatives].length ?
+      [...dupes.inspirations, ...dupes.alternatives].map(({ product: related }) => ({
+        "@type": "Product", name: related.name, brand: { "@type": "Brand", name: related.brand },
+        url: `${SITE_URL}/perfumes/${encodeURIComponent(related.id)}`,
+      })) : undefined,
     image: productImageUrl(product.imageUrl) || undefined,
     offers: amounts.length
       ? {

@@ -1,0 +1,37 @@
+/* eslint-disable @typescript-eslint/no-require-imports */
+const test = require("node:test");
+const assert = require("node:assert/strict");
+const path = require("node:path");
+const React = require("react");
+const { renderToStaticMarkup } = require("react-dom/server");
+const load = require("./load-source.cjs");
+const { DupePanel } = load(path.resolve(__dirname, "../src/features/catalog/components/DupePanel.tsx"));
+const { ProductDetail } = load(path.resolve(__dirname, "../src/features/catalog/components/ProductDetail.tsx"));
+const product = { id: "dupe", name: "Alternativa", brand: "Lattafa", unit: "100 ml" };
+const item = { id: "pair", product, source: "tienda", verified: false, sharedNotes: [{ id: "n1", name: "Bergamota" }], minPrice: 20000, stores: 2, savings: 80000 };
+const render = data => renderToStaticMarkup(React.createElement(DupePanel, { data }));
+test("sin relaciones no renderiza nada", () => {
+  assert.equal(render(null), "");
+  assert.equal(render({ inspirations: [], alternatives: [] }), "");
+});
+test("original muestra notas, precio, ahorro en CLP y enlace interno accesible", () => {
+  const html = render({ inspirations: [], alternatives: [item] });
+  for (const text of [/Alternativas inspiradas en este perfume/, /1 nota en común/, /Nota en común: Bergamota/, /Dato de la tienda/, /Desde \$20\.000 en 2 tiendas/, /Ahorro de \$80\.000 frente al original/, /href="\/perfumes\/dupe"/, /no son equivalencias oficiales/]) assert.match(html, text);
+  assert.doesNotMatch(html, /%|muy similar|similitud estimada/i);
+});
+test("dupe muestra original verificado; sin precio nunca imprime cero", () => {
+  const html = render({ inspirations: [{ ...item, product: { ...product, id: "original", name: "Original" }, verified: true, minPrice: null, savings: null, sharedNotes: [] }], alternatives: [] });
+  assert.match(html, /Inspirado en Original/);
+  assert.match(html, /Verificado por FullFragance/);
+  assert.match(html, /Sin precio disponible/);
+  assert.doesNotMatch(html, /\$0|Ahorro/);
+});
+test("ProductDetail incluye dupes en el HTML inicial", () => {
+  const html = renderToStaticMarkup(React.createElement(ProductDetail, { productId: "original", initialResult: {
+    product: { ...product, id: "original", name: "Original" }, prices: [], history: [],
+    dupes: { productId: "original", inspirations: [], alternatives: [item] },
+  } }));
+  assert.match(html, /Alternativas inspiradas en este perfume/);
+  assert.match(html, /Bergamota/);
+  assert.match(html, /Desde \$20\.000 en 2 tiendas/);
+});

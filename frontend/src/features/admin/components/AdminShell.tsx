@@ -67,6 +67,7 @@ const NAV = [
   { href: "/admin/catalogo", label: "Catálogo", icon: "catalog" },
   { href: "/admin/resenas", label: "Reseñas", icon: "reviews" },
   { href: "/admin/mercado-libre", label: "Mercado Libre", icon: "external" },
+  { href: "/admin/dupes", label: "Dupes", icon: "catalog" },
   { href: "/admin/temporadas", label: "Temporadas", icon: "season" },
 ] as const;
 

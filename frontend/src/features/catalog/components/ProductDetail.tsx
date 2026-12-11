@@ -12,6 +12,7 @@ import { isCollaboratorStore } from "../domain/stores";
 import { FavoriteButton } from "./FavoriteButton";
 import { OutboundLink } from "@/shared/analytics/OutboundLink";
 import styles from "./ProductDetail.module.css";
+import { DupePanel } from "./DupePanel";
 
 const money = new Intl.NumberFormat("es-CL", { style: "currency", currency: "CLP", maximumFractionDigits: 0 });
 const shortDate = new Intl.DateTimeFormat("es-CL", { day: "2-digit", month: "short" });
@@ -225,8 +226,8 @@ export function ProductDetail({ productId, backHref: backHrefProp, initialResult
   const [similar, setSimilar] = useState<Comparison[]>([]);
 
   const loadProduct = useCallback(() => {
-    return api.productPrices(productId)
-      .then(setResult)
+    return Promise.all([api.productPrices(productId), api.productDupes(productId).catch(() => null)])
+      .then(([data, dupes]) => setResult({ ...data, dupes }))
       .catch(reason => setError(reason instanceof ApiError ? reason.message : "No se pudo cargar el perfume."));
   }, [productId]);
 
@@ -443,6 +444,7 @@ export function ProductDetail({ productId, backHref: backHrefProp, initialResult
         </section>
       )}
 
+      <DupePanel data={result?.dupes} />
       <PriceHistory history={result?.history ?? []} storeHistory={result?.storeHistory} prices={result?.prices ?? []} />
 
       {/* Información editorial del perfume, después de la decisión de compra. */}

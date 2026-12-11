@@ -51,6 +51,7 @@ export type PriceHistoryPoint = { date: string; minPrice: number; maxPrice: numb
 export type StorePriceHistoryPoint = { date: string; price: number; storeId: string; storeName: string; available: boolean };
 
 export type ProductDetailResult = {
+  dupes?: DupeResult | null;
   affiliateLinks?: AffiliateLink[];
   product: ApiProduct;
   prices: ApiPrice[];
@@ -60,6 +61,28 @@ export type ProductDetailResult = {
   /** Observaciones diarias sin agregar, para comparar cada tienda en el gráfico. */
   storeHistory?: StorePriceHistoryPoint[];
 };
+
+export type DupeRelation = {
+  id: string;
+  originalProductId: string;
+  dupeProductId: string;
+  source: "tienda" | "verificado";
+  verified: boolean;
+  active: boolean;
+  createdAt?: string;
+  updatedAt?: string;
+};
+export type DupeItem = {
+  id: string;
+  product: Pick<ApiProduct, "id" | "name" | "brand" | "unit">;
+  source: "tienda" | "verificado";
+  verified: boolean;
+  sharedNotes: ApiNote[];
+  minPrice: number | null;
+  stores: number;
+  savings: number | null;
+};
+export type DupeResult = { productId: string; inspirations: DupeItem[]; alternatives: DupeItem[] };
 
 export type AffiliateLink = {
   id: string;

@@ -8,7 +8,7 @@ Rutas de https://fullfragance.cl, para qué sirven y cómo las trata Google. Si 
 |------|-----------|---------|---------------------|
 | `/` | Home: buscador, ofertas del día, categorías y cifras del catálogo en vivo | Sí | `Organization`, `WebSite` (todas las páginas) |
 | `/dashboard` | Catálogo y comparador con filtros. Las variantes con `?q=`, `?brand=`, etc. apuntan su canónica a `/dashboard` | Sí | — |
-| `/perfumes/[id]` | Ficha de un perfume con precios por tienda | Sólo si está en 4+ tiendas | `Product`, `BreadcrumbList` |
+| `/perfumes/[id]` | Ficha de un perfume con precios por tienda | Sólo si está en 3+ tiendas | `Product`, `BreadcrumbList` |
 | `/ofertas` | Ofertas de hoy (mayor ahorro entre tiendas) e índice de fechas de ofertas | Sí | `BreadcrumbList` |
 | `/ofertas/[slug]` | Landing por fecha comercial (navidad, black-friday, cyberday, cyber-monday, dia-de-la-madre, dia-del-padre, san-valentin), definida en `frontend/src/features/campaigns/campaigns.ts`. URL fija todo el año; el año del título se calcula solo | Sí (prioridad 0.9 si está activa) | `BreadcrumbList`, `FAQPage`, `ItemList` |
 | `/guias` | Índice de guías | Sí | — |
@@ -59,3 +59,7 @@ Bloqueado en `robots.txt` y protegido por rol de administrador:
 - `fullfragance.cl` es el dominio principal.
 - `www.fullfragance.cl` redirige con 308 al principal (`frontend/next.config.ts`).
 - La URL `*.vercel.app` sigue respondiendo, pero todas las canónicas apuntan a `fullfragance.cl`.
+
+## Sección de dupes (sin URL propia)
+
+La ficha incorpora inspiraciones y alternativas editoriales, con enlaces recíprocos, notas curadas compartidas, fuente y precios vigentes. Se renderiza en el servidor y añade `isSimilarTo` al `Product` existente. No modifica canonical, sitemap ni el umbral de indexación de 3 tiendas. No publica porcentajes ni bandas de similitud.

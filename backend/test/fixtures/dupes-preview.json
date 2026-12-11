@@ -1,0 +1,260 @@
+{
+  "products": [
+    {
+      "id": "falabella-50190732",
+      "name": "Perfume Hombre Sauvage Eau de Parfum",
+      "brand": "Dior",
+      "unit": "",
+      "basePrice": 103300,
+      "category": "Perfumes",
+      "gender": "Masculino",
+      "notes": [
+        "n1",
+        "n16",
+        "n14",
+        "n8"
+      ],
+      "notesInferred": false,
+      "olfactoryNotes": [
+        {
+          "id": "n1",
+          "name": "Bergamota",
+          "family": "Cítricos",
+          "description": "Cítrico fresco y luminoso, muy usado en fragancias masculinas y unisex."
+        },
+        {
+          "id": "n16",
+          "name": "Pimienta",
+          "family": "Especiados",
+          "description": "Picante y vibrante, despierta el inicio de la fragancia."
+        },
+        {
+          "id": "n14",
+          "name": "Ámbar",
+          "family": "Orientales",
+          "description": "Resinoso y cálido, envolvente en el fondo del perfume."
+        },
+        {
+          "id": "n8",
+          "name": "Cedro",
+          "family": "Amaderados",
+          "description": "Madera seca y elegante, base masculina muy popular."
+        }
+      ],
+      "description": "Una composición de una frescura rotunda, dictada por una salida radiante de bergamota de Calabria y un fondo amaderado envuelto en pimienta Sichuan y ámbar de cetalox.",
+      "source": "multi-store",
+      "sourceUrl": null,
+      "imageUrl": "https://media.falabella.com/falabellaCL/50251002_1/public",
+      "imageUrls": [
+        "https://media.falabella.com/falabellaCL/50251002_1/public",
+        "https://cdn.shopify.com/s/files/1/0941/1546/3450/files/p-3348901368247-1-e31f697f-2c5f-4efc-855e-d8b31206b399.jpg?v=1776982711",
+        "https://cdn.shopify.com/s/files/1/0674/9614/9209/files/dior-sauvage-edp-100ml-Silk-Perfumes.png?v=1770221865",
+        "https://cl-dam-resizer.ecomm.cencosud.com/unsafe/adaptive-fit-in/792x1068/cl/paris/943519999/variant/6a909e8faaba96ff23591187/images/5ed5fc09-61ca-4198-8996-d06ef959f072/943519999-0000-001.jpg",
+        "https://cdn.shopify.com/s/files/1/2319/1151/products/SauvageDiorEDP100MLLodoroPerfumes.jpg?v=1749926940",
+        "https://cdn.shopify.com/s/files/1/0981/1735/3836/files/ac4c80_2bf31bc5543a490ab24c20dd4494f6e4_mv2.webp?v=1774376153"
+      ],
+      "available": true,
+      "priceIsMock": false,
+      "isSet": false,
+      "offers": [
+        {
+          "source": "falabella-cl",
+          "sku": "50190732",
+          "price": 103300,
+          "available": true,
+          "productUrl": "https://www.falabella.com/falabella-cl/product/50190732/Perfume-Hombre-Sauvage-Recarga-Edp-300Ml-Dior",
+          "priceIsMock": false
+        },
+        {
+          "source": "alisha-cl",
+          "sku": "3348901368247",
+          "price": 160990,
+          "available": true,
+          "productUrl": "https://alishaperfumes.cl/products/dior-dior-sauvage-100ml-edp-vaporisateur-spray",
+          "priceIsMock": false
+        },
+        {
+          "source": "silk-cl",
+          "sku": "DIOR71",
+          "price": 144990,
+          "available": true,
+          "productUrl": "https://silkperfumes.cl/products/dior-sauvage-edp-100ml-dior71",
+          "priceIsMock": false
+        },
+        {
+          "source": "paris-cl",
+          "sku": "943519999",
+          "price": 188100,
+          "available": true,
+          "productUrl": "https://www.paris.cl/perfume-sauvage-edp-hombre-100-ml-943519999.html",
+          "priceIsMock": false
+        },
+        {
+          "source": "lodoro-cl",
+          "sku": "3CDSAUVAGEDPH100",
+          "price": 158900,
+          "available": true,
+          "productUrl": "https://www.lodoro.cl/products/sauvage-dior-eau-de-parfum-100ml",
+          "priceIsMock": false
+        },
+        {
+          "source": "leparis-cl",
+          "sku": "53399745069420",
+          "price": 179990,
+          "available": false,
+          "productUrl": "https://leparisparfums.com/products/dior-sauvage-edp-100ml",
+          "priceIsMock": false
+        }
+      ],
+      "matchedStores": 6,
+      "aliases": [
+        "falabella-50190732",
+        "alisha-3348901368247",
+        "silk-dior71",
+        "paris-943519999",
+        "lodoro-3cdsauvagedph100",
+        "leparis-53399745069420"
+      ]
+    },
+    {
+      "id": "silk-armf22",
+      "name": "Armaf Ventana Pour Homme EDP 100 ml",
+      "brand": "Armaf",
+      "unit": "100 ml",
+      "basePrice": 19990,
+      "category": "Perfumes",
+      "gender": "Masculino",
+      "notes": [
+        "n1",
+        "n2",
+        "n6",
+        "n9"
+      ],
+      "notesInferred": false,
+      "olfactoryNotes": [
+        {
+          "id": "n1",
+          "name": "Bergamota",
+          "family": "Cítricos",
+          "description": "Cítrico fresco y luminoso, muy usado en fragancias masculinas y unisex."
+        },
+        {
+          "id": "n2",
+          "name": "Limón",
+          "family": "Cítricos",
+          "description": "Nota ácida y vibrante que aporta energía y limpieza al inicio."
+        },
+        {
+          "id": "n6",
+          "name": "Lavanda",
+          "family": "Florales",
+          "description": "Herbácea y relajante, equilibra frescura y suavidad."
+        },
+        {
+          "id": "n9",
+          "name": "Sándalo",
+          "family": "Amaderados",
+          "description": "Cremoso y cálido, envolvente en el secado."
+        }
+      ],
+      "description": "Armaf Ventana Pour Homme EDP 100 ml es una fragancia masculina sofisticada y elegante, que combina notas amaderadas y especiadas, perfecta para hombres que buscan una fragancia intensa y duradera. Inspirado en Dior Sauvage . Notas de salida: Bergamota, Limón Notas de corazón: Lavanda, Geranio Notas de fondo: Madera de Sándalo, Almizcle Aroma: Amaderado Género: Hombre Ocasión: Noche",
+      "source": "multi-store",
+      "sourceUrl": null,
+      "imageUrl": "https://cdn.shopify.com/s/files/1/0674/9614/9209/files/Disenosintitulo-2025-11-14T122733.651.png?v=1763134061",
+      "imageUrls": [
+        "https://cdn.shopify.com/s/files/1/0674/9614/9209/files/Disenosintitulo-2025-11-14T122733.651.png?v=1763134061",
+        "https://cdn.shopify.com/s/files/1/0004/8444/2148/files/armaf-33249315586084.jpg?v=1724275155",
+        "https://cdn.shopify.com/s/files/1/2319/1151/files/1ARMVENTA100H.png?v=1749921729",
+        "https://images.jumpseller.com/store/dreamsparfums-mayorista/30619533/5433-large_default/ventana-pour-homme-regular-100-ml-edp-de-armaf.jpg?1756224253"
+      ],
+      "available": true,
+      "priceIsMock": false,
+      "isSet": false,
+      "offers": [
+        {
+          "source": "silk-cl",
+          "sku": "ARMF22",
+          "price": 19990,
+          "available": true,
+          "productUrl": "https://silkperfumes.cl/products/armaf-ventana-pour-homme-edp-100ml",
+          "priceIsMock": false
+        },
+        {
+          "source": "elite-cl",
+          "sku": "6294015102260",
+          "price": 20990,
+          "available": false,
+          "productUrl": "https://www.eliteperfumes.cl/products/armaf-ventana-pour-homme-edp-100-ml-h",
+          "priceIsMock": false
+        },
+        {
+          "source": "lodoro-cl",
+          "sku": "1ARMVENTA100H",
+          "price": 23900,
+          "available": false,
+          "productUrl": "https://www.lodoro.cl/products/armaf-ventana-edp-100ml-hombre",
+          "priceIsMock": false
+        },
+        {
+          "source": "dreams-cl",
+          "sku": "625982",
+          "price": 21210,
+          "available": true,
+          "productUrl": "https://dreamsparfums.cl/ventana-pour-homme-regular-100-ml-edp-de-armaf",
+          "priceIsMock": false
+        }
+      ],
+      "matchedStores": 4,
+      "aliases": [
+        "silk-armf22",
+        "elite-6294015102260",
+        "lodoro-1armventa100h",
+        "dreams-625982"
+      ]
+    }
+  ],
+  "notes": [
+    {
+      "id": "n1",
+      "name": "Bergamota",
+      "family": "Cítricos",
+      "description": "Cítrico fresco y luminoso, muy usado en fragancias masculinas y unisex."
+    },
+    {
+      "id": "n16",
+      "name": "Pimienta",
+      "family": "Especiados",
+      "description": "Picante y vibrante, despierta el inicio de la fragancia."
+    },
+    {
+      "id": "n14",
+      "name": "Ámbar",
+      "family": "Orientales",
+      "description": "Resinoso y cálido, envolvente en el fondo del perfume."
+    },
+    {
+      "id": "n8",
+      "name": "Cedro",
+      "family": "Amaderados",
+      "description": "Madera seca y elegante, base masculina muy popular."
+    },
+    {
+      "id": "n2",
+      "name": "Limón",
+      "family": "Cítricos",
+      "description": "Nota ácida y vibrante que aporta energía y limpieza al inicio."
+    },
+    {
+      "id": "n6",
+      "name": "Lavanda",
+      "family": "Florales",
+      "description": "Herbácea y relajante, equilibra frescura y suavidad."
+    },
+    {
+      "id": "n9",
+      "name": "Sándalo",
+      "family": "Amaderados",
+      "description": "Cremoso y cálido, envolvente en el secado."
+    }
+  ]
+}
