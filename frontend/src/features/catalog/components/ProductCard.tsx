@@ -18,6 +18,7 @@ interface ProductCardProps {
 }
 
 export function ProductCard({ product, recommendation = false, href }: ProductCardProps) {
+  const soldOut = product.available === false;
   const detailHref = href ?? `/perfumes/${product.id}`;
   const imageCandidates = useMemo(
     () => [...new Set(product.imageCandidates?.filter(Boolean) || (product.image ? [product.image] : []))],
@@ -26,7 +27,7 @@ export function ProductCard({ product, recommendation = false, href }: ProductCa
   const { image, markFailed } = useImageFallback(imageCandidates);
 
   return (
-    <article className={`${styles.card} ${recommendation ? styles.recommendation : ""}`}>
+    <article className={`${styles.card} ${soldOut ? styles.cardSoldOut : ""} ${recommendation ? styles.recommendation : ""}`}>
       <div className={styles.imageWrap}>
         <Link href={detailHref} aria-label={`Ver ${product.name}`}>
           {image ? (
@@ -48,6 +49,7 @@ export function ProductCard({ product, recommendation = false, href }: ProductCa
         <FavoriteButton productId={product.id} aliases={product.aliases} />
       </div>
       <div className={styles.cardBody}>
+        {soldOut && <span className={styles.stockBadge}>Sin stock</span>}
         <div className={styles.cardHeader}>
           <small className={styles.cardBrand}>{product.brand}</small>
           <h3><Link href={detailHref}>{product.name}</Link></h3>
@@ -56,14 +58,15 @@ export function ProductCard({ product, recommendation = false, href }: ProductCa
           )}
         </div>
         <div className={styles.prices}>
+          {soldOut && product.prices.length > 0 && <small className={styles.lastKnownPrice}>Últimos precios conocidos</small>}
           {product.prices.length ? (
             <>
               {product.prices.map((price, index) => (
                 <div
-                  className={`${styles.priceRow} ${index === 0 ? styles.bestPriceRow : ""}`}
+                  className={`${styles.priceRow} ${index === 0 && !soldOut ? styles.bestPriceRow : ""}`}
                   key={price.id ?? `${price.store}-${price.price}-${index}`}
                 >
-                  <span className={styles.storeName} title={index === 0 ? `Más barato en ${price.store}` : undefined}>
+                  <span className={styles.storeName} title={index === 0 && !soldOut ? `Más barato en ${price.store}` : undefined}>
                     {price.store}
                   </span>
                   <strong>{price.price}</strong>
@@ -74,7 +77,7 @@ export function ProductCard({ product, recommendation = false, href }: ProductCa
               ) : null}
             </>
           ) : (
-            <div className={styles.priceRow}><span className={styles.storeName}>Tienda</span><strong>Precio pendiente</strong></div>
+            <div className={styles.priceRow}><span className={styles.storeName}>Tienda</span><strong>{soldOut ? "Sin stock" : "Precio pendiente"}</strong></div>
           )}
         </div>
         <Link className={styles.storeButton} href={detailHref}>

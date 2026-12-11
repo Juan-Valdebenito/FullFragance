@@ -288,13 +288,6 @@ export function ProductDetail({ productId, backHref: backHrefProp, initialResult
   // Los afiliados comparten la fila, pero nunca participan del comparador:
   // su precio manual puede estar desactualizado.
   const displayedOffers = [
-    ...offers.map(price => ({
-      ...price,
-      key: `store-${price.storeId}-${price.storeName}`,
-      isBest: price === best,
-      affiliate: false,
-      href: storeUrl(price, fullName),
-    })),
     ...(result?.affiliateLinks ?? [])
       .filter(link => link.active && link.productId)
       .map(link => ({
@@ -307,7 +300,14 @@ export function ProductDetail({ productId, backHref: backHrefProp, initialResult
         affiliate: true,
         href: link.affiliateUrl,
       })),
-  ].sort((a, b) => Number(a.price === null) - Number(b.price === null));
+    ...offers.map(price => ({
+      ...price,
+      key: `store-${price.storeId}-${price.storeName}`,
+      isBest: price === best,
+      affiliate: false,
+      href: storeUrl(price, fullName),
+    })),
+  ];
   // Sólo datos reales: la descripción viene del perfil o de la tienda, y las
   // notas deducidas del nombre (notesInferred) no se presentan como hechos.
   const description = product.description?.trim() || null;

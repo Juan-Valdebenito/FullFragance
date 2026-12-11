@@ -23,15 +23,16 @@ function assertComparisonUnchanged(html) {
   assert.match(html, /en <strong>Silk Perfumes<\/strong>/);
   assert.match(html, /ahorras hasta <strong>\$5\.000<\/strong>/);
   assert.equal((html.match(/Más barato/g) ?? []).length, 1);
+  assert.match(rows(html).find(row => row.includes("Silk Perfumes")), /Más barato/);
   assert.doesNotMatch(meliRows(html).join(""), /Más barato|Sin stock/);
   assert.doesNotMatch(html, /Enlace de afiliado|Podemos recibir|actualizado manualmente|Ver en Mercado Libre|Ver precio en Mercado Libre/);
 }
 
-test("Mercado Libre sin precio comparte la lista y queda al final con Ver precio", () => {
+test("Mercado Libre sin precio comparte la lista y queda primero con Ver precio", () => {
   const html = render([link]);
   assert.match(html, /Ofertas actuales en 4 tiendas/);
   assert.equal(meliRows(html).length, 1);
-  assert.equal(rows(html).at(-1), meliRows(html)[0]);
+  assert.equal(rows(html)[0], meliRows(html)[0]);
   assert.match(meliRows(html)[0], /<strong>Mercado Libre<\/strong>.*<small>Disponible online<\/small>.*<strong[^>]*>Ver precio<\/strong>.*>Ver <span aria-hidden="true">↗/);
   assert.match(meliRows(html)[0], /href="https:\/\/meli.la\/AbC123" target="_blank" rel="sponsored noopener noreferrer"/);
   assertComparisonUnchanged(html);
@@ -43,6 +44,7 @@ test("precios manuales menores o mayores no alteran mejor precio ni ahorro", () 
     assert.match(html, /Ofertas actuales en 4 tiendas/);
     assert.match(meliRows(html)[0], new RegExp(manualPrice === 9990 ? "9\\.990" : "99\\.990"));
     assert.doesNotMatch(meliRows(html)[0], /Ver precio/);
+    assert.equal(rows(html)[0], meliRows(html)[0]);
     assertComparisonUnchanged(html);
   }
 });
@@ -59,8 +61,10 @@ test("sin tiendas comparadas el afiliado no se convierte en mejor precio", () =>
   assert.doesNotMatch(html, /Mejor precio hoy|Más barato|tiendas comparadas|ahorras hasta/);
 });
 
-test("los enlaces sin precio quedan después de todos los precios manuales", () => {
+test("todos los enlaces de Mercado Libre preceden a las tiendas, tengan precio o no", () => {
   const html = render([link, { ...link, id: "2", manualPrice: 19990 }]);
   assert.match(html, /Ofertas actuales en 5 tiendas/);
-  assert.match(rows(html).at(-1), />Ver precio<\/strong>/);
+  assert.equal(meliRows(html).length, 2);
+  assert.deepEqual(rows(html).slice(0, 2), meliRows(html));
+  assertComparisonUnchanged(html);
 });

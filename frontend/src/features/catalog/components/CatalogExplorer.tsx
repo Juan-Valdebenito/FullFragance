@@ -43,6 +43,7 @@ export function toProduct(item: Comparison): Product {
   return {
     id: item.product.id,
     aliases: item.product.aliases,
+    available: item.product.available,
     brand: item.product.brand,
     name: item.product.name,
     size: item.product.unit,

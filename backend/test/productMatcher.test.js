@@ -478,3 +478,17 @@ test("conectores y notas de embalaje no separan el mismo perfume", () => {
     pair({ brand: "Tommy Hilfiger", name: "Perfume Mujer Tommy Girl EDT 200Ml" }, { brand: "Tommy Hilfiger", name: "Tommy Girl Edt 200 ml (SIN CELOFÁN)" }),
   ]) assert.equal(samePerfume(a, b), true, `${a.name} <> ${b.name}`);
 });
+
+for (const [label, availability, expected] of [
+  ["todas agotadas", [false, false], false],
+  ["stock parcial", [false, true], true],
+  ["stock desconocido", [false, undefined], true],
+  ["una sola agotada", [false], false],
+]) {
+  test(`disponibilidad del catálogo: ${label}`, async () => {
+    const sources = ["falabella-cl", "ripley-cl"];
+    const [product] = await mergeScrapedProducts(availability.map((available, index) => perfume(sources[index], { available })));
+    assert.equal(product.available, expected);
+    assert.equal(product.matchedStores, availability.length);
+  });
+}

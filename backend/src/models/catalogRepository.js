@@ -581,7 +581,8 @@ async function mergeScrapedProducts(products) {
       source: offers.length > 1 ? "multi-store" : representative.source,
       sourceUrl: offers.length > 1 ? null : representative.sourceUrl,
       basePrice: positivePrices.length ? Math.min(...positivePrices) : 0,
-      available: offers.some((offer) => offer.available),
+      // Sólo declarar agotado cuando todas las tiendas confirman falta de stock.
+      available: [...offersBySource.values()].some((offer) => offer.available !== false),
       priceIsMock: offers.every((offer) => offer.priceIsMock),
       offers,
       matchedStores: offers.length,

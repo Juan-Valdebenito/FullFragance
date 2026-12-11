@@ -230,6 +230,7 @@
 }
 
 .offerBest {
+  box-shadow: inset 3px 0 0 var(--gold);
   background: color-mix(in srgb, var(--cream) 72%, transparent);
 }
 

@@ -17,6 +17,7 @@ function adapt(item: Recommendation): Product {
   return {
     id: item.product.id,
     aliases: item.product.aliases,
+    available: item.product.available,
     brand: item.product.brand,
     name: item.product.name,
     size: item.product.unit,
@@ -65,6 +66,7 @@ export function RecommendationsGrid({ className }: { className?: string }) {
             return api.featuredProducts().then(prods => prods.map(p => ({
               id: p.id,
               aliases: p.aliases,
+              available: p.available,
               brand: p.brand,
               name: p.name,
               size: p.unit,
@@ -83,6 +85,7 @@ export function RecommendationsGrid({ className }: { className?: string }) {
         .then(prods => setItems(prods.map(p => ({
           id: p.id,
           aliases: p.aliases,
+          available: p.available,
           brand: p.brand,
           name: p.name,
           size: p.unit,

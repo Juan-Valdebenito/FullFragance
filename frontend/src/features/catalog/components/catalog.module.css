@@ -914,3 +914,18 @@
     display: none;
   }
 }
+
+.stockBadge {
+  display: inline-flex;
+  align-self: flex-start;
+  border-radius: 999px;
+  padding: 4px 10px;
+  background: #f9eded;
+  color: #9b4040;
+  font-size: .78rem;
+  font-weight: 600;
+}
+
+.cardSoldOut .imageWrap img { filter: saturate(.65); }
+
+.lastKnownPrice { color: var(--on-surface-muted); font-size: .75rem; }
