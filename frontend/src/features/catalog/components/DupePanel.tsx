@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo } from "react";
+import { useId, useMemo, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { productImageCandidates } from "@/shared/api/client";
@@ -53,14 +53,26 @@ function Item({ item, inspiration }: { item: DupeItem; inspiration: boolean }) {
   </li>;
 }
 
+function ItemList({ items, inspiration }: { items: DupeItem[]; inspiration: boolean }) {
+  const [expanded, setExpanded] = useState(false);
+  const listId = useId();
+  const sorted = [...items].sort((a, b) => (a.minPrice ?? Infinity) - (b.minPrice ?? Infinity));
+  return <div className={styles.listGroup}>
+    <ul id={listId} className={`${styles.list} ${inspiration ? styles.wideList : ""}`} data-expanded={expanded}>
+      {sorted.map(item => <Item key={item.id} item={item} inspiration={inspiration} />)}
+    </ul>
+    {items.length > 1 && <button type="button" className={`${styles.toggle} ${items.length <= 4 ? styles.mobileOnly : ""}`} aria-expanded={expanded} aria-controls={listId} onClick={() => setExpanded(!expanded)}>
+      {expanded ? "Ver menos" : <><span className={styles.mobileCount}>Ver más alternativas ({items.length - 1})</span><span className={styles.desktopCount}>Ver más alternativas ({items.length - 4})</span></>}
+    </button>}
+  </div>;
+}
+
 export function DupePanel({ data }: { data?: DupeResult | null }) {
   if (!data || !(data.inspirations.length || data.alternatives.length)) return null;
-  const sorted = (items: DupeItem[]) => [...items].sort((a, b) => (a.minPrice ?? Infinity) - (b.minPrice ?? Infinity));
-  const renderItems = (items: DupeItem[], inspiration: boolean) => <ul className={`${styles.list} ${inspiration ? styles.wideList : ""}`}>{sorted(items).map(item => <Item key={item.id} item={item} inspiration={inspiration} />)}</ul>;
   return <section className={styles.panel} aria-labelledby="dupes-title">
     <h2 id="dupes-title">{data.alternatives.length ? "Alternativas inspiradas en este perfume" : "La inspiración de este perfume"}</h2>
-    {data.inspirations.length > 0 && renderItems(data.inspirations, true)}
-    {data.alternatives.length > 0 && renderItems(data.alternatives, false)}
+    {data.inspirations.length > 0 && <ItemList items={data.inspirations} inspiration />}
+    {data.alternatives.length > 0 && <ItemList items={data.alternatives} inspiration={false} />}
     <p className={styles.disclaimer}>Las similitudes son referencias de las tiendas y de la comunidad; no son equivalencias oficiales.</p>
   </section>;
 }

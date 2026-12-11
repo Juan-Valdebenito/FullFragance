@@ -39,3 +39,13 @@ test("ProductDetail incluye dupes en el HTML inicial", () => {
   assert.match(html, /<img[^>]+src="https:\/\/example\.com\/dupe\.jpg"/);
   assert.match(html, /Desde \$20\.000<\/strong><span>en 2 tiendas/);
 });
+test("alternativas se entregan en HTML con control de expansión cerrado", () => {
+  const alternatives = Array.from({ length: 6 }, (_, i) => ({ ...item, id: `pair-${i}`, product: { ...product, id: `dupe-${i}`, name: `Alternativa ${i}` } }));
+  const html = render({ inspirations: [], alternatives });
+  for (let i = 0; i < 6; i++) assert.match(html, new RegExp(`href="/perfumes/dupe-${i}"`));
+  assert.match(html, /data-expanded="false"/);
+  assert.match(html, /aria-expanded="false"/);
+  assert.match(html, /Ver más alternativas \(5\)/);
+  assert.match(html, /Ver más alternativas \(2\)/);
+  assert.doesNotMatch(render({ inspirations: [], alternatives: [item] }), /aria-expanded/);
+});
