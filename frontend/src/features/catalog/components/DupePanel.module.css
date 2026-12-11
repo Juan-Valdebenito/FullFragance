@@ -21,9 +21,9 @@
 .price b { color: var(--on-surface); }
 .button { width: 100%; margin-top: 10px; }
 .card:hover .button { border-color: var(--gold); background: var(--gold); color: var(--on-gold); }
-.inspiration { display: grid; grid-template-columns: minmax(180px, 30%) minmax(0, 1fr); }
-.inspiration .image { height: 100%; min-height: 220px; }
+.inspiration { display: grid; grid-template-columns: minmax(180px, 280px) minmax(0, 1fr); }
+.inspiration .image { width: 100%; min-width: 0; height: 100%; min-height: 220px; aspect-ratio: auto; }
 .disclaimer { margin: 12px 0 0; color: var(--on-surface-muted); font-size: .82rem; line-height: 1.5; }
 @media (max-width: 900px) { .list { grid-template-columns: repeat(2, minmax(0, 1fr)); } .wideList { grid-template-columns: minmax(0, 1fr); } }
-@media (max-width: 600px) { .list { grid-template-columns: minmax(0, 1fr); } .inspiration { display: flex; } .inspiration .image { height: auto; min-height: 0; } }
+@media (max-width: 600px) { .list { grid-template-columns: minmax(0, 1fr); } .inspiration { display: flex; } .inspiration .image { height: auto; min-height: 0; aspect-ratio: 1.38; } }
 @media (prefers-reduced-motion: reduce) { .card { transition: none; } .card:hover { transform: none; } .card:hover .image img { transform: none; } }
