@@ -16,7 +16,7 @@ test("sin relaciones no renderiza nada", () => {
 });
 test("original muestra notas, precio, ahorro en CLP y enlace interno accesible", () => {
   const html = render({ inspirations: [], alternatives: [item] });
-  for (const text of [/Alternativas inspiradas en este perfume/, /1 nota en común/, /Nota en común: Bergamota/, /Dato de la tienda/, /Desde \$20\.000 en 2 tiendas/, /Ahorro de \$80\.000 frente al original/, /href="\/perfumes\/dupe"/, /no son equivalencias oficiales/]) assert.match(html, text);
+  for (const text of [/Alternativas inspiradas en este perfume/, /1 nota en común/, /Nota en común: Bergamota/, /Dato de la tienda/, /Desde \$20\.000<\/strong><span>en 2 tiendas/, /ahorras hasta <b>\$80\.000<\/b> frente al original/, /href="\/perfumes\/dupe"/, /no son equivalencias oficiales/]) assert.match(html, text);
   assert.doesNotMatch(html, /%|muy similar|similitud estimada/i);
 });
 test("dupe muestra original verificado; sin precio nunca imprime cero", () => {
@@ -33,5 +33,5 @@ test("ProductDetail incluye dupes en el HTML inicial", () => {
   } }));
   assert.match(html, /Alternativas inspiradas en este perfume/);
   assert.match(html, /Bergamota/);
-  assert.match(html, /Desde \$20\.000 en 2 tiendas/);
+  assert.match(html, /Desde \$20\.000<\/strong><span>en 2 tiendas/);
 });
