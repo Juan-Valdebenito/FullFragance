@@ -37,17 +37,17 @@ function Item({ item, inspiration }: { item: DupeItem; inspiration: boolean }) {
         <span className={detail.brand}>{item.product.brand}</span>
         <h3>{inspiration && "Inspirado en "}{item.product.name}</h3>
         {item.product.unit && <div className={detail.tags}><span>{item.product.unit}</span></div>}
-        <div className={styles.notesBlock}>
+        {item.sharedNotes.length > 0 && <div className={styles.notesBlock}>
           <p>{item.sharedNotes.length} {item.sharedNotes.length === 1 ? "nota" : "notas"} en común</p>
-          {item.sharedNotes.length > 0 && <ul className={styles.notes} aria-label="Notas en común">
+          <ul className={styles.notes} aria-label="Notas en común">
             {item.sharedNotes.map(note => <li key={note.id} className={`${styles.note} ${detail[`note${noteTone(note.family)}`]}`} aria-label={`Nota en común: ${note.name}`}><Icon name={noteTone(note.family) === "Woody" ? "tree" : noteTone(note.family) === "Floral" ? "flower" : "leaf"} size={14} />{note.name}</li>)}
-          </ul>}
-        </div>
+          </ul>
+        </div>}
         <div className={styles.price}>
           {item.minPrice ? <><strong>Desde {money.format(item.minPrice)}</strong><span>en {item.stores} {item.stores === 1 ? "tienda" : "tiendas"}</span></> : <strong>Sin precio disponible</strong>}
           {item.savings !== null && item.savings > 0 && <span>ahorras hasta <b>{money.format(item.savings)}</b> {inspiration ? "con este perfume" : "frente al original"}</span>}
         </div>
-        <span className={`${catalog.storeButton} ${styles.button}`}>Ver perfume <span aria-hidden="true">↗</span></span>
+        <span className={`${catalog.storeButton} ${styles.button}`}>Ver perfume <span aria-hidden="true">→</span></span>
       </div>
     </Link>
   </li>;

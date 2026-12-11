@@ -18,6 +18,8 @@ test("original muestra notas, precio, ahorro en CLP y enlace interno accesible",
   const html = render({ inspirations: [], alternatives: [item] });
   for (const text of [/Alternativas inspiradas en este perfume/, /1 nota en común/, /Nota en común: Bergamota/, /Dato de la tienda/, /Desde \$20\.000<\/strong><span>en 2 tiendas/, /ahorras hasta <b>\$80\.000<\/b> frente al original/, /href="\/perfumes\/dupe"/, /no son equivalencias oficiales/]) assert.match(html, text);
   assert.doesNotMatch(html.replace(/<[^>]*>/g, ""), /%|muy similar|similitud estimada/i);
+  assert.match(html, /Ver perfume <span aria-hidden="true">→<\/span>/);
+  assert.doesNotMatch(html, /↗/);
 });
 test("dupe muestra original verificado; sin precio nunca imprime cero", () => {
   const html = render({ inspirations: [{ ...item, product: { ...product, id: "original", name: "Original" }, verified: true, minPrice: null, savings: null, sharedNotes: [] }], alternatives: [] });
@@ -25,6 +27,7 @@ test("dupe muestra original verificado; sin precio nunca imprime cero", () => {
   assert.match(html, /Verificado por FullFragance/);
   assert.match(html, /Sin precio disponible/);
   assert.doesNotMatch(html, /\$0|Ahorro/);
+  assert.doesNotMatch(html, /notas? en común|Notas en común/i);
 });
 test("ProductDetail incluye dupes en el HTML inicial", () => {
   const html = renderToStaticMarkup(React.createElement(ProductDetail, { productId: "original", initialResult: {
