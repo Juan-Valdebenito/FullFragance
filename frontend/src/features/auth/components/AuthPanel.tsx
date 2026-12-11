@@ -6,6 +6,7 @@ import { api, ApiError } from "@/shared/api/client";
 import { useOptionalSession } from "@/shared/auth/SessionContext";
 import { safeReturnPath } from "@/shared/navigation/safeReturnPath";
 import { GOOGLE_LOGIN_ENABLED, GoogleAuthButton } from "./GoogleAuthButton";
+import { TurnstileChallenge, TURNSTILE_SITE_KEY } from "./TurnstileChallenge";
 import styles from "./AuthPanel.module.css";
 
 export function AuthPanel({ mode }: { mode: "register" | "login" }) {
@@ -13,6 +14,9 @@ export function AuthPanel({ mode }: { mode: "register" | "login" }) {
   const optionalSession = useOptionalSession();
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
+  const [captchaRequired, setCaptchaRequired] = useState(false);
+  const [captchaToken, setCaptchaToken] = useState("");
+  const [challengeAttempt, setChallengeAttempt] = useState(0);
 
   const handleSuccessRedirect = async () => {
     const user = await optionalSession?.refreshUser();
@@ -25,9 +29,16 @@ export function AuthPanel({ mode }: { mode: "register" | "login" }) {
     event.preventDefault(); setLoading(true); setError(""); const form = new FormData(event.currentTarget);
     try {
       if (mode === "register") await api.register({ name: String(form.get("name")), email: String(form.get("email")), password: String(form.get("password")) });
-      else await api.login({ email: String(form.get("email")), password: String(form.get("password")) });
+      else await api.login({ email: String(form.get("email")), password: String(form.get("password")), captchaToken });
       await handleSuccessRedirect();
-    } catch (reason) { setError(reason instanceof ApiError ? reason.message : "No fue posible completar la solicitud."); setLoading(false); }
+    } catch (reason) {
+      setError(reason instanceof ApiError ? reason.message : "No fue posible completar la solicitud.");
+      if (reason instanceof ApiError && reason.captchaRequired) setCaptchaRequired(true);
+      setLoading(false);
+    } finally {
+      setCaptchaToken("");
+      setChallengeAttempt(value => value + 1);
+    }
   };
 
   return (
@@ -48,8 +59,9 @@ export function AuthPanel({ mode }: { mode: "register" | "login" }) {
           Contraseña
           <input name="password" required minLength={6} type="password" autoComplete={mode === "register" ? "new-password" : "current-password"} placeholder={mode === "register" ? "Mínimo 6 caracteres" : ""} />
         </label>
+        {mode === "login" && captchaRequired && TURNSTILE_SITE_KEY && <TurnstileChallenge key={challengeAttempt} action="login" onToken={setCaptchaToken} />}
         {error && <p className={styles.error} role="alert">{error}</p>}
-        <button disabled={loading} className={styles.submit} type="submit">
+        <button disabled={loading || (mode === "login" && captchaRequired && Boolean(TURNSTILE_SITE_KEY) && !captchaToken)} className={styles.submit} type="submit">
           {loading ? (mode === "register" ? "Creando cuenta…" : "Iniciando sesión…") : mode === "register" ? "Crear cuenta" : "Iniciar sesión"}
         </button>
       </form>

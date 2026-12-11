@@ -142,6 +142,44 @@ test("Turnstile requiere token después del tercer fallo, valida acción y hostn
   } finally { env.turnstileSecretKey = ""; }
 });
 
+test("el requisito CAPTCHA caduca tras treinta minutos de inactividad antes de comprobar el token", async t => {
+  env.turnstileSecretKey = "test-only-placeholder";
+  let now = Date.now();
+  t.mock.method(Date, "now", () => now);
+  t.mock.method(global, "fetch", () => { throw new Error("No debe consultar Cloudflare tras caducar el contador"); });
+  try {
+    for (let i = 0; i < 3; i += 1) await login(customer.email);
+    now += 30 * 60 * 1000;
+    assert.equal((await login(customer.email, password)).body.captchaRequired, true);
+    now += 1;
+    const expired = await login(customer.email);
+    assert.equal(expired.statusCode, 401);
+    assert.equal(expired.body.captchaRequired, undefined);
+    await repository.withAccount(customer.email, state => assert.equal(state.password.failures, 1));
+    const success = await login(customer.email, password);
+    assert.equal(success.statusCode, 200);
+    assert.equal(verifyToken(success.body.token).sub, customer.id);
+  } finally { env.turnstileSecretKey = ""; }
+});
+
+test("el acceso de cliente con un CAPTCHA de acción login funciona después de tres fallos", async t => {
+  env.turnstileSecretKey = "test-only-placeholder";
+  try {
+    for (let i = 0; i < 3; i += 1) {
+      const failed = await login(customer.email);
+      assert.equal(failed.body.captchaRequired, i === 2 ? true : undefined);
+    }
+    t.mock.method(global, "fetch", async (_url, options) => {
+      assert.equal(options.body.get("response"), "public-login-token");
+      return Response.json({ success: true, action: "login", hostname: "localhost" });
+    });
+    const success = await login(customer.email, password, "192.0.2.1", { captchaToken: "public-login-token" });
+    assert.equal(success.statusCode, 200);
+    assert.equal(verifyToken(success.body.token).sub, customer.id);
+    await repository.withAccount(customer.email, state => assert.equal(state.password.failures, 0));
+  } finally { env.turnstileSecretKey = ""; }
+});
+
 async function enroll() {
   const start = await login(admin.email, password);
   assert.equal(start.body.token, undefined);

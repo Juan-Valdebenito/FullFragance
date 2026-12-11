@@ -68,7 +68,7 @@ export const api = {
   productDupes: (id: string) => request<import("./types").DupeResult>(`/catalog/dupes/${encodeURIComponent(id)}`, { cache: "no-store" }),
   adminDupes: () => request<{ relations: import("./types").DupeRelation[] }>("/dupes", { cache: "no-store" }),
   saveDupe: (entry: import("./types").DupeRelation) => request<{ relation: import("./types").DupeRelation }>(entry.id ? `/dupes/${encodeURIComponent(entry.id)}` : "/dupes", { method: entry.id ? "PUT" : "POST", body: JSON.stringify(entry) }),
-  login: (body: { email: string; password: string }) => request<{ user: User }>("/auth/login", { method: "POST", body: JSON.stringify(body) }).then(saveSession),
+  login: (body: { email: string; password: string; captchaToken?: string }) => request<{ user: User }>("/auth/login", { method: "POST", body: JSON.stringify(body) }).then(saveSession),
   register: (body: { name: string; email: string; password: string }) => request<{ user: User }>("/auth/register", { method: "POST", body: JSON.stringify(body) }).then(saveSession),
   loginWithGoogle: (payload: { credential: string }) => request<{ user: User }>("/auth/google", { method: "POST", body: JSON.stringify(payload) }).then(saveSession),
   me: () => request<{ user: User }>("/auth/me").then(data => data.user),

@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { BrandIcon } from "@/shared/components/BrandIcon";
 import { api, ApiError, session, type AdminLoginResult } from "@/shared/api/client";
-import { TurnstileChallenge, TURNSTILE_SITE_KEY } from "./TurnstileChallenge";
+import { TurnstileChallenge, TURNSTILE_SITE_KEY } from "@/features/auth/components/TurnstileChallenge";
 import { GoogleAuthButton } from "@/features/auth/components/GoogleAuthButton";
 import styles from "./admin.module.css";
 

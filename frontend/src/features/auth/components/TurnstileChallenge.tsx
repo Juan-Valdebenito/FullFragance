@@ -14,19 +14,19 @@ if (typeof window !== "undefined" && !TURNSTILE_SITE_KEY) {
   console.warn("NEXT_PUBLIC_TURNSTILE_SITE_KEY no configurada: se omite el widget Turnstile.");
 }
 
-export function TurnstileChallenge({ onToken }: { onToken: (token: string) => void }) {
+export function TurnstileChallenge({ onToken, action = "admin-login" }: { onToken: (token: string) => void; action?: "login" | "admin-login" }) {
   const container = useRef<HTMLDivElement>(null);
   const [ready, setReady] = useState(false);
   const [error, setError] = useState(false);
   useEffect(() => {
     if (!ready || !container.current || !window.turnstile) return;
     const id = window.turnstile.render(container.current, {
-      sitekey: TURNSTILE_SITE_KEY, action: "admin-login", language: "es",
+      sitekey: TURNSTILE_SITE_KEY, action, language: "es",
       callback: onToken, "expired-callback": () => onToken(""),
       "error-callback": () => { onToken(""); setError(true); },
     });
     return () => window.turnstile?.remove(id);
-  }, [ready, onToken]);
+  }, [ready, onToken, action]);
   return <>
     <Script src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit" onReady={() => setReady(true)} onError={() => setError(true)} />
     <div ref={container} />

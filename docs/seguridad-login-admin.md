@@ -13,7 +13,7 @@ Validado el 11 de diciembre de 2026. Rama: `security/admin-login-mfa`, creada de
 - Fallos consecutivos 1–4: respuesta 401. Fallo 5: espera de 60 segundos; siguiente fallo una vez vencida esa espera: 300 segundos; siguientes: 900 segundos como máximo. Durante una espera se responde 429 con mensaje en español y `Retry-After`. Los intentos bloqueados no incrementan el contador ni mueven su vencimiento. Un acceso válido reinicia el contador correspondiente y treinta minutos sin un fallo efectivo reinician la escalada antes del siguiente fallo. No existe un estado de bloqueo permanente.
 - Correos inexistentes atraviesan el mismo contador, mensajes y desafío, y realizan una comparación bcrypt de coste 12 con un hash ficticio. No se consulta primero la existencia de la cuenta para decidir la respuesta pública.
 - Los limitadores IP existentes siguen activos: 20 solicitudes por IP y 5 por IP/correo en quince minutos para contraseña. TOTP comparte el límite IP y agrega 5 intentos por IP/correo extraído del token pendiente firmado. Por ello, desde la misma IP puede seguir aplicando una espera de quince minutos aunque la espera persistente de cuenta sea menor.
-- Desde el tercer fallo, la API indica `captchaRequired: true` si Turnstile está configurado. El widget usa la acción `admin-login`; el servidor consulta Siteverify y comprueba éxito, acción y hostname permitido en `FRONTEND_ORIGINS`. Un error de red o validación no autoriza el acceso. Cada token se renueva tras el intento. La CSP permite los scripts y marcos de Cloudflare.
+- Desde el tercer fallo, la API indica `captchaRequired: true` si Turnstile está configurado. El widget usa la acción `admin-login` en el acceso administrativo y `login` en el formulario público; el servidor acepta ambas acciones y consulta Siteverify para comprobar éxito y hostname permitido en `FRONTEND_ORIGINS`. Antes de exigir el desafío se aplica la caducidad del contador: tras más de treinta minutos sin un fallo efectivo, el acceso deja de requerir CAPTCHA. Un error de red o validación no autoriza el acceso. Cada token se renueva tras el intento. La CSP permite los scripts y marcos de Cloudflare.
 - Contraseña correcta de administrador devuelve un token pendiente de cinco minutos, sin sesión. También se exige TOTP a administradores que accedan por Google. Los usuarios normales siguen recibiendo su sesión sin segundo factor.
 - `POST /api/auth/totp` comprueba el código de seis dígitos o un código de recuperación y emite la sesión administrativa con `mfa: true`. Los tokens pendientes tienen audiencia y propósito distintos y no pueden usarse como sesiones. Las sesiones administrativas anteriores sin MFA se rechazan. Cambiar la contraseña desde una sesión administrativa conserva el indicador MFA y revoca la versión anterior de sesión.
 - Los secretos TOTP se cifran con AES-256-GCM, IV aleatorio y el correo como datos autenticados. Durante la inscripción, el secreto provisional viaja cifrado dentro del token pendiente y no se guarda como factor activo hasta confirmar un código. El QR se genera localmente, sin enviar la clave a un proveedor de imágenes.
@@ -33,10 +33,10 @@ Validado el 11 de diciembre de 2026. Rama: `security/admin-login-mfa`, creada de
 1. Generar la clave de cifrado fuera del repositorio:
 
    ```sh
-   node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"
+   openssl rand -hex 32
    ```
 
-2. En Render: abrir el servicio backend → Environment y guardar `TOTP_ENCRYPTION_KEY` antes de desplegar este código. Conservar esa misma clave entre reinicios y despliegues: sustituirla sin recifrar los datos impediría descifrar los factores ya inscritos. Producción rechaza una clave ausente o mal formada. En desarrollo sin clave explícita se usa una clave derivada del secreto JWT de desarrollo; esa alternativa no está permitida en producción.
+2. **El backend se niega a arrancar en producción hasta configurar `TOTP_ENCRYPTION_KEY` en Render.** Abrir el servicio backend → Environment y guardar la salida de `openssl rand -hex 32` como valor de esa variable antes de desplegar este código. Conservar esa misma clave entre reinicios y despliegues: sustituirla sin recifrar los datos impediría descifrar los factores ya inscritos. Producción también rechaza una clave mal formada. En desarrollo sin clave explícita se usa una clave derivada del secreto JWT de desarrollo; esa alternativa no está permitida en producción.
 3. En Cloudflare: crear un widget Turnstile y permitir los hostnames del frontend. En Render guardar `TURNSTILE_SECRET_KEY`. En Vercel → proyecto frontend → Settings → Environment Variables guardar `NEXT_PUBLIC_TURNSTILE_SITE_KEY` para los entornos que correspondan y volver a desplegar. Configurar ambas claves juntas o dejar ambas vacías. No usar las claves de prueba de Cloudflare en producción.
 4. Mantener `FRONTEND_ORIGINS` con los orígenes exactos de Vercel/dominio propio que se usarán: la validación de Turnstile compara el hostname devuelto contra esta lista. Mantener `TRUST_PROXY=true` detrás de Render, según la configuración ya existente. La IP registrada es la que Express obtiene mediante esa política; con el proxy de sesiones de Vercel puede corresponder al proxy. El contador persistente por cuenta no depende de esa IP.
 5. Sin secreto Turnstile, el backend omite la validación y emite una advertencia una vez por proceso. Sin clave pública, el frontend no monta el widget y emite una advertencia una vez al cargar su módulo en el navegador. La ausencia de Turnstile no detiene la aplicación.
@@ -84,11 +84,13 @@ frontend/next.config.ts
 frontend/src/app/session-api/[...path]/route.ts
 frontend/src/features/admin/components/AdminLogin.tsx
 frontend/src/features/admin/components/MonitoringSection.tsx
-frontend/src/features/admin/components/TurnstileChallenge.tsx
+frontend/src/features/auth/components/TurnstileChallenge.tsx
 frontend/src/features/admin/components/admin.module.css
 frontend/src/features/auth/components/GoogleAuthButton.tsx
+frontend/src/features/auth/components/AuthPanel.tsx
 frontend/src/shared/api/client.ts
 frontend/test/session-security.test.cjs
+frontend/test/public-login-captcha.test.cjs
 docs/seguridad-login-admin.md
 ```
 
@@ -99,42 +101,41 @@ Las pruebas existentes de afiliados y dupes solo ajustan sus sesiones administra
 Suite completa del backend (`cd backend && npm test`):
 
 ```text
-ℹ tests 257
+ℹ tests 259
 ℹ suites 0
-ℹ pass 257
+ℹ pass 259
 ℹ fail 0
 ℹ cancelled 0
 ℹ skipped 0
 ℹ todo 0
-ℹ duration_ms 9395.608874
+ℹ duration_ms 12564.757575
 ```
 
-Incluye 13 pruebas nuevas de seguridad: correo normalizado entre IPs, persistencia al recargar el repositorio, esperas fijas y escalada, reinicio por éxito/inactividad, misma respuesta y coste bcrypt para desconocidos, Turnstile omitido/configurado/fallo cerrado, token pendiente, inscripción y cifrado, código TOTP incorrecto, anti-replay, recuperación y consumo concurrente, expiración/revocación, Google administrativo/cliente, rechazo de sesiones administrativas sin MFA, retención de registros y configuración obligatoria de producción.
+Incluye 15 pruebas nuevas de seguridad: correo normalizado entre IPs, persistencia al recargar el repositorio, esperas fijas y escalada, reinicio por éxito/inactividad, misma respuesta y coste bcrypt para desconocidos, Turnstile omitido/configurado/fallo cerrado, caducidad del requisito CAPTCHA antes de verificar el token y acceso público con acción `login`, token pendiente, inscripción y cifrado, código TOTP incorrecto, anti-replay, recuperación y consumo concurrente, expiración/revocación, Google administrativo/cliente, rechazo de sesiones administrativas sin MFA, retención de registros y configuración obligatoria de producción. Las dos regresiones de caducidad y acción pública fallaron antes del parche y pasan después.
 
 Suite del frontend (`cd frontend && npm test`):
 
 ```text
-ℹ tests 32
+ℹ tests 33
 ℹ suites 0
-ℹ pass 32
+ℹ pass 33
 ℹ fail 0
 ℹ cancelled 0
 ℹ skipped 0
 ℹ todo 0
-ℹ duration_ms 820.519006
 ```
 
-Incluye pruebas del proxy que verifican que el token pendiente no cree una sesión, que TOTP configure la cookie HttpOnly sin exponer el JWT en JSON, y que `Retry-After`/`captchaRequired` lleguen al navegador.
+Incluye pruebas del proxy que verifican que el token pendiente no cree una sesión, que TOTP configure la cookie HttpOnly sin exponer el JWT en JSON, y que `Retry-After`/`captchaRequired` lleguen al navegador. Una prueba del formulario público ejecuta el rechazo con CAPTCHA requerido, muestra el widget con acción `login`, recibe su token, lo envía al reintentar y comprueba la redirección al dashboard.
 
 Build del frontend (`cd frontend && npm run build`), Next.js 16.4.5:
 
 ```text
 Creating an optimized production build ...
-✓ Compiled successfully in 135ms
+✓ Compiled successfully in 239ms
 Running TypeScript ...
-Finished TypeScript in 1019ms ...
+Finished TypeScript in 3.8s ...
 Collecting page data using 11 workers ...
-✓ Generating static pages using 11 workers (54/54) in 877ms
+✓ Generating static pages using 11 workers (54/54) in 775ms
 Finalizing page optimization ...
 ```
 

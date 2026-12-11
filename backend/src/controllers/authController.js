@@ -43,6 +43,7 @@ async function login(req, res, next) {
     const password = req.body.password;
     if (!email || typeof password !== "string" || password.length > 128) return res.status(400).json({ error: "Correo y contraseña son obligatorios." });
     const result = await securityRepository.withAccount(email, async state => {
+      security.resetIfIdle(state.password);
       const wait = security.waiting(state.password);
       if (wait) return { ...wait, reason: "Contraseña: intento durante la espera" };
       if ((state.password.failures || 0) >= 3 && security.turnstileEnabled() &&

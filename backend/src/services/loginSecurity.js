@@ -26,7 +26,7 @@ async function verifyCaptcha(token, ip) {
       signal: AbortSignal.timeout(8000),
     });
     const data = await response.json();
-    return response.ok && data.success === true && data.action === "admin-login" &&
+    return response.ok && data.success === true && ["login", "admin-login"].includes(data.action) &&
       env.frontendOrigins.some(origin => new URL(origin).hostname === data.hostname);
   } catch { return false; }
 }
@@ -38,7 +38,7 @@ function retryAfter(counter, now = Date.now()) {
 function fail(counter, now = Date.now()) {
   // Traffic during a wait never moves its deadline. An idle account recovers automatically.
   if (retryAfter(counter, now)) return;
-  if (now - (counter.lastFailure || 0) > 30 * 60 * 1000) reset(counter);
+  resetIfIdle(counter, now);
   counter.failures = (counter.failures || 0) + 1;
   counter.lastFailure = now;
   if (counter.failures >= 5) {
@@ -47,6 +47,9 @@ function fail(counter, now = Date.now()) {
   }
 }
 function reset(counter) { counter.failures = 0; counter.blockedUntil = 0; counter.lastFailure = 0; }
+function resetIfIdle(counter, now = Date.now()) {
+  if (now - (counter.lastFailure || 0) > 30 * 60 * 1000) reset(counter);
+}
 function waiting(counter, now = Date.now()) {
   const seconds = retryAfter(counter, now);
   return seconds ? { status: 429, retryAfter: seconds, body: { error: `Demasiados intentos. Espera ${seconds} segundos antes de intentar nuevamente.` } } : null;
@@ -125,5 +128,5 @@ function completeSecondFactor(user, state, pending, code) {
   return { status: 200, body };
 }
 
-module.exports = { turnstileEnabled, verifyCaptcha, retryAfter, fail, reset, waiting,
+module.exports = { turnstileEnabled, verifyCaptcha, retryAfter, fail, reset, resetIfIdle, waiting,
   beginSecondFactor, verifyPending, completeSecondFactor, encrypt, decrypt };
