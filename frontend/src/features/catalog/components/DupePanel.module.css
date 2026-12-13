@@ -2,7 +2,7 @@
 .panel { min-width: 0; }
 .panel h2 { font-family: var(--font-display), sans-serif; font-size: 20px; font-weight: 700; margin: 0 0 14px; color: var(--text); }
 .list, .notes { padding: 0; margin: 0; list-style: none; }
-.list { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 12px; }
+.list { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
 .listGroup + .listGroup { margin-top: 14px; }
 .list[data-expanded="false"] > .item:nth-child(n + 4) { display: none; }
 .item { min-width: 0; }

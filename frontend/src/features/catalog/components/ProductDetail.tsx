@@ -395,7 +395,12 @@ export function ProductDetail({ productId, backHref: backHrefProp, initialResult
         <span aria-current="page">{title}</span>
       </nav>
 
+      {/* Escritorio: columna izquierda fija (imagen + "Sobre este perfume"),
+          derecha con precios; abajo notas/alternativas a todo el ancho.
+          Bajo 1024 px la columna izquierda se disuelve (display: contents) y
+          el orden vuelve a ser imagen, precios, notas, sobre este perfume. */}
       <section className={d.top}>
+        <div className={d.leftCol}>
         <div className={d.gallery}>
           <Link className={d.back} href={backHref} aria-label="Volver al catálogo">
             <svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><path d="M12 4l-6 6 6 6" /></svg>
@@ -416,6 +421,20 @@ export function ProductDetail({ productId, backHref: backHrefProp, initialResult
               <span className={d.placeholder}><BrandIcon size={96} /></span>
             )}
           </div>
+        </div>
+          {(description || facts.length > 0) && <section className={`${styles.details} ${d.about}`} aria-labelledby="about-title">
+            <h2 id="about-title">Sobre este perfume</h2>
+            <div className={styles.about}>
+              <div className={styles.aboutText}>
+                {description && <p>{description}</p>}
+                {facts.length > 0 && (
+                  <dl className={styles.facts}>
+                    {facts.map(fact => <div key={fact.label}><dt>{fact.label}</dt><dd>{fact.value}</dd></div>)}
+                  </dl>
+                )}
+              </div>
+            </div>
+          </section>}
         </div>
 
         <div className={d.info}>
@@ -471,40 +490,26 @@ export function ProductDetail({ productId, backHref: backHrefProp, initialResult
             verified={hasComparison}
           />
         </div>
-      </section>
 
-      {(notes.length > 0 || (result?.dupes && (result.dupes.alternatives.length || result.dupes.inspirations.length))) && (
-        <div className={d.lower}>
-          {notes.length > 0 && (
-            <section className={d.notes} aria-labelledby="notes-title">
-              <h2 id="notes-title">Notas olfativas</h2>
-              <ul className={d.noteGrid}>
-                {notes.map(note => (
-                  <li key={note.id}>
-                    <span>{note.family}</span>
-                    <strong>{note.name}</strong>
-                  </li>
-                ))}
-              </ul>
-            </section>
-          )}
-          <DupePanel data={result?.dupes} />
-        </div>
-      )}
-
-      {(description || facts.length > 0) && <section className={styles.details} aria-labelledby="about-title">
-        <h2 id="about-title">Sobre este perfume</h2>
-        <div className={styles.about}>
-          <div className={styles.aboutText}>
-            {description && <p>{description}</p>}
-            {facts.length > 0 && (
-              <dl className={styles.facts}>
-                {facts.map(fact => <div key={fact.label}><dt>{fact.label}</dt><dd>{fact.value}</dd></div>)}
-              </dl>
+        {(notes.length > 0 || (result?.dupes && (result.dupes.alternatives.length || result.dupes.inspirations.length))) && (
+          <div className={d.lower}>
+            {notes.length > 0 && (
+              <section className={d.notes} aria-labelledby="notes-title">
+                <h2 id="notes-title">Notas olfativas</h2>
+                <ul className={d.noteGrid}>
+                  {notes.map(note => (
+                    <li key={note.id}>
+                      <span>{note.family}</span>
+                      <strong>{note.name}</strong>
+                    </li>
+                  ))}
+                </ul>
+              </section>
             )}
+            <DupePanel data={result?.dupes} />
           </div>
-        </div>
-      </section>}
+        )}
+      </section>
 
       <PriceHistory history={result?.history ?? []} storeHistory={result?.storeHistory} prices={result?.prices ?? []} />
 

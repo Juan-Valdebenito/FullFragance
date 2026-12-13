@@ -6,16 +6,23 @@
 .breadcrumb a:hover { color: var(--accent-text); text-decoration: underline; }
 .breadcrumb [aria-current] { color: var(--text); }
 
-.top { display: flex; gap: 48px; flex-wrap: wrap; align-items: flex-start; }
+/* Bajo 1024 px: una columna (imagen, precios, notas/alternativas, sobre este
+   perfume). La columna izquierda sólo existe como caja en escritorio. */
+.top { display: flex; flex-direction: column; gap: 28px; }
+.leftCol { display: contents; }
+.gallery { order: 1; }
+.info { order: 2; }
+.lower { order: 3; }
+.about { order: 4; }
 
-.gallery { flex: 1 1 460px; min-width: 0; position: relative; height: 520px; border-radius: 24px; overflow: hidden; background: radial-gradient(circle at 50% 45%, #fbf6ef 0%, #e8dccb 80%); }
+.gallery { min-width: 0; position: relative; height: 520px; border-radius: 24px; overflow: hidden; background: radial-gradient(circle at 50% 45%, #fbf6ef 0%, #e8dccb 80%); }
 .visual { position: absolute; inset: 40px; }
 .visual img { object-fit: contain; mix-blend-mode: multiply; }
 .placeholder { position: absolute; inset: 0; display: grid; place-items: center; color: #7d5a24; }
 .storesBadge { position: absolute; z-index: 1; top: 18px; left: 18px; background: #1a1510; color: #e2b97a; font-size: 14px; font-weight: 600; padding: 7px 12px; border-radius: 8px; }
 .back { display: none; }
 
-.info { flex: 1 1 520px; min-width: 0; display: flex; flex-direction: column; gap: 18px; }
+.info { min-width: 0; display: flex; flex-direction: column; gap: 18px; }
 .eyebrow { font-size: 13px; letter-spacing: 1.4px; text-transform: uppercase; color: var(--muted); }
 .title { margin: 6px 0 10px; font-family: var(--font-display), sans-serif; font-size: 40px; font-weight: 700; letter-spacing: -0.5px; line-height: 1.1; color: var(--text); }
 .tags { display: flex; gap: 8px; flex-wrap: wrap; list-style: none; margin: 0; padding: 0; }
@@ -57,13 +64,33 @@
 .mobileText { display: none; }
 .matchNote { margin: 10px 0 0; font-size: 12px; color: var(--muted); }
 
-.lower { display: flex; gap: 48px; flex-wrap: wrap; margin-top: 48px; align-items: flex-start; }
+.lower { display: flex; gap: 48px; flex-wrap: wrap; margin-top: 20px; align-items: flex-start; }
 .lower > * { flex: 1 1 460px; min-width: 0; margin: 0; }
 .notes h2 { margin: 0 0 14px; font-family: var(--font-display), sans-serif; font-size: 20px; color: var(--text); }
 .noteGrid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; list-style: none; margin: 0; padding: 0; }
 .noteGrid li { padding: 16px; border-radius: 14px; background: var(--card-bg); border: 1px solid var(--card-border); display: flex; flex-direction: column; gap: 8px; }
 .noteGrid span { font-size: 12px; letter-spacing: 1px; text-transform: uppercase; color: var(--muted); }
 .noteGrid strong { font-weight: 500; line-height: 1.5; color: var(--text); }
+
+/* Escritorio: 5/12 imagen + "Sobre este perfume" (fija al hacer scroll),
+   7/12 precios; notas y alternativas a todo el ancho; historial al final.
+   Un mismo ritmo vertical (56 px) entre bloques. */
+@media (min-width: 1024px) {
+  .top { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); column-gap: 48px; row-gap: 56px; align-items: start; }
+  .leftCol { display: flex; flex-direction: column; gap: 32px; position: sticky; top: 172px; }
+  .gallery { height: 420px; }
+  .info { grid-column: 2; grid-row: 1; }
+  .lower { grid-column: 1 / -1; margin-top: 0; flex-wrap: nowrap; }
+  .lower > * { flex: 1 1 0; }
+  .leftCol .about { margin: 0; padding: 0; border: 0; }
+  .leftCol .about > h2, .notes h2, .lower h2 { margin: 0 0 14px; font-family: var(--font-display), sans-serif; font-size: 20px; font-weight: 700; }
+  .leftCol .about > div { display: block; margin-top: 0; }
+  .leftCol .about p { max-width: none; margin-top: 0; }
+  /* Historial: misma línea izquierda y mismo tamaño de título que el resto. */
+  .page > .top ~ section { margin-top: 56px; }
+  .page > section:is([aria-label="Historial de precios"], [aria-labelledby="history-title"]) { border: 0; border-radius: 0; background: none; padding: 0; overflow: visible; }
+  .page > section:is([aria-label="Historial de precios"], [aria-labelledby="history-title"]) h2 { margin-top: 0; font-size: 20px; }
+}
 
 @media (max-width: 700px) {
   .page { padding-top: 0; }
@@ -73,7 +100,7 @@
   .visual { inset: 24px; }
   .back { display: grid; place-items: center; position: absolute; z-index: 2; top: 14px; left: 14px; width: 44px; height: 44px; border-radius: 50%; background: #ffffffd9; color: #1a1510; }
   .storesBadge { top: auto; bottom: 14px; left: 14px; font-size: 13px; }
-  .info { flex-basis: 100%; gap: 14px; }
+  .info { gap: 14px; }
   .eyebrow { font-size: 12px; letter-spacing: 1.2px; }
   .title { font-size: 28px; margin: 4px 0 8px; }
   .tags { display: none; }
@@ -95,6 +122,6 @@
   .chevron { display: block; }
   .desktopText { display: none; }
   .mobileText { display: inline; }
-  .lower { margin-top: 28px; gap: 28px; }
+  .lower { margin-top: 10px; gap: 28px; }
   .noteGrid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
