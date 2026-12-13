@@ -327,155 +327,24 @@
   padding-block: 20px 0;
 }
 
-.footerInner {
-  display: grid;
-  grid-template-columns: minmax(260px, 1.5fr) repeat(3, minmax(150px, .7fr));
-  gap: clamp(28px, 4vw, 58px);
-  padding-block: 48px 40px;
-  align-items: start;
-}
-
+ .footerInner { display: grid; grid-template-columns: minmax(230px, 1.25fr) minmax(260px, 1.4fr) repeat(2, minmax(150px, .8fr)); gap: 28px; padding-block: 28px; align-items: start; }
 .footer .brand { color: var(--footer-strong); }
-/* El recorte de la etiqueta del ícono toma el fondo del footer */
 .footer .brand svg { --surface: var(--surface-inverse); }
-
-.footerProfile {
-  display: grid;
-  gap: 16px;
-}
-
-.footerProfile p {
-  max-width: 42ch;
-  font-size: .92rem;
-  line-height: 1.6;
-}
-
-.footerContact {
-  display: grid;
-  gap: 6px;
-  list-style: none;
-  font-size: .9rem;
-}
-
-.footerContact a,
-.footerColumn a {
-  transition: color var(--transition);
-}
-
-.footerContact a:hover,
-.footerColumn a:hover {
-  color: var(--gold);
-}
-
-.footerColumn {
-  display: grid;
-  gap: 10px;
-}
-
-.footerColumn h2 {
-  margin-bottom: 4px;
-  color: var(--footer-strong);
-  font-family: var(--font-display);
-  font-size: 1.05rem;
-  font-weight: 700;
-}
-
-.footerColumn a {
-  font-size: .9rem;
-  line-height: 1.35;
-}
-
-.footer a:focus-visible {
-  outline: 2px solid var(--gold);
-  outline-offset: 3px;
-}
-
-/* Barra final: derechos y créditos de los autores */
-.footerStudio {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: 28px 40px;
-  padding-block: 28px 32px;
-  border-top: 1px solid rgb(247 241 232 / 8%);
-}
-
-/* Fuera de diciembre la firma queda sola: margin-left la mantiene a la derecha */
-.footerStudio a {
-  margin-left: auto;
-  display: inline-grid;
-  justify-items: start;
-  gap: 6px;
-  padding: 18px 28px;
-  border: 1px solid rgb(var(--gold-rgb) / 30%);
-  border-radius: var(--radius-xl);
-  background: radial-gradient(circle at 50% 0%, rgb(var(--gold-rgb) / 16%), transparent 70%);
-  transition: border-color var(--transition), transform var(--transition);
-}
-
-.footerStudio a:hover {
-  border-color: rgb(var(--gold-rgb) / 70%);
-  transform: translateY(-2px);
-}
-
-.footerStudioLabel {
-  font-size: .8rem;
-  letter-spacing: .14em;
-  text-transform: uppercase;
-}
-
-.footerStudioName {
-  display: inline-flex;
-  align-items: center;
-  gap: 10px;
-  color: var(--footer-strong);
-  font-family: var(--font-display);
-  font-size: clamp(1.8rem, 5vw, 3rem);
-  font-weight: 700;
-  line-height: 1.1;
-}
-
-.footerStudioName svg {
-  color: var(--gold);
-  transition: translate var(--transition);
-}
-
-.footerStudio a:hover .footerStudioName svg { translate: 4px 0; }
-
-.footerBottom {
-  border-top: 1px solid rgb(247 241 232 / 10%);
-}
-
-.footerBottom > div {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px 24px;
-  padding-block: 18px;
-  font-size: .85rem;
-}
-
-.footerSocial,
-.footerCredits a {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  transition: color var(--transition);
-}
-
-.footerSocial:hover,
-.footerCredits a:hover { color: var(--gold); }
-
-.footerCredits a { gap: 4px; color: var(--gold); }
-.footerCredits a:hover strong { text-decoration: underline; text-underline-offset: 3px; }
-
-.footerCredits strong {
-  color: var(--gold);
-  font-weight: 600;
-  white-space: nowrap;
-}
+.footerProfile { display: grid; gap: 8px; }
+.footerProfile p { font-size: 14px; line-height: 1.4; }
+.footerContact { display: grid; gap: 6px; list-style: none; font-size: 14px; }
+.footerSocial, .footerCredits a { display: inline-flex; align-items: center; gap: 4px; }
+.footerColumn h2 { color: #e2b97a; font-size: 13px; font-weight: 700; text-transform: uppercase; letter-spacing: .1em; margin-bottom: 10px; }
+.footerColumn h2 button { display: none; }
+.footerLinks { display: grid; gap: 7px; align-content: start; }
+.footerExplore { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.footerColumn a { font-size: 14px; line-height: 1.35; }
+.footer a:hover { color: #e2b97a; }
+.footer a:focus-visible, .footer button:focus-visible { outline: 2px solid #e2b97a; outline-offset: 3px; }
+.footerBottom { border-top: 1px solid #3a322a; }
+.footerBottom > div { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 20px; padding-block: 16px; font-size: 13px; }
+.footerCredits a { color: #e2b97a; }
+.footerCredits strong { font-weight: 600; }
 
 /* ─── Responsive ─────────────────────────────────────────────────────────── */
 
@@ -526,8 +395,7 @@
 }
 
 @media (max-width: 1050px) {
-  .footerInner { grid-template-columns: repeat(3, 1fr); }
-  .footerInner > .footerProfile { grid-column: 1 / -1; }
+  .footerInner { grid-template-columns: repeat(2, 1fr); }
 }
 
 @media (max-width: 600px) {
@@ -542,11 +410,19 @@
   .brand svg { width: 26px; height: 26px; }
   .loginLink,
   .registerLink { padding: 8px 10px; font-size: .78rem; white-space: nowrap; }
-  .footerInner { grid-template-columns: 1fr 1fr; padding-block: 36px 28px; }
-  .footerProfile { grid-column: 1 / -1; }
+  .footerInner { grid-template-columns: 1fr; gap: 0; padding-block: 24px 12px; }
+  .footerProfile { margin-bottom: 16px; }
+  .footerContact a { display: inline-flex; align-items: center; min-height: 44px; }
+  .footerContact { gap: 0; }
+  .footerColumn { border-top: 1px solid #3a322a; }
+  .footerColumn h2 { margin: 0; }
+  .footerColumn h2 > span { display: none; }
+  .footerColumn h2 button { display: flex; width: 100%; min-height: 44px; align-items: center; justify-content: space-between; color: inherit; font: inherit; letter-spacing: inherit; text-transform: inherit; background: transparent; border: 0; cursor: pointer; }
+  .footerLinks { display: none; padding-bottom: 8px; }
+  .footerLinksOpen { display: grid; grid-template-columns: 1fr; gap: 0; }
+  .footerLinks a { display: flex; align-items: center; min-height: 44px; }
   .footerBottom > div { flex-direction: column; align-items: flex-start; }
-  .footerStudio { flex-direction: column; align-items: center; }
-  .footerStudio a { margin-left: 0; justify-items: center; text-align: center; }
+  .footerBottom a { min-height: 44px; display: inline-flex; align-items: center; }
 }
 
 /* A 420px no caben marca, menú, tema y dos botones de cuenta. Queda "Ingresar";

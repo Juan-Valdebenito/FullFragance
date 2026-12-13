@@ -5,7 +5,7 @@ import { FooterPlatformLinks } from "./FooterPlatformLinks";
 import { AdBanner } from "./AdBanner";
 import { Icon } from "./Icon";
 import { GUIDES } from "@/features/guides/guides";
-import { SeasonFooter } from "@/features/seasons/components/SeasonScene";
+import { FooterGroup } from "./FooterGroup";
 import styles from "./shared.module.css";
 
 const EXPLORE_LINKS = [
@@ -56,58 +56,43 @@ export function Footer({ compact = false }: { compact?: boolean }) {
       <div className={`container ${styles.footerInner}`}>
         <section className={styles.footerProfile}>
           <Brand />
-          <p>Comparamos perfumes originales en las principales tiendas de Chile para que sepas dónde está más barato antes de comprar.</p>
+          <p>Comparamos perfumes originales en tiendas de Chile.</p>
           <ul className={styles.footerContact}>
-            <li><a href="mailto:fullfragance67@gmail.com">fullfragance67@gmail.com</a></li>
-            <li><a href="tel:+56984616551">+56 9 8461 6551</a></li>
+            <li><a className={styles.footerSocial} href="mailto:fullfragance67@gmail.com"><Icon name="mail" size={16} /> fullfragance67@gmail.com</a></li>
+            <li><a className={styles.footerSocial} href="tel:+56984616551"><Icon name="phone" size={16} /> +56 9 8461 6551</a></li>
             <li>
               <a className={styles.footerSocial} href={SITE_INSTAGRAM.href} target="_blank" rel="noopener noreferrer" aria-label={`Instagram de FullFragance (@${SITE_INSTAGRAM.handle})`}>
                 <Icon name="instagram" size={18} />
                 <span>@{SITE_INSTAGRAM.handle}</span>
               </a>
             </li>
-            <li>Temuco, Chile</li>
+            <li className={styles.footerSocial}><Icon name="pin" size={16} /> Temuco, Chile</li>
           </ul>
         </section>
 
-        <nav className={styles.footerColumn} aria-label="Explorar">
-          <h2>Explorar</h2>
+        <FooterGroup title="Explorar" explore>
           <FooterPlatformLinks />
           {EXPLORE_LINKS.map(link => <Link key={link.href} href={link.href}>{link.label}</Link>)}
-        </nav>
+        </FooterGroup>
 
-        <nav className={styles.footerColumn} aria-label="Guías">
-          <h2>Guías</h2>
+        <FooterGroup title="Guías">
           {FOOTER_GUIDES.map(guide => <Link key={guide.slug} href={`/guias/${guide.slug}`}>{guide.shortTitle}</Link>)}
           <Link href="/guias">Todas las guías</Link>
-        </nav>
+        </FooterGroup>
 
-        <nav className={styles.footerColumn} aria-label="Ayuda">
-          <h2>Ayuda</h2>
+        <FooterGroup title="Ayuda">
           <a href="mailto:fullfragance67@gmail.com">Soporte</a>
           <a href="mailto:fullfragance67@gmail.com?subject=Corrección de datos">Reportar un precio</a>
           <Link href="/sobre-nosotros">Sobre nosotros</Link>
           <Link href="/como-comparamos">Cómo comparamos</Link>
           <Link href="/politica-de-datos">Política de datos</Link>
           <Link href="/politica-de-uso">Política de uso</Link>
-        </nav>
-      </div>
-
-      {/* Franja final: decoración de temporada a un lado y la firma del estudio al otro */}
-      <div className={`container ${styles.footerStudio}`}>
-        <SeasonFooter />
-        <a href={STUDIO.href} target="_blank" rel="noopener noreferrer" aria-label={`${STUDIO.name}: sitio web del estudio que diseñó y desarrolló FullFragance (se abre en otra pestaña)`}>
-          <span className={styles.footerStudioLabel}>Software diseñado y desarrollado por</span>
-          <span className={styles.footerStudioName}>
-            {STUDIO.name}
-            <Icon name="arrow" size={22} />
-          </span>
-        </a>
+        </FooterGroup>
       </div>
 
       <div className={styles.footerBottom}>
         <div className="container">
-          <p>© {year} FullFragance. Precios informados por cada tienda.</p>
+          <p>© {year} FullFragance · Precios informados por cada tienda</p>
           <p className={styles.footerCredits}>
             Creado y desarrollado por{" "}
             {AUTHORS.map((author, i) => (
@@ -120,6 +105,7 @@ export function Footer({ compact = false }: { compact?: boolean }) {
               </span>
             ))}
           </p>
+          <a href={STUDIO.href} target="_blank" rel="noopener noreferrer">Desarrollado por {STUDIO.name} ›</a>
         </div>
       </div>
     </footer>
