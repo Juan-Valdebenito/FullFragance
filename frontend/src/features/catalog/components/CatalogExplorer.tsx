@@ -1,7 +1,7 @@
 "use client";
-import { useCallback, useEffect, useMemo, useState, useSyncExternalStore, type FormEvent } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore, type FormEvent } from "react";
 import Link from "next/link";
-import { useSearchParams, usePathname, useRouter } from "next/navigation";
+import { useSearchParams, usePathname } from "next/navigation";
 import { api, ApiError, productImageCandidates, productImageUrl } from "@/shared/api/client";
 import type { CatalogSearchResult, Comparison } from "@/shared/api/types";
 import { useOptionalSession } from "@/shared/auth/SessionContext";
@@ -10,6 +10,7 @@ import { rememberCatalogReturn } from "@/shared/navigation/catalogReturn";
 import type { Product } from "../domain/product";
 import { storeLabels } from "../domain/stores";
 import { isPerfumeSegment, perfumeSegments } from "../domain/segment";
+import { catalogRequest } from "../domain/catalogRequest";
 import { money } from "../domain/display";
 import { isReturningVisitor } from "../domain/watch";
 import { CatalogCard, CatalogCardSkeleton } from "./CatalogCard";
@@ -33,7 +34,6 @@ const SECTION_TITLES: Partial<Record<SortMode, string>> = {
   price: "Los más baratos",
   stores: "En más tiendas",
 };
-const FILTER_KEYS = ["brand", "cat", "gender", "minPrice", "maxPrice", "store", "presentation", "segment", "size", "concentration", "minStores", "sort", "page"];
 
 const noSubscription = () => () => {};
 
@@ -99,11 +99,11 @@ const VALUE_SHORTCUTS: Shortcut[] = [
 ];
 
 export function CatalogExplorer({
-  initialQuery = "",
   initialResult = null,
+  initialSearchKey,
 }: {
-  initialQuery?: string;
   initialResult?: CatalogSearchResult | null;
+  initialSearchKey?: string;
 }) {
   const optionalSession = useOptionalSession();
   const user = optionalSession?.user ?? null;
@@ -111,10 +111,9 @@ export function CatalogExplorer({
 
   const pathname = usePathname();
   const searchParams = useSearchParams();
-  const router = useRouter();
 
   // ── Estado desde la URL ─────────────────────────────────────────────────
-  const urlQuery    = searchParams.get("q")      ?? initialQuery;
+  const urlQuery    = searchParams.get("q")      ?? "";
   const brand       = searchParams.get("brand")  ?? "";
   const category    = searchParams.get("cat")    ?? "";
   const gender      = searchParams.get("gender") ?? "";
@@ -143,39 +142,48 @@ export function CatalogExplorer({
   const [filtersOpen, setFiltersOpen] = useState(false);
   const [pageInput, setPageInput] = useState("");
   const [attempt, setAttempt] = useState(0);
+  const [retryUntil, setRetryUntil] = useState(0);
+  const hydratedKey = useRef(initialResult ? initialSearchKey : undefined);
+  useEffect(() => {
+    if (!retryUntil) return;
+    const timer = window.setTimeout(() => setRetryUntil(0), Math.max(0, retryUntil - Date.now()));
+    return () => window.clearTimeout(timer);
+  }, [retryUntil]);
   const returning = useSyncExternalStore(noSubscription, isReturningVisitor, () => true);
 
   // Filtros, orden y paginación se resuelven en el backend: sólo viaja la página
   // visible. La clave reúne los parámetros de la URL que afectan el resultado.
   const searchKey = useMemo(() => {
-    const params = new URLSearchParams();
-    for (const key of FILTER_KEYS) {
-      const value = searchParams.get(key);
-      if (value) params.set(key, value);
-    }
-    params.set("comparison", comparison);
+    const params = new URLSearchParams(searchParams);
     if (urlQuery) params.set("q", urlQuery);
-    params.set("pageSize", String(PRODUCTS_PER_PAGE));
-    return params.toString();
-  }, [searchParams, urlQuery, comparison]);
+    return catalogRequest(params).toString();
+  }, [searchParams, urlQuery]);
 
-  const [loadedKey, setLoadedKey] = useState<string | null>(initialResult ? null : "");
+  const [loadedKey, setLoadedKey] = useState<string | null>(initialResult ? initialSearchKey ?? null : "");
   const pending = loading || (loadedKey !== null && loadedKey !== searchKey);
 
   useEffect(() => {
+    if (hydratedKey.current === searchKey && attempt === 0) return;
     let cancelled = false;
+    const controller = new AbortController();
     // Espera breve para agrupar cambios seguidos (ej. escribir un precio).
     const timeout = window.setTimeout(async () => {
+      hydratedKey.current = undefined;
       try {
-        const data = await api.searchCatalog(new URLSearchParams(searchKey));
+        const data = await api.searchCatalog(new URLSearchParams(searchKey), { signal: controller.signal });
         if (!cancelled) { setResult(data); setError(""); setLoadedKey(searchKey); }
       } catch (reason) {
-        if (!cancelled) { setError(reason instanceof ApiError ? reason.message : "No se pudo cargar el catálogo."); setLoadedKey(searchKey); }
+        if (!cancelled) {
+          const limited = reason instanceof ApiError && reason.status === 429;
+          setError(limited ? "Estamos recibiendo muchas visitas. Espera un momento y vuelve a intentarlo; tus filtros siguen guardados." : "No se pudo cargar el catálogo. Vuelve a intentarlo en un momento.");
+          if (limited) setRetryUntil(Date.now() + Math.max(1, reason.retryAfter || 30) * 1000);
+          setLoadedKey(searchKey);
+        }
       } finally {
         if (!cancelled) setLoading(false);
       }
     }, 150);
-    return () => { cancelled = true; window.clearTimeout(timeout); };
+    return () => { cancelled = true; window.clearTimeout(timeout); controller.abort(); };
   }, [searchKey, attempt]);
 
   // ── URL ─────────────────────────────────────────────────────────────────
@@ -188,9 +196,10 @@ export function CatalogExplorer({
     const query = params.toString();
     const url = query ? `${pathname}?${query}` : pathname;
     // replace para filtros (no crea entrada en historial), push para paginación.
-    if (mode === "push") router.push(url, { scroll: false });
-    else router.replace(url, { scroll: false });
-  }, [pathname, router]);
+    // Native history integrates with useSearchParams without rerunning SSR.
+    if (mode === "push") window.history.pushState(null, "", url);
+    else window.history.replaceState(null, "", url);
+  }, [pathname]);
 
   const setFilters = useCallback((changes: Record<string, string | null>) => applyParams({ ...changes, page: null }), [applyParams]);
   const setFilter = (key: string, value: string) => setFilters({ [key]: value || null });
@@ -328,7 +337,7 @@ export function CatalogExplorer({
 
           {isAdmin && (
             <p className={styles.adminNote}>
-              Eres admin: la sincronización de las tiendas está en <Link href="/admin/sincronizacion">Panel → Sincronización</Link>.
+              Eres admin: la sincronización de las tiendas está en <Link prefetch={false} href="/admin/sincronizacion">Panel → Sincronización</Link>.
             </p>
           )}
 
@@ -381,7 +390,7 @@ export function CatalogExplorer({
           {error ? (
             <div className={styles.empty} role="alert">
               <p>{error}</p>
-              <button type="button" className={styles.secondaryButton} onClick={() => { setError(""); setLoading(true); setAttempt(value => value + 1); }}>Reintentar</button>
+              <button type="button" className={styles.secondaryButton} disabled={retryUntil > 0} onClick={() => { setError(""); setLoading(true); setAttempt(value => value + 1); }}>{retryUntil > 0 ? "Espera un momento para reintentar" : "Reintentar"}</button>
             </div>
           ) : !result && loading ? (
             <div className={styles.grid} aria-label="Cargando perfumes">

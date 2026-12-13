@@ -36,7 +36,9 @@ module.exports = {
     .map((email) => email.trim().toLowerCase())
     .filter(Boolean),
   frontendOrigins: parseOrigins(process.env.FRONTEND_ORIGINS),
-  trustProxy: process.env.TRUST_PROXY === "true" ? 1 : false,
+  // Render terminates the public connection at its reverse proxy. Explicit
+  // TRUST_PROXY=false still supports deployments directly exposed to clients.
+  trustProxy: (process.env.TRUST_PROXY ?? process.env.RENDER) === "true" ? 1 : false,
   databaseUrl: process.env.DATABASE_URL || "",
   pgHost: process.env.PGHOST || "localhost",
   pgPort: Number(process.env.PGPORT || 5432),

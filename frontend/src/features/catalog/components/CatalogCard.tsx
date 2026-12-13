@@ -65,7 +65,7 @@ export function CatalogCard({ item, onOpen }: { item: Comparison; onOpen?: () =>
   return (
     <article className={`${styles.card} ${soldOut ? styles.cardSoldOut : ""}`}>
       <div className={styles.media}>
-        <Link href={href} className={styles.mediaLink} onClick={onOpen} tabIndex={-1} aria-hidden="true">
+        <Link prefetch={false} href={href} className={styles.mediaLink} onClick={onOpen} tabIndex={-1} aria-hidden="true">
           {image ? (
             <Image src={image} unoptimized alt="" fill sizes="(max-width: 900px) 50vw, 400px" onError={() => markFailed(image)} />
           ) : (
@@ -91,7 +91,7 @@ export function CatalogCard({ item, onOpen }: { item: Comparison; onOpen?: () =>
           {product.brand}<span className={styles.desktopOnly}> · {segmentLabel(product.brand)}</span>
         </span>
         <h3 className={styles.name}>
-          <Link href={href} onClick={onOpen} title={product.name}>{name}</Link>
+          <Link prefetch={false} href={href} onClick={onOpen} title={product.name}>{name}</Link>
         </h3>
         {meta && <span className={styles.meta}>{meta}</span>}
 
@@ -123,7 +123,7 @@ export function CatalogCard({ item, onOpen }: { item: Comparison; onOpen?: () =>
           </ul>
         )}
 
-        <Link className={styles.compare} href={href} onClick={onOpen} aria-label={`${storeCount > 1 ? `Comparar ${stores}` : "Ver perfume"}: ${product.brand} ${name}`}>
+        <Link prefetch={false} className={styles.compare} href={href} onClick={onOpen} aria-label={`${storeCount > 1 ? `Comparar ${stores}` : "Ver perfume"}: ${product.brand} ${name}`}>
           <span className={styles.desktopOnly}>{storeCount > 1 ? `Comparar ${stores}` : "Ver perfume"} →</span>
           <span className={styles.mobileOnly}>{storeCount > 1 ? stores : "Ver"} →</span>
         </Link>

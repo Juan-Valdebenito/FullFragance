@@ -19,48 +19,48 @@ function PerfumesSections({ showPersonalTools }: { showPersonalTools: boolean })
     <>
       <section>
         <p className={styles.megaHeading}>Para quién</p>
-        <Link href="/dashboard?q=mujer">Perfumes de mujer</Link>
-        <Link href="/dashboard?q=hombre">Perfumes de hombre</Link>
-        <Link href="/dashboard?q=unisex">Fragancias unisex</Link>
-        <Link className={styles.viewAll} href="/dashboard">
+        <Link prefetch={false} href="/dashboard?q=mujer">Perfumes de mujer</Link>
+        <Link prefetch={false} href="/dashboard?q=hombre">Perfumes de hombre</Link>
+        <Link prefetch={false} href="/dashboard?q=unisex">Fragancias unisex</Link>
+        <Link prefetch={false} className={styles.viewAll} href="/dashboard">
           Ver catálogo completo
         </Link>
       </section>
       <section>
         <p className={styles.megaHeading}>Familias olfativas</p>
-        <Link href="/dashboard?q=floral">Florales</Link>
-        <Link href="/dashboard?q=amaderado">Amaderadas</Link>
-        <Link href="/dashboard?q=citrico">Cítricas</Link>
-        <Link href="/dashboard?q=gourmand">Gourmand</Link>
-        <Link href="/dashboard?q=oriental">Orientales</Link>
+        <Link prefetch={false} href="/dashboard?q=floral">Florales</Link>
+        <Link prefetch={false} href="/dashboard?q=amaderado">Amaderadas</Link>
+        <Link prefetch={false} href="/dashboard?q=citrico">Cítricas</Link>
+        <Link prefetch={false} href="/dashboard?q=gourmand">Gourmand</Link>
+        <Link prefetch={false} href="/dashboard?q=oriental">Orientales</Link>
       </section>
       <section>
         <p className={styles.megaHeading}>Concentración</p>
-        <Link href="/dashboard?q=edp">Eau de Parfum</Link>
-        <Link href="/dashboard?q=edt">Eau de Toilette</Link>
-        <Link href="/dashboard?q=parfum">Parfum y Extrait</Link>
-        <Link href="/dashboard?q=colonia">Colonias</Link>
+        <Link prefetch={false} href="/dashboard?q=edp">Eau de Parfum</Link>
+        <Link prefetch={false} href="/dashboard?q=edt">Eau de Toilette</Link>
+        <Link prefetch={false} href="/dashboard?q=parfum">Parfum y Extrait</Link>
+        <Link prefetch={false} href="/dashboard?q=colonia">Colonias</Link>
       </section>
       <section>
         <p className={styles.megaHeading}>Marcas destacadas</p>
-        <Link href="/dashboard?q=carolina herrera">Carolina Herrera</Link>
-        <Link href="/dashboard?q=giorgio armani">Giorgio Armani</Link>
-        <Link href="/dashboard?q=versace">Versace</Link>
-        <Link href="/dashboard?q=ralph lauren">Ralph Lauren</Link>
-        <Link href="/dashboard?q=dolce gabbana">Dolce &amp; Gabbana</Link>
+        <Link prefetch={false} href="/dashboard?q=carolina herrera">Carolina Herrera</Link>
+        <Link prefetch={false} href="/dashboard?q=giorgio armani">Giorgio Armani</Link>
+        <Link prefetch={false} href="/dashboard?q=versace">Versace</Link>
+        <Link prefetch={false} href="/dashboard?q=ralph lauren">Ralph Lauren</Link>
+        <Link prefetch={false} href="/dashboard?q=dolce gabbana">Dolce &amp; Gabbana</Link>
       </section>
       {showPersonalTools && (
         <section className={styles.toolsColumn}>
           <p className={styles.megaHeading}>Encuentra tu fragancia</p>
-          <Link href="/test">
+          <Link prefetch={false} href="/test">
             <strong>Test olfativo</strong>
             <small>Descubre qué notas van contigo</small>
           </Link>
-          <Link href="/recomendaciones">
+          <Link prefetch={false} href="/recomendaciones">
             <strong>Recomendaciones</strong>
             <small>Selección basada en tu perfil</small>
           </Link>
-          <Link href="/favoritos">
+          <Link prefetch={false} href="/favoritos">
             <strong>Mis favoritos</strong>
             <small>Revisa tus perfumes guardados</small>
           </Link>
@@ -126,7 +126,7 @@ function MobileNav({
         <div className={`container ${styles.mobileInner}`} onClick={() => setOpen(false)}>
           <nav className={styles.mobileLinks} aria-label="Navegación móvil">
             {items.map(item => (
-              <Link
+              <Link prefetch={false}
                 key={item.label}
                 className={item.activeKey && active === item.activeKey ? styles.active : ""}
                 href={item.href}
@@ -159,7 +159,7 @@ function CategoryLinks({ summaries, current }: { summaries: SegmentSummary[]; cu
         const active = current === segment.value;
         return (
           <li key={segment.value || "all"}>
-            <Link
+            <Link prefetch={false}
               href={segment.value ? `/dashboard?segment=${segment.value}` : "/dashboard"}
               aria-current={active ? "page" : undefined}
               className={active ? styles.categoryActive : undefined}
@@ -193,9 +193,9 @@ export function HeaderNav({ active, summaries }: { active?: "catalog" | "test"; 
           <CategoryTabs summaries={summaries} />
         </Suspense>
         <div className={styles.secondaryLinks}>
-          {isAdmin && <Link href="/admin">Panel admin</Link>}
-          <Link className={styles.offersLink} href="/ofertas">Mejores ofertas</Link>
-          <Link href="/guias">Guías</Link>
+          {isAdmin && <Link prefetch={false} href="/admin">Panel admin</Link>}
+          <Link prefetch={false} className={styles.offersLink} href="/ofertas">Mejores ofertas</Link>
+          <Link prefetch={false} href="/guias">Guías</Link>
         </div>
       </nav>
 

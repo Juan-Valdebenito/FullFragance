@@ -30,9 +30,14 @@ async function proxy(request: Request, { params }: { params: Promise<{ path: str
     cache: "no-store",
   });
 
+  const responseHeaders = new Headers({ "content-type": upstream.headers.get("content-type") ?? "application/json" });
+  for (const name of ["retry-after", "ratelimit-limit", "ratelimit-remaining", "ratelimit-reset"]) {
+    const value = upstream.headers.get(name);
+    if (value) responseHeaders.set(name, value);
+  }
   return new Response(upstream.body, {
     status: upstream.status,
-    headers: { "content-type": upstream.headers.get("content-type") ?? "application/json" },
+    headers: responseHeaders,
   });
 }
 

@@ -41,6 +41,10 @@ const registrationLimiter = createRateLimiter({
 });
 const analyticsLimiter = createRateLimiter({ windowMs: 60 * 1000, max: 60 });
 
+// Image fallbacks must not exhaust the budget for catalog/search requests.
+// Keep the image proxy bounded independently (including cache hits).
+app.use("/api/images", createRateLimiter({ windowMs: 15 * 60 * 1000, max: 600 }));
+app.get("/api/images/ripley/:sku?", imageController.ripleyImage);
 app.use("/api", apiLimiter);
 app.use("/api/auth/login", loginIpLimiter, loginLimiter);
 app.use("/api/auth/totp", loginIpLimiter, createRateLimiter({
@@ -57,7 +61,6 @@ app.use(["/api/analytics/page-view", "/api/analytics/outbound-click"], analytics
 // text/plain evita el preflight de CORS al enviar beacons a otro origen.
 app.use("/api/analytics/outbound-click", express.json({ type: "text/plain", limit: "2kb", strict: true }));
 
-app.get("/api/images/ripley/:sku?", imageController.ripleyImage);
 if (!isProduction) {
   app.get("/api/openapi.json", (_req, res) => res.json(openapi));
   app.use(
