@@ -29,7 +29,7 @@ export function ProductCard({ product, recommendation = false, href }: ProductCa
   return (
     <article className={`${styles.card} ${soldOut ? styles.cardSoldOut : ""} ${recommendation ? styles.recommendation : ""}`}>
       <div className={styles.imageWrap}>
-        <Link href={detailHref} aria-label={`Ver ${product.name}`}>
+        <Link prefetch={false} href={detailHref} aria-label={`Ver ${product.name}`}>
           {image ? (
             <Image
               src={image}
@@ -52,7 +52,7 @@ export function ProductCard({ product, recommendation = false, href }: ProductCa
         {soldOut && <span className={styles.stockBadge}>Sin stock</span>}
         <div className={styles.cardHeader}>
           <small className={styles.cardBrand}>{product.brand}</small>
-          <h3><Link href={detailHref}>{product.name}</Link></h3>
+          <h3><Link prefetch={false} href={detailHref}>{product.name}</Link></h3>
           {[product.size, ...product.notes].filter(Boolean).length > 0 && (
             <p className={styles.notes}>{[product.size, ...product.notes].filter(Boolean).join(" · ")}</p>
           )}
@@ -80,7 +80,7 @@ export function ProductCard({ product, recommendation = false, href }: ProductCa
             <div className={styles.priceRow}><span className={styles.storeName}>Tienda</span><strong>{soldOut ? "Sin stock" : "Precio pendiente"}</strong></div>
           )}
         </div>
-        <Link className={styles.storeButton} href={detailHref}>
+        <Link prefetch={false} className={styles.storeButton} href={detailHref}>
           {recommendation ? (
             <><span>Comparar</span><Icon name="chart" size={16} /></>
           ) : (

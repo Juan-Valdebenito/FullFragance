@@ -1,3 +1,6 @@
+import { catalogRequest } from "@/features/catalog/domain/catalogRequest";
+import { headers } from "next/headers";
+import { internalHeaders } from "@/shared/api/internalHeaders";
 import type { Metadata } from "next";
 import { Header } from "@/shared/components/Header";
 import { Footer } from "@/shared/components/Footer";
@@ -14,16 +17,16 @@ export const metadata: Metadata = {
 export default async function DashboardPage({
   searchParams,
 }: {
-  searchParams: Promise<{ q?: string | string[] }>;
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
   const params = await searchParams;
-  const initialQuery = typeof params.q === "string" ? params.q : "";
-  const catalogParams = new URLSearchParams({
-    comparison: initialQuery ? "all" : "multiple",
-    pageSize: "12",
-  });
-  if (initialQuery) catalogParams.set("q", initialQuery);
+  const urlParams = new URLSearchParams();
+  for (const [key, value] of Object.entries(params)) {
+    if (typeof value === "string") urlParams.set(key, value);
+  }
+  const catalogParams = catalogRequest(urlParams);
   const initialResult = await api.searchCatalog(catalogParams, {
+    headers: internalHeaders(await headers()),
     authenticated: false,
     next: { revalidate: 3600 },
   }).catch(() => null);
@@ -31,7 +34,7 @@ export default async function DashboardPage({
   return (
     <>
       <Header active="catalog" />
-      <DashboardContent initialQuery={initialQuery} initialResult={initialResult} />
+      <DashboardContent initialResult={initialResult} initialSearchKey={catalogParams.toString()} />
       <Footer />
     </>
   );

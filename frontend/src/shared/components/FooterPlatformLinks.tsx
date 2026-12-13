@@ -11,7 +11,7 @@ export function FooterPlatformLinks() {
   return (
     <>
       {links.map(item => (
-        <Link key={item.href} href={item.href}>
+        <Link prefetch={false} key={item.href} href={item.href}>
           {item.label}
         </Link>
       ))}

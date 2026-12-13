@@ -9,7 +9,7 @@ import styles from "./shared.module.css";
 
 function FavoritesLink() {
   return (
-    <Link className={styles.iconAction} href="/favoritos" aria-label="Favoritos">
+    <Link prefetch={false} className={styles.iconAction} href="/favoritos" aria-label="Favoritos">
       <Icon name="heart" />
     </Link>
   );
@@ -33,8 +33,8 @@ export function HeaderActions() {
       <div className={styles.actions}>
         <FavoritesLink />
         <ThemeToggle />
-        <Link className={styles.loginLink} href="/login">Ingresar</Link>
-        <Link className={styles.registerLink} href="/registro">Crear cuenta</Link>
+        <Link prefetch={false} className={styles.loginLink} href="/login">Ingresar</Link>
+        <Link prefetch={false} className={styles.registerLink} href="/registro">Crear cuenta</Link>
       </div>
     );
   }
@@ -42,7 +42,7 @@ export function HeaderActions() {
   return (
     <div className={styles.actions}>
       {isAdmin && (
-        <Link
+        <Link prefetch={false}
           href="/admin"
           style={{
             background: "var(--gold-light)",
@@ -61,7 +61,7 @@ export function HeaderActions() {
       )}
       <FavoritesLink />
       <ThemeToggle />
-      <Link aria-label="Perfil" href="/perfil"><Icon name="user" /></Link>
+      <Link prefetch={false} aria-label="Perfil" href="/perfil"><Icon name="user" /></Link>
       <LogoutButton />
     </div>
   );

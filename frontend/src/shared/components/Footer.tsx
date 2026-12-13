@@ -72,21 +72,21 @@ export function Footer({ compact = false }: { compact?: boolean }) {
 
         <FooterGroup title="Explorar" explore>
           <FooterPlatformLinks />
-          {EXPLORE_LINKS.map(link => <Link key={link.href} href={link.href}>{link.label}</Link>)}
+          {EXPLORE_LINKS.map(link => <Link prefetch={false} key={link.href} href={link.href}>{link.label}</Link>)}
         </FooterGroup>
 
         <FooterGroup title="Guías">
-          {FOOTER_GUIDES.map(guide => <Link key={guide.slug} href={`/guias/${guide.slug}`}>{guide.shortTitle}</Link>)}
-          <Link href="/guias">Todas las guías</Link>
+          {FOOTER_GUIDES.map(guide => <Link prefetch={false} key={guide.slug} href={`/guias/${guide.slug}`}>{guide.shortTitle}</Link>)}
+          <Link prefetch={false} href="/guias">Todas las guías</Link>
         </FooterGroup>
 
         <FooterGroup title="Ayuda">
           <a href="mailto:fullfragance67@gmail.com">Soporte</a>
           <a href="mailto:fullfragance67@gmail.com?subject=Corrección de datos">Reportar un precio</a>
-          <Link href="/sobre-nosotros">Sobre nosotros</Link>
-          <Link href="/como-comparamos">Cómo comparamos</Link>
-          <Link href="/politica-de-datos">Política de datos</Link>
-          <Link href="/politica-de-uso">Política de uso</Link>
+          <Link prefetch={false} href="/sobre-nosotros">Sobre nosotros</Link>
+          <Link prefetch={false} href="/como-comparamos">Cómo comparamos</Link>
+          <Link prefetch={false} href="/politica-de-datos">Política de datos</Link>
+          <Link prefetch={false} href="/politica-de-uso">Política de uso</Link>
         </FooterGroup>
       </div>
 

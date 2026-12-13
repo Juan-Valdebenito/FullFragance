@@ -2,6 +2,7 @@ import { cache } from "react";
 import type { Metadata } from "next";
 import { notFound, permanentRedirect } from "next/navigation";
 import { headers } from "next/headers";
+import { internalHeaders } from "@/shared/api/internalHeaders";
 import { Header } from "@/shared/components/Header";
 import { Footer } from "@/shared/components/Footer";
 import { AdBanner } from "@/shared/components/AdBanner";
@@ -36,7 +37,8 @@ const RETRY_DELAY_MS = 4_000;
 
 async function fetchProduct(id: string): Promise<ProductLoad> {
   try {
-    const [data, dupes] = await Promise.all([api.productPrices(id), api.productDupes(id).catch(() => null)]);
+    const init = { headers: internalHeaders(await headers()) };
+    const [data, dupes] = await Promise.all([api.productPrices(id, init), api.productDupes(id, init).catch(() => null)]);
     return { data: { ...data, dupes }, status: 200 };
   } catch (reason) {
     return { data: null, status: reason instanceof ApiError ? reason.status : 0 };

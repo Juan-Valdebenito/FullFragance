@@ -12,6 +12,8 @@ module.exports = function loadSource(filename, cache = new Map()) {
   loaded.paths = Module._nodeModulePaths(path.dirname(filename));
   cache.set(filename, loaded);
   loaded.require = name => {
+    // Next enforces this marker at build time; Node tests load server modules directly.
+    if (name === "server-only") return {};
     if (name.endsWith(".module.css")) return { default: {} };
     if (name.startsWith(".") || name.startsWith("@/")) {
       const base = name.startsWith("@/") ? path.resolve(__dirname, "../src", name.slice(2)) : path.resolve(path.dirname(filename), name);

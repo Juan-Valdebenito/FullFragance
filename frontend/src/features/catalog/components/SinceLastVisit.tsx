@@ -66,7 +66,7 @@ export function SinceLastVisit() {
       <ul className={styles.sinceList}>
         {shown.map(({ item, previous, current }) => (
           <li key={item.product.id}>
-            <Link href={`/perfumes/${encodeURIComponent(item.product.id)}`} className={styles.dropItem}>
+            <Link prefetch={false} href={`/perfumes/${encodeURIComponent(item.product.id)}`} className={styles.dropItem}>
               <Thumb item={item} />
               <span>
                 <span className={styles.dropName}>{shortName(item.product.name, item.product.brand)}</span>

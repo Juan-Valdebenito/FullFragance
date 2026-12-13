@@ -7,15 +7,15 @@ import styles from "./dashboard.module.css";
 // El catálogo abre directo con los atajos, el saludo y los perfumes; la fila de
 // atajos va a todo el ancho y los anuncios laterales quedan dentro del explorador.
 export function DashboardContent({
-  initialQuery = "",
   initialResult = null,
+  initialSearchKey,
 }: {
-  initialQuery?: string;
   initialResult?: CatalogSearchResult | null;
+  initialSearchKey?: string;
 }) {
   return (
     <main className={styles.page}>
-      <CatalogExplorer initialQuery={initialQuery} initialResult={initialResult} />
+      <CatalogExplorer initialResult={initialResult} initialSearchKey={initialSearchKey} />
     </main>
   );
 }

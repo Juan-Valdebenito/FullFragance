@@ -11,7 +11,7 @@ const { databaseUrl } = require("./config/env");
 const { notFoundHandler, errorHandler } = require("./middleware/errorHandler");
 const imageController = require("./controllers/imageController");
 const { isProduction, trustProxy } = require("./config/env");
-const { createRateLimiter, authKey } = require("./middleware/rateLimit");
+const { createRateLimiter, createApiRateLimiter, authKey } = require("./middleware/rateLimit");
 const { securityHeaders, corsOptions } = require("./middleware/security");
 const { verifyPending } = require("./services/loginSecurity");
 
@@ -25,7 +25,7 @@ app.use(cors(corsOptions()));
 app.use(express.json({ limit: "100kb", strict: true }));
 app.use(morgan("dev"));
 
-const apiLimiter = createRateLimiter({ windowMs: 15 * 60 * 1000, max: 600 });
+const apiLimiter = createApiRateLimiter();
 const loginLimiter = createRateLimiter({
   windowMs: 15 * 60 * 1000,
   max: 5,
@@ -41,6 +41,10 @@ const registrationLimiter = createRateLimiter({
 });
 const analyticsLimiter = createRateLimiter({ windowMs: 60 * 1000, max: 60 });
 
+// Image fallbacks must not exhaust the budget for catalog/search requests.
+// Keep the image proxy bounded independently (including cache hits).
+app.use("/api/images", createRateLimiter({ windowMs: 15 * 60 * 1000, max: 600 }));
+app.get("/api/images/ripley/:sku?", imageController.ripleyImage);
 app.use("/api", apiLimiter);
 app.use("/api/auth/login", loginIpLimiter, loginLimiter);
 app.use("/api/auth/totp", loginIpLimiter, createRateLimiter({
@@ -57,7 +61,6 @@ app.use(["/api/analytics/page-view", "/api/analytics/outbound-click"], analytics
 // text/plain evita el preflight de CORS al enviar beacons a otro origen.
 app.use("/api/analytics/outbound-click", express.json({ type: "text/plain", limit: "2kb", strict: true }));
 
-app.get("/api/images/ripley/:sku?", imageController.ripleyImage);
 if (!isProduction) {
   app.get("/api/openapi.json", (_req, res) => res.json(openapi));
   app.use(
