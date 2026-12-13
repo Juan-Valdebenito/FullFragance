@@ -2,11 +2,10 @@
 
 import { CatalogExplorer } from "@/features/catalog/components/CatalogExplorer";
 import type { CatalogSearchResult } from "@/shared/api/types";
-import { AdSidebarLayout } from "@/shared/components/AdSidebarLayout";
 import styles from "./dashboard.module.css";
 
-// Mismo patrón que la home: sin bloque de título aparte ni pestañas; el
-// catálogo abre directo con su título, los segmentos y los perfumes.
+// El catálogo abre directo con los atajos, el saludo y los perfumes; la fila de
+// atajos va a todo el ancho y los anuncios laterales quedan dentro del explorador.
 export function DashboardContent({
   initialQuery = "",
   initialResult = null,
@@ -16,11 +15,7 @@ export function DashboardContent({
 }) {
   return (
     <main className={styles.page}>
-      <AdSidebarLayout>
-        <div className={styles.main}>
-          <CatalogExplorer initialQuery={initialQuery} initialResult={initialResult} />
-        </div>
-      </AdSidebarLayout>
+      <CatalogExplorer initialQuery={initialQuery} initialResult={initialResult} />
     </main>
   );
 }

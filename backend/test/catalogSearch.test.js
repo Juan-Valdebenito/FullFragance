@@ -139,3 +139,29 @@ test("deduce el género desde el nombre cuando el catálogo no lo trae", async (
   assert.deepEqual(await ids({ q: "perfume de mujer" }), ["idole-sin-genero", "set-good-girl"]);
   currentCatalog = catalog;
 });
+
+test("filtra por volumen, concentración, mínimo de tiendas y varias tiendas", async () => {
+  const ids = async (query) => (await searchCatalog(query)).items.map((entry) => entry.product.id).sort();
+  assert.deepEqual(await ids({ size: "100" }), ["asad", "aventus", "sauvage"]);
+  // Un set trae varios volúmenes: no cuenta como 80 ml.
+  assert.deepEqual(await ids({ size: "80" }), []);
+  assert.deepEqual(await ids({ concentration: "EDT" }), ["sauvage"]);
+  assert.deepEqual(await ids({ concentration: "EDP" }), ["asad", "aventus", "set-good-girl"]);
+  assert.deepEqual(await ids({ concentration: "otra" }), ["asad", "aventus", "sauvage", "set-good-girl"]);
+  assert.deepEqual(await ids({ minStores: "2" }), ["sauvage"]);
+  assert.deepEqual(await ids({ store: "Silk Perfumes|Paris" }), ["asad", "aventus", "sauvage"]);
+});
+
+test("ordena por ahorro frente a la segunda tienda con stock", async () => {
+  currentCatalog = [
+    item("gap-small", { prices: [{ storeName: "A", price: 10000 }, { storeName: "B", price: 11000 }, { storeName: "C", price: 90000 }] }),
+    item("gap-big", { prices: [{ storeName: "A", price: 10000 }, { storeName: "B", price: 20000 }] }),
+    item("sold-out-gap", { prices: [{ storeName: "A", price: 10000 }, { storeName: "B", price: 99000, available: false }] }),
+  ];
+  try {
+    const { items } = await searchCatalog({ sort: "savings" });
+    assert.deepEqual(items.map((entry) => entry.product.id), ["gap-big", "gap-small", "sold-out-gap"]);
+  } finally {
+    currentCatalog = catalog;
+  }
+});

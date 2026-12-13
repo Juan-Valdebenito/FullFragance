@@ -12,6 +12,39 @@ const SUGGESTED_PRODUCTS = 6;
 const FEW_MATCHES = 3;
 const SUGGESTED_BRANDS = 4;
 const GENDERS = new Set(["Masculino", "Femenino", "Unisex"]);
+const CONCENTRATIONS = new Set(["EDP", "EDT", "Parfum"]);
+
+// Volumen principal en ml, leído del formato o del nombre ("100 ml", "3.4 oz"
+// no cuenta). Los sets no tienen un único volumen.
+function volumeMl(product, isSet) {
+  if (isSet) return null;
+  const match = `${product.unit || ""} ${product.name || ""}`.match(/(\d+(?:[.,]\d+)?)\s*ml\b/i);
+  if (!match) return null;
+  const volume = Number(match[1].replace(",", "."));
+  return Number.isFinite(volume) && volume > 0 ? Math.round(volume) : null;
+}
+
+// Ahorro frente a la segunda tienda más barata con stock (una por tienda). Es
+// la cifra que muestra la tarjeta del catálogo, así el orden y el número coinciden.
+function secondBestGap(prices = []) {
+  const byStore = new Map();
+  for (const price of prices) {
+    if (price.available === false || !(price.price > 0)) continue;
+    const current = byStore.get(price.storeName);
+    if (current === undefined || price.price < current) byStore.set(price.storeName, price.price);
+  }
+  const sorted = [...byStore.values()].sort((a, b) => a - b);
+  return sorted.length > 1 ? sorted[1] - sorted[0] : 0;
+}
+
+// Concentración declarada en el nombre. "Parfum" agrupa Parfum y Extrait, y no
+// confunde "Eau de Parfum" (EDP).
+function concentrationOf(haystack) {
+  if (/\b(?:edp|eau de parfum)\b/.test(haystack)) return "EDP";
+  if (/\b(?:edt|eau de toilette)\b/.test(haystack)) return "EDT";
+  if (/\b(?:extrait|parfum|elixir)\b/.test(haystack)) return "Parfum";
+  return "";
+}
 
 // Se calcula desde el texto para evitar datos de catálogos previos que
 // marcaron como set un perfume individual con el volumen repetido.
@@ -49,16 +82,19 @@ async function getSearchIndex() {
   if (cachedIndexSource === comparison) return cachedIndex;
   cachedIndex = comparison.map((item) => {
     const haystack = normalize([item.product.brand, item.product.name, item.product.category, item.product.unit].filter(Boolean).join(" "));
+    const isSet = isSetProduct(item.product);
     return {
     item,
     haystack,
+    volume: volumeMl(item.product, isSet),
+    concentration: concentrationOf(haystack),
     gender: inferGender(item.product, haystack),
     segment: perfumeSegmentForBrand(item.product.brand),
-    isSet: isSetProduct(item.product),
+    isSet,
     stores: new Set(item.prices.map((price) => price.storeName)),
     storeCount: item.product.matchedStores ?? item.prices.length,
     price: item.minPrice ?? item.product.basePrice,
-    savings: item.maxPrice && item.minPrice ? item.maxPrice - item.minPrice : 0,
+    savings: secondBestGap(item.prices),
     sortName: `${item.product.brand} ${item.product.name}`,
     };
   });
@@ -89,6 +125,7 @@ function parseSearchParams(query = {}) {
   const sort = text(query.sort);
   const presentation = text(query.presentation);
   const gender = text(query.gender);
+  const concentration = text(query.concentration);
   return {
     q: text(query.q, 200),
     brand: text(query.brand),
@@ -96,7 +133,11 @@ function parseSearchParams(query = {}) {
     gender: GENDERS.has(gender) ? gender : "",
     minPrice: positiveNumber(query.minPrice),
     maxPrice: positiveNumber(query.maxPrice),
-    store: text(query.store),
+    // Varias tiendas separadas por "|": basta con que el perfume esté en una.
+    stores: text(query.store, 400).split("|").map((value) => value.trim()).filter(Boolean),
+    size: clampInt(query.size, 0, 0, 1000),
+    concentration: CONCENTRATIONS.has(concentration) ? concentration : "",
+    minStores: clampInt(query.minStores, 0, 0, 50),
     presentation: presentation === "set" || presentation === "individual" ? presentation : "",
     // "multiple" = sólo perfumes en 2+ tiendas; "all" o vacío = todos.
     comparison: text(query.comparison) === "multiple",
@@ -118,7 +159,10 @@ function matchesFilters(entry, filters) {
     && (!filters.gender || entry.gender === filters.gender)
     && (!filters.minPrice || entry.price >= filters.minPrice)
     && (!filters.maxPrice || entry.price <= filters.maxPrice)
-    && (!filters.store || entry.stores.has(filters.store))
+    && (!filters.stores.length || filters.stores.some((store) => entry.stores.has(store)))
+    && (!filters.size || entry.volume === filters.size)
+    && (!filters.concentration || entry.concentration === filters.concentration)
+    && (!filters.minStores || entry.storeCount >= filters.minStores)
     && (!filters.presentation || (filters.presentation === "set" ? entry.isSet : !entry.isSet))
     && (!filters.segment || entry.segment === filters.segment);
 }

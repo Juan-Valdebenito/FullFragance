@@ -1,7 +1,7 @@
 :root {
   color-scheme: light;
-  /* Tipografía: Josefin Sans (la del logo) para títulos, Plex Sans para el resto */
-  --font-display:     var(--font-josefin), "Century Gothic", "Futura", sans-serif;
+  /* Tipografía: Sora para títulos, precios y la marca; Plex Sans para el resto */
+  --font-display:     var(--font-sora), "Segoe UI", sans-serif;
   --font-body:        var(--font-plex), "Segoe UI", Arial, sans-serif;
 
   /* Surfaces */
@@ -96,6 +96,22 @@
   --error-border:       #f2b8b5;
   --on-error-container: #93000a;
 
+  /* Rediseño del catálogo (equivalentes claros de "Oscuro cálido").
+     --accent-text cumple 4.5:1 sobre las superficies claras. */
+  --accent-text:      #7d5a24;
+  --accent-fill:      #d6a75e;
+  --on-accent:        #1a1510;
+  --header-bg:        #fbf8f3;
+  --band-bg:          #f4efe7;
+  --card-bg:          #ffffff;
+  --card-border:      #e6ddd0;
+  --field-bg:         #ffffff;
+  --field-border:     #d9cdbd;
+  --chip-bg:          #ffffff;
+  --chip-active-bg:   #f6ead6;
+  --price-drop:       #1f7a3a;
+  --overlay:          rgb(26 21 16 / 55%);
+
   /* Espaciado vertical entre secciones */
   --space-section:    clamp(40px, 6vw, 64px);
   --space-section-sm: clamp(24px, 4vw, 36px);
@@ -104,27 +120,28 @@
 /* ─── Warm Dark Theme (Espresso & Champagne Gold) ─────── */
 [data-theme="dark"] {
   color-scheme: dark;
-  --surface:          #161412;
-  --surface-dim:      #110f0e;
-  --surface-bright:   #23201d;
-  --surface-lowest:   #1c1917;
-  --surface-low:      #262320;
-  --surface-container:#2e2925;
-  --surface-high:     #38322d;
-  --surface-highest:  #443d37;
+  /* "Oscuro cálido" del diseño aprobado */
+  --surface:          #15120f;
+  --surface-dim:      #110e0b;
+  --surface-bright:   #221d18;
+  --surface-lowest:   #1f1b17;
+  --surface-low:      #1f1a15;
+  --surface-container:#2a241e;
+  --surface-high:     #2e2721;
+  --surface-highest:  #3a322a;
 
-  --on-surface:       #f5f2eb;
-  --on-surface-muted: #b5ada3;
+  --on-surface:       #f3ece2;
+  --on-surface-muted: #b8ad9f;
 
-  --outline:          #595249;
-  --outline-variant:  #3d3832;
+  --outline:          #6b5f52;
+  --outline-variant:  #3a322a;
 
-  --primary:          #e0bd85;
-  --on-primary:       #1c160a;
-  --gold:             #c9a063;
-  --gold-dark:        #e0bd85;
-  --gold-light:       rgb(201 160 99 / 18%);
-  --accent:           #c9a063;
+  --primary:          #e2b97a;
+  --on-primary:       #1a1510;
+  --gold:             #e2b97a;
+  --gold-dark:        #f0cf9b;
+  --gold-light:       rgb(226 185 122 / 16%);
+  --accent:           #e2b97a;
   --chart-series-1:   #76aaff;
   --chart-series-2:   #ff817c;
   --chart-series-3:   #8fdc76;
@@ -137,26 +154,40 @@
 
   --shadow:           0 8px 32px rgba(0, 0, 0, 0.45);
   --shadow-md:        0 14px 40px rgba(0, 0, 0, 0.6);
-  --shadow-lg:        0 24px 60px rgba(0, 0, 0, 0.75);
+  --shadow-lg:        0 18px 40px rgba(0, 0, 0, 0.5);
 
-  --page-header-bg:   linear-gradient(160deg, #1f1b18 0%, #161412 100%);
-  --page-header-border: rgb(201 160 99 / 22%);
+  --page-header-bg:   linear-gradient(160deg, #1f1b17 0%, #15120f 100%);
+  --page-header-border: rgb(226 185 122 / 22%);
 
-  --gold-rgb:         201 160 99;
-  --success-rgb:      111 191 133;
-  --success:          #6fbf85;
-  --border-subtle:    rgb(255 255 255 / 8%);
+  --gold-rgb:         226 185 122;
+  --success-rgb:      159 216 168;
+  --success:          #9fd8a8;
+  --border-subtle:    #2c2620;
   --border-gold:      rgb(var(--gold-rgb) / 24%);
   --surface-inverse:  #0e0c0b;
-  --surface-warm:     linear-gradient(145deg, #23201d 0%, #1c1917 100%);
+  --surface-warm:     linear-gradient(145deg, #221d18 0%, #1f1b17 100%);
   --snow-color:       rgb(255 255 255 / 85%);
-  --skeleton-base:    #262320;
-  --skeleton-shine:   #2e2925;
-  --tile:             #f1e9de;
-  --cream:            #2a251f;
+  --skeleton-base:    #221d18;
+  --skeleton-shine:   #2e2721;
+  --tile:             #efe6da;
+  --cream:            #2a241e;
   --error-container:    #3b1a17;
   --error-border:       #7a2b25;
   --on-error-container: #ffb4ab;
+
+  --accent-text:      #e2b97a;
+  --accent-fill:      #e2b97a;
+  --on-accent:        #1a1510;
+  --header-bg:        #181410;
+  --band-bg:          #1a1612;
+  --card-bg:          #1f1b17;
+  --card-border:      #2e2721;
+  --field-bg:         #221d18;
+  --field-border:     #3a322a;
+  --chip-bg:          #221d18;
+  --chip-active-bg:   #2a1f14;
+  --price-drop:       #9fd8a8;
+  --overlay:          rgb(11 9 7 / 70%);
 }
 
 /* ─── Pitch Black Theme (Pure OLED Black) ─────────────── */
@@ -215,6 +246,20 @@
   --error-container:    #2a0f0d;
   --error-border:       #6b221c;
   --on-error-container: #ffb4ab;
+
+  --accent-text:      #e2b97a;
+  --accent-fill:      #e2b97a;
+  --on-accent:        #1a1510;
+  --header-bg:        #0a0a0a;
+  --band-bg:          #0d0d0d;
+  --card-bg:          #121212;
+  --card-border:      #262626;
+  --field-bg:         #181818;
+  --field-border:     #333333;
+  --chip-bg:          #181818;
+  --chip-active-bg:   #2a1f14;
+  --price-drop:       #9fd8a8;
+  --overlay:          rgb(0 0 0 / 72%);
 }
 
 /* ─── Reset ─────────────────────────────────────────── */

@@ -7,6 +7,14 @@ import { Icon } from "./Icon";
 import { LogoutButton } from "./LogoutButton";
 import styles from "./shared.module.css";
 
+function FavoritesLink() {
+  return (
+    <Link className={styles.iconAction} href="/favoritos" aria-label="Favoritos">
+      <Icon name="heart" />
+    </Link>
+  );
+}
+
 export function HeaderActions() {
   const session = useOptionalSession();
   const user = session?.user ?? null;
@@ -16,12 +24,14 @@ export function HeaderActions() {
     if (!ACCOUNTS_ENABLED) {
       return (
         <div className={styles.actions}>
+          <FavoritesLink />
           <ThemeToggle />
         </div>
       );
     }
     return (
       <div className={styles.actions}>
+        <FavoritesLink />
         <ThemeToggle />
         <Link className={styles.loginLink} href="/login">Ingresar</Link>
         <Link className={styles.registerLink} href="/registro">Crear cuenta</Link>
@@ -49,6 +59,7 @@ export function HeaderActions() {
           Panel admin
         </Link>
       )}
+      <FavoritesLink />
       <ThemeToggle />
       <Link aria-label="Perfil" href="/perfil"><Icon name="user" /></Link>
       <LogoutButton />

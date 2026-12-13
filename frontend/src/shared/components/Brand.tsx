@@ -7,7 +7,7 @@ export function Brand() {
     <Link className={styles.brand} href="/" aria-label="FullFragance, ir al inicio">
       <BrandIcon size={34} />
       <span className={styles.wordmark}>
-        <span>Full</span>Fragance
+        Full<span>Fragance</span>
       </span>
     </Link>
   );

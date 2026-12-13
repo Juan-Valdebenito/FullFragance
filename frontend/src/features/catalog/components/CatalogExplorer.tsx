@@ -1,21 +1,41 @@
 "use client";
-import { useEffect, useMemo, useState, type FormEvent } from "react";
+import { useCallback, useEffect, useMemo, useState, useSyncExternalStore, type FormEvent } from "react";
 import Link from "next/link";
 import { useSearchParams, usePathname, useRouter } from "next/navigation";
 import { api, ApiError, productImageCandidates, productImageUrl } from "@/shared/api/client";
 import type { CatalogSearchResult, Comparison } from "@/shared/api/types";
 import { useOptionalSession } from "@/shared/auth/SessionContext";
+import { AdSidebarLayout } from "@/shared/components/AdSidebarLayout";
+import { rememberCatalogReturn } from "@/shared/navigation/catalogReturn";
 import type { Product } from "../domain/product";
 import { storeLabels } from "../domain/stores";
 import { isPerfumeSegment, perfumeSegments } from "../domain/segment";
-import { ProductCard } from "./ProductCard";
-import { Icon } from "@/shared/components/Icon";
-import { rememberCatalogReturn } from "@/shared/navigation/catalogReturn";
-import styles from "./catalog.module.css";
+import { money } from "../domain/display";
+import { isReturningVisitor } from "../domain/watch";
+import { CatalogCard, CatalogCardSkeleton } from "./CatalogCard";
+import { FiltersDrawer } from "./FiltersDrawer";
+import { SinceLastVisit } from "./SinceLastVisit";
+import styles from "./catalogV2.module.css";
 
-const money = new Intl.NumberFormat("es-CL", { style: "currency", currency: "CLP", maximumFractionDigits: 0 });
 const PRODUCTS_PER_PAGE = 12;
 type SortMode = "recommended" | "price" | "price-desc" | "savings" | "stores" | "name" | "name-desc";
+const SORT_LABELS: Record<SortMode, string> = {
+  recommended: "Mejor comparación",
+  savings: "Mayor ahorro",
+  price: "Precio más bajo",
+  "price-desc": "Precio más alto",
+  stores: "Más tiendas",
+  name: "Nombre: A a Z",
+  "name-desc": "Nombre: Z a A",
+};
+const SECTION_TITLES: Partial<Record<SortMode, string>> = {
+  savings: "Mayor ahorro hoy",
+  price: "Los más baratos",
+  stores: "En más tiendas",
+};
+const FILTER_KEYS = ["brand", "cat", "gender", "minPrice", "maxPrice", "store", "presentation", "segment", "size", "concentration", "minStores", "sort", "page"];
+
+const noSubscription = () => () => {};
 
 export function toProduct(item: Comparison): Product {
   // Primero las tiendas con stock: una tienda agotada no puede quedar como la
@@ -63,6 +83,21 @@ export function toProduct(item: Comparison): Product {
   };
 }
 
+
+type Shortcut = { label: string; changes: Record<string, string | null>; isOn: (params: URLSearchParams) => boolean };
+const GENDER_SHORTCUTS: Shortcut[] = [
+  { label: "Para él", changes: { gender: "Masculino" }, isOn: p => p.get("gender") === "Masculino" },
+  { label: "Para ella", changes: { gender: "Femenino" }, isOn: p => p.get("gender") === "Femenino" },
+  { label: "Unisex", changes: { gender: "Unisex" }, isOn: p => p.get("gender") === "Unisex" },
+];
+const VALUE_SHORTCUTS: Shortcut[] = [
+  { label: "Bajo $30.000", changes: { minPrice: null, maxPrice: "30000" }, isOn: p => !p.get("minPrice") && p.get("maxPrice") === "30000" },
+  { label: "$30 – 60 mil", changes: { minPrice: "30000", maxPrice: "60000" }, isOn: p => p.get("minPrice") === "30000" && p.get("maxPrice") === "60000" },
+  { label: "100 ml", changes: { size: "100" }, isOn: p => p.get("size") === "100" },
+  { label: "En 5+ tiendas", changes: { minStores: "5" }, isOn: p => p.get("minStores") === "5" },
+  { label: "Mayor ahorro", changes: { sort: "savings" }, isOn: p => p.get("sort") === "savings" },
+];
+
 export function CatalogExplorer({
   initialQuery = "",
   initialResult = null,
@@ -78,7 +113,7 @@ export function CatalogExplorer({
   const searchParams = useSearchParams();
   const router = useRouter();
 
-  // ── Leer estado desde la URL ────────────────────────────────────────────
+  // ── Estado desde la URL ─────────────────────────────────────────────────
   const urlQuery    = searchParams.get("q")      ?? initialQuery;
   const brand       = searchParams.get("brand")  ?? "";
   const category    = searchParams.get("cat")    ?? "";
@@ -87,28 +122,34 @@ export function CatalogExplorer({
   const maxPriceParam = searchParams.get("maxPrice") ?? "";
   const store = searchParams.get("store") ?? "";
   const presentation = searchParams.get("presentation") ?? "";
+  const size = searchParams.get("size") ?? "";
+  const concentration = searchParams.get("concentration") ?? "";
+  const minStores = searchParams.get("minStores") ?? "";
   // Por defecto se muestran los perfumes comparables (2+ tiendas), que es lo que
   // promete el sitio. Con una búsqueda de texto se muestran todos: quien busca
   // un perfume puntual espera encontrarlo aunque esté en una sola tienda.
   const comparisonParam = searchParams.get("comparison") ?? "";
   const defaultComparison = urlQuery ? "all" : "multiple";
-  const comparison = comparisonParam === "multiple" || comparisonParam === "all" ? comparisonParam : defaultComparison;
+  const comparison: "multiple" | "all" = comparisonParam === "multiple" || comparisonParam === "all" ? comparisonParam : defaultComparison;
   const segmentParam = searchParams.get("segment") ?? "";
   const segment = isPerfumeSegment(segmentParam) ? segmentParam : "";
-  const sort        = (searchParams.get("sort")  ?? "recommended") as SortMode;
+  const sortParam = searchParams.get("sort") ?? "recommended";
+  const sort: SortMode = sortParam in SORT_LABELS ? sortParam as SortMode : "recommended";
 
-  // ── Datos del catálogo ──────────────────────────────────────────────────
+  // ── Datos ───────────────────────────────────────────────────────────────
   const [result, setResult] = useState<CatalogSearchResult | null>(initialResult);
   const [loading, setLoading] = useState(!initialResult);
   const [error, setError] = useState("");
   const [filtersOpen, setFiltersOpen] = useState(false);
   const [pageInput, setPageInput] = useState("");
+  const [attempt, setAttempt] = useState(0);
+  const returning = useSyncExternalStore(noSubscription, isReturningVisitor, () => true);
 
   // Filtros, orden y paginación se resuelven en el backend: sólo viaja la página
   // visible. La clave reúne los parámetros de la URL que afectan el resultado.
   const searchKey = useMemo(() => {
     const params = new URLSearchParams();
-    for (const key of ["brand", "cat", "gender", "minPrice", "maxPrice", "store", "presentation", "segment", "sort", "page"]) {
+    for (const key of FILTER_KEYS) {
       const value = searchParams.get(key);
       if (value) params.set(key, value);
     }
@@ -118,57 +159,48 @@ export function CatalogExplorer({
     return params.toString();
   }, [searchParams, urlQuery, comparison]);
 
+  const [loadedKey, setLoadedKey] = useState<string | null>(initialResult ? null : "");
+  const pending = loading || (loadedKey !== null && loadedKey !== searchKey);
+
   useEffect(() => {
     let cancelled = false;
     // Espera breve para agrupar cambios seguidos (ej. escribir un precio).
     const timeout = window.setTimeout(async () => {
       try {
         const data = await api.searchCatalog(new URLSearchParams(searchKey));
-        if (!cancelled) { setResult(data); setError(""); }
+        if (!cancelled) { setResult(data); setError(""); setLoadedKey(searchKey); }
       } catch (reason) {
-        if (!cancelled) setError(reason instanceof ApiError ? reason.message : "No se pudo cargar el catálogo.");
+        if (!cancelled) { setError(reason instanceof ApiError ? reason.message : "No se pudo cargar el catálogo."); setLoadedKey(searchKey); }
       } finally {
         if (!cancelled) setLoading(false);
       }
     }, 150);
     return () => { cancelled = true; window.clearTimeout(timeout); };
-  }, [searchKey]);
+  }, [searchKey, attempt]);
 
-  // ── Helpers para actualizar la URL ──────────────────────────────────────
-
-  /**
-   * Actualiza múltiples params de forma inmediata, sin esperar una navegación
-   * del App Router. Next sincroniza estas llamadas con useSearchParams.
-   */
-  function applyParams(changes: Record<string, string | null>, mode: "replace" | "push" = "replace") {
-    const params = new URLSearchParams(searchParams.toString());
+  // ── URL ─────────────────────────────────────────────────────────────────
+  const applyParams = useCallback((changes: Record<string, string | null>, mode: "replace" | "push" = "replace") => {
+    const params = new URLSearchParams(window.location.search);
     for (const [key, value] of Object.entries(changes)) {
       if (value === null || value === "") params.delete(key);
       else params.set(key, value);
     }
     const query = params.toString();
     const url = query ? `${pathname}?${query}` : pathname;
-    // Se usa el router de Next (no window.history directo) para que
-    // useSearchParams() quede al tanto del cambio: si no, urlQuery queda
-    // desactualizado y el input de búsqueda "revierte" al primer valor.
     // replace para filtros (no crea entrada en historial), push para paginación.
     if (mode === "push") router.push(url, { scroll: false });
     else router.replace(url, { scroll: false });
-  }
+  }, [pathname, router]);
 
-  /** Cambia un filtro y resetea la página a 1 — una sola llamada atómica */
-  function setFilter(key: string, value: string) {
-    applyParams({ [key]: value || null, page: null });
-  }
+  const setFilters = useCallback((changes: Record<string, string | null>) => applyParams({ ...changes, page: null }), [applyParams]);
+  const setFilter = (key: string, value: string) => setFilters({ [key]: value || null });
 
-  /** Cambio de página — usa push() para que Back funcione */
   function goToPage(nextPage: number) {
     const clamped = Math.min(Math.max(nextPage, 1), totalPages);
     applyParams({ page: clamped === 1 ? null : String(clamped) }, "push");
     window.scrollTo({ top: 0, behavior: "smooth" });
   }
 
-  /** Buscador de página: salta directo al número que escriba la persona */
   function submitPageJump(e: FormEvent) {
     e.preventDefault();
     const target = Number.parseInt(pageInput, 10);
@@ -177,16 +209,14 @@ export function CatalogExplorer({
   }
 
   /** El filtro de comparación sólo queda en la URL si difiere del valor por defecto */
-  function setComparison(value: string) {
-    setFilter("comparison", value === defaultComparison ? "" : value);
-  }
+  const setComparison = useCallback((value: "multiple" | "all") => {
+    setFilters({ comparison: value === defaultComparison ? null : value });
+  }, [setFilters, defaultComparison]);
 
-  /** Reset de todos los filtros en una sola llamada */
-  function resetFilters() {
-    applyParams({ brand: null, cat: null, gender: null, minPrice: null, maxPrice: null, store: null, presentation: null, comparison: null, segment: null, sort: null, page: null });
-  }
+  const resetFilters = useCallback(() => {
+    setFilters({ brand: null, cat: null, gender: null, minPrice: null, maxPrice: null, store: null, presentation: null, comparison: null, segment: null, size: null, concentration: null, minStores: null, sort: null });
+  }, [setFilters]);
 
-  /** Al abrir una ficha se recuerda el filtro actual para el botón "Volver" */
   function rememberCurrentFilters() {
     const currentParams = searchParams.toString();
     rememberCatalogReturn(`/dashboard${currentParams ? `?${currentParams}` : ""}`);
@@ -200,316 +230,214 @@ export function CatalogExplorer({
     const changes: Record<string, string | null> = { q: result.text || null, page: null };
     for (const chip of result.intent) changes[chip.key] = chip.value;
     applyParams(changes);
-    // applyParams lee la URL actual; sólo debe correr cuando llega un resultado nuevo.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [result]);
+  }, [result, applyParams]);
 
-  // ── Resultado paginado del backend ──────────────────────────────────────
+  // ── Resultado ───────────────────────────────────────────────────────────
   const brands       = result?.facets.brands ?? [];
   const categories   = result?.facets.categories ?? [];
   const stores       = result?.facets.stores ?? [];
   const total        = result?.total ?? 0;
   const totalPages   = result?.totalPages ?? 1;
   const currentPage  = result?.page ?? 1;
-  const products     = useMemo(() => (result?.items ?? []).map(toProduct), [result]);
+  const items        = useMemo(() => result?.items ?? [], [result]);
   const comparableTotal = result?.comparableTotal ?? 0;
   const correctedQuery = result?.correctedQuery ?? null;
   const unfilteredTotal = result?.unfilteredTotal ?? 0;
-  const filterCount  = [brand, category, gender, minPriceParam, maxPriceParam, store, presentation, comparison !== defaultComparison, segment].filter(Boolean).length;
+  const visibleBrands = useMemo(() => [...new Set(items.map(item => item.product.brand))].filter(name => name && name !== "Sin marca"), [items]);
   const activeSegment = perfumeSegments.find(option => option.value === segment) ?? perfumeSegments[0];
   const activeFilters = [
     brand && { label: `Marca: ${brand}`, clear: () => setFilter("brand", "") },
-    store && { label: `Tienda: ${store}`, clear: () => setFilter("store", "") },
-    gender && { label: `Género: ${gender}`, clear: () => setFilter("gender", "") },
+    store && { label: `Tienda: ${store.split("|").join(", ")}`, clear: () => setFilter("store", "") },
+    gender && { label: gender === "Masculino" ? "Para él" : gender === "Femenino" ? "Para ella" : "Unisex", clear: () => setFilter("gender", "") },
     minPriceParam && { label: `Desde ${money.format(Number(minPriceParam))}`, clear: () => setFilter("minPrice", "") },
     maxPriceParam && { label: `Hasta ${money.format(Number(maxPriceParam))}`, clear: () => setFilter("maxPrice", "") },
+    size && { label: `${size} ml`, clear: () => setFilter("size", "") },
+    concentration && { label: concentration, clear: () => setFilter("concentration", "") },
+    minStores && { label: `En ${minStores}+ tiendas`, clear: () => setFilter("minStores", "") },
+    category && { label: category, clear: () => setFilter("cat", "") },
     presentation && { label: presentation === "set" ? "Set o kit" : "Perfume individual", clear: () => setFilter("presentation", "") },
     segment && { label: activeSegment.label, clear: () => setFilter("segment", "") },
     comparison !== defaultComparison && { label: comparison === "all" ? "Todos los perfumes" : "Solo comparables", clear: () => setComparison(defaultComparison) },
   ].filter(Boolean) as { label: string; clear: () => void }[];
+  // Filtros que viven en el panel (los atajos se ven marcados en su fila).
+  const drawerCount = [brand, store, category, presentation, concentration, comparison !== defaultComparison,
+    size && size !== "100", (minPriceParam || maxPriceParam) && !VALUE_SHORTCUTS.slice(0, 2).some(shortcut => shortcut.isOn(searchParams))].filter(Boolean).length;
 
   const pageNumbers = useMemo(() => {
     const start = Math.max(1, Math.min(currentPage - 2, totalPages - 4));
     return Array.from({ length: Math.min(5, totalPages) }, (_, i) => start + i);
   }, [currentPage, totalPages]);
 
-  // ── Paginación ──────────────────────────────────────────────────────────
-  function renderPagination() {
-    if (total <= PRODUCTS_PER_PAGE) return null;
-    return (
-      <nav className={styles.pagination} aria-label="Páginas del catálogo">
-        <button className={styles.pageArrow} onClick={() => goToPage(currentPage - 1)} disabled={currentPage === 1} aria-label="Página anterior">
-          <Icon name="arrow" size={16} />
-        </button>
-        <div className={styles.pageNumbers}>
-          {pageNumbers.map(n => (
-            <button key={n} className={n === currentPage ? styles.activePage : ""} onClick={() => goToPage(n)} aria-current={n === currentPage ? "page" : undefined}>
-              {n}
-            </button>
-          ))}
-        </div>
-        <div className={styles.pageIndicator}><strong>{currentPage}</strong><span>de {totalPages}</span></div>
-        <button className={styles.pageArrow} onClick={() => goToPage(currentPage + 1)} disabled={currentPage === totalPages} aria-label="Página siguiente">
-          <Icon name="arrow" size={16} />
-        </button>
-        <button className={styles.pageArrow} onClick={() => goToPage(totalPages)} disabled={currentPage === totalPages} aria-label="Ir a la última página">
-          <span className={styles.doubleArrow}><Icon name="arrow" size={14} /><Icon name="arrow" size={14} /></span>
-        </button>
-        <form className={styles.pageJump} onSubmit={submitPageJump}>
-          <label>
-            <span className="srOnly">Ir a la página</span>
-            <input
-              type="number"
-              inputMode="numeric"
-              min={1}
-              max={totalPages}
-              placeholder="Ir a…"
-              value={pageInput}
-              onChange={e => setPageInput(e.target.value)}
-            />
-          </label>
-          <button type="submit" disabled={!pageInput}>Ir</button>
-        </form>
-      </nav>
-    );
-  }
-
   const firstShown = Math.min((currentPage - 1) * PRODUCTS_PER_PAGE + 1, total);
   const lastShown = Math.min(currentPage * PRODUCTS_PER_PAGE, total);
+  const unfiltered = !urlQuery && activeFilters.length === 0;
+  const sectionTitle = urlQuery
+    ? <>Resultados para «{correctedQuery ?? urlQuery}»</>
+    : SECTION_TITLES[sort] ?? (segment ? activeSegment.title : "Todos los perfumes");
 
-  // ── Render ──────────────────────────────────────────────────────────────
+  function toggleShortcut(shortcut: Shortcut) {
+    const on = shortcut.isOn(searchParams);
+    setFilters(Object.fromEntries(Object.entries(shortcut.changes).map(([key, value]) => [key, on ? null : value])));
+  }
+
+  const renderShortcut = (shortcut: Shortcut) => (
+    <button key={shortcut.label} type="button" className={styles.chip} aria-pressed={shortcut.isOn(searchParams)} onClick={() => toggleShortcut(shortcut)}>
+      {shortcut.label}
+    </button>
+  );
+
   return (
-    <section className={styles.explorer}>
-      {/* Encabezado: título del segmento, conteo y orden */}
-      <div className={styles.catalogHead}>
-        <div>
-          <h1>{urlQuery ? <>Resultados para «{correctedQuery ?? urlQuery}»</> : activeSegment.title}</h1>
-          <p>
-            {loading
-              ? "Buscando precios en las tiendas…"
-              : total
-              ? <>Mostrando {firstShown}–{lastShown} de <strong>{total.toLocaleString("es-CL")}</strong> perfumes</>
-              : "Sin resultados"}
-          </p>
-        </div>
-        <label className={styles.sort}>
-          <span>Ordenar por</span>
-          <select value={sort} onChange={e => setFilter("sort", e.target.value)}>
-            <option value="recommended">Mejor comparación</option>
-            <option value="price">Precio: menor a mayor</option>
-            <option value="price-desc">Precio: mayor a menor</option>
-            <option value="savings">Mayor ahorro entre tiendas</option>
-            <option value="stores">Más tiendas comparadas</option>
-            <option value="name">Nombre: A a Z</option>
-            <option value="name-desc">Nombre: Z a A</option>
-          </select>
-        </label>
-      </div>
-
-      {/* Segmentos como chips, igual que las categorías de la home */}
-      <div className={styles.segments} role="group" aria-label="Tipo de perfumería">
-        {perfumeSegments.map(option => (
+    <>
+      {/* Atajos: una fila; en móvil se desliza y "Filtros" va primero. */}
+      <div className={styles.band}>
+        <div className={`container ${styles.bandInner}`} role="group" aria-label="Atajos de filtro">
+          <span className={styles.bandLabel}>Atajos</span>
           <button
-            key={option.value || "all"}
             type="button"
-            className={option.value === segment ? styles.segmentActive : undefined}
-            aria-pressed={option.value === segment}
-            onClick={() => setFilter("segment", option.value)}
+            className={`${styles.chip} ${styles.moreFilters}`}
+            aria-haspopup="dialog"
+            aria-expanded={filtersOpen}
+            onClick={() => setFiltersOpen(true)}
           >
-            {option.label}
+            <svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true"><path d="M3 5h14M3 10h14M3 15h14" /><circle cx="7" cy="5" r="2" fill="var(--band-bg)" /><circle cx="13" cy="10" r="2" fill="var(--band-bg)" /><circle cx="9" cy="15" r="2" fill="var(--band-bg)" /></svg>
+            <span className={styles.desktopOnly}>Más filtros</span>
+            <span className={styles.mobileOnly}>Filtros</span>
+            {drawerCount > 0 && <span className={styles.count}>{drawerCount}</span>}
           </button>
-        ))}
+          {GENDER_SHORTCUTS.map(renderShortcut)}
+          <span className={styles.chipDivider} aria-hidden="true" />
+          {VALUE_SHORTCUTS.map(renderShortcut)}
+        </div>
       </div>
 
-      {activeFilters.length > 0 && (
-        <div className={styles.activeFilters} aria-label="Filtros activos">
-          <span>Filtros activos</span>
-          {activeFilters.map(filter => <button key={filter.label} type="button" onClick={filter.clear} aria-label={`Quitar filtro ${filter.label}`}>{filter.label}</button>)}
-          <button type="button" className={styles.clearActiveFilters} onClick={resetFilters}>Limpiar todo</button>
-        </div>
-      )}
+      <AdSidebarLayout>
+        <div className={styles.explorer} data-catalog-ready={pending ? undefined : ""} aria-busy={pending}>
+          <header className={styles.intro}>
+            <span className={styles.greeting}>{returning ? "Hola de nuevo" : "Bienvenido"}</span>
+            <h1>¿Qué vas a oler hoy?</h1>
+            <p aria-live="polite">
+              {!result && loading
+                ? "Consultando precios en las tiendas…"
+                : unfiltered && comparison === "multiple"
+                ? `${comparableTotal.toLocaleString("es-CL")} perfumes comparados en 2 o más tiendas. Cada día revisamos dónde están más baratos.`
+                : `${total.toLocaleString("es-CL")} ${total === 1 ? "perfume coincide" : "perfumes coinciden"} con tu búsqueda.`}
+            </p>
+          </header>
 
-      {/* La búsqueda vive en el header (SmartSearch). Aquí solo se avisa si se
-          corrigió un error de tipeo, y en móvil se abren los filtros. */}
-      {correctedQuery && (
-        <p className={styles.correction}>
-          Mostramos resultados para <strong>{correctedQuery}</strong>. No encontramos «{urlQuery}» tal como se escribió.
-        </p>
-      )}
+          <SinceLastVisit />
 
-      <button type="button" className={styles.filterToggle} aria-expanded={filtersOpen} onClick={() => setFiltersOpen(o => !o)}>
-        <Icon name="filter" size={18} />
-        <span>Filtros{filterCount ? ` (${filterCount})` : ""}</span>
-      </button>
+          {isAdmin && (
+            <p className={styles.adminNote}>
+              Eres admin: la sincronización de las tiendas está en <Link href="/admin/sincronizacion">Panel → Sincronización</Link>.
+            </p>
+          )}
 
-      {isAdmin && (
-        <p className={styles.adminNote}>
-          Eres admin: la sincronización de las tiendas está en <Link href="/admin/sincronizacion">Panel → Sincronización</Link>.
-        </p>
-      )}
+          {correctedQuery && (
+            <p className={styles.notice}>
+              Mostramos resultados para <strong>{correctedQuery}</strong>. No encontramos «{urlQuery}» tal como se escribió.
+            </p>
+          )}
 
-      {/* Cuando el texto buscado coincide con una o pocas marcas (ej. "Acqua
-          di Gio" → Giorgio Armani), se sugiere la marca como atajo para ver
-          todo su catálogo. Se oculta si ya hay un filtro de marca activo. */}
-      {urlQuery && !brand && brands.length > 0 && (
-        <div className={styles.brandSuggestions} aria-label="Marcas encontradas">
-          <span>¿Buscabas la marca?</span>
-          {brands.slice(0, 8).map(name => (
-            <button key={name} onClick={() => setFilter("brand", name)}>{name}</button>
-          ))}
-        </div>
-      )}
-
-      {error ? (
-        <p className={styles.error} role="alert">{error}</p>
-      ) : (
-        <div className={styles.catalogShell}>
-          {/* ── Filtros ── */}
-          <aside className={`${styles.filterRail} ${filtersOpen ? styles.openFilters : ""}`} aria-label="Filtros">
-            <div className={styles.filterIntro}>
-              <h2>Filtros</h2>
-              <button onClick={resetFilters} disabled={!filterCount}>Borrar filtros</button>
+          {urlQuery && !brand && brands.length > 0 && brands.length <= 8 && (
+            <div className={styles.inlineChips} aria-label="Marcas encontradas">
+              <span>¿Buscabas la marca?</span>
+              {brands.map(name => <button key={name} type="button" className={`${styles.chip} ${styles.chipSmall}`} onClick={() => setFilter("brand", name)}>{name}</button>)}
             </div>
-            <div className={styles.filters}>
-              <fieldset className={styles.priceRange}>
-                <legend>Precio</legend>
-                <div>
-                  <label>
-                    <span className="srOnly">Desde</span>
-                    <input
-                      type="number"
-                      inputMode="numeric"
-                      min="1"
-                      step="1000"
-                      value={minPriceParam}
-                      onChange={e => setFilter("minPrice", e.target.value)}
-                      placeholder="Desde"
-                    />
-                  </label>
-                  <label>
-                    <span className="srOnly">Hasta</span>
-                    <input
-                      type="number"
-                      inputMode="numeric"
-                      min="1"
-                      step="1000"
-                      value={maxPriceParam}
-                      onChange={e => setFilter("maxPrice", e.target.value)}
-                      placeholder="Hasta"
-                    />
-                  </label>
-                </div>
-              </fieldset>
-              <label>
-                Marca
-                <select value={brand} onChange={e => setFilter("brand", e.target.value)}>
-                  <option value="">Todas</option>
-                  {brands.map(v => <option key={v}>{v}</option>)}
-                </select>
-              </label>
-              <label>
-                Tienda
-                <select value={store} onChange={e => setFilter("store", e.target.value)}>
-                  <option value="">Todas las tiendas</option>
-                  {stores.map(value => <option key={value}>{value}</option>)}
-                </select>
-              </label>
-              {/* Se oculta mientras el catálogo tenga una sola categoría. */}
-              {(categories.length > 1 || category) && (
-                <label>
-                  Categoría
-                  <select value={category} onChange={e => setFilter("cat", e.target.value)}>
-                    <option value="">Todas</option>
-                    {categories.map(v => <option key={v}>{v}</option>)}
-                  </select>
-                </label>
-              )}
-              <label>
-                Género
-                <select value={gender} onChange={e => setFilter("gender", e.target.value)}>
-                  <option value="">Todos</option>
-                  <option>Masculino</option>
-                  <option>Femenino</option>
-                  <option>Unisex</option>
-                </select>
-              </label>
-              <label>
-                Presentación
-                <select value={presentation} onChange={e => setFilter("presentation", e.target.value)}>
-                  <option value="">Todas</option>
-                  <option value="individual">Perfume individual</option>
-                  <option value="set">Set o kit</option>
-                </select>
-              </label>
-              <label>
-                Comparación
-                <select value={comparison} onChange={e => setComparison(e.target.value)}>
-                  <option value="multiple">En 2 o más tiendas</option>
-                  <option value="all">Todos los perfumes</option>
-                </select>
-              </label>
+          )}
+
+          {activeFilters.length > 0 && (
+            <div className={styles.inlineChips} aria-label="Filtros activos">
+              <span>Filtros activos</span>
+              {activeFilters.map(filter => (
+                <button key={filter.label} type="button" className={`${styles.chip} ${styles.chipSmall} ${styles.removable}`} onClick={filter.clear} aria-label={`Quitar filtro ${filter.label}`}>
+                  {filter.label} <span aria-hidden="true">×</span>
+                </button>
+              ))}
+              <button type="button" className={styles.textButton} onClick={resetFilters}>Limpiar todo</button>
             </div>
-            <p className={styles.filterNote}>Solo ofertas vendidas directamente por tiendas verificadas.</p>
-          </aside>
+          )}
 
-          {/* ── Resultados ── */}
-          <div className={styles.catalogStage}>
-            {!loading && unfilteredTotal > 0 && (comparison === "multiple" || comparableTotal > 0) && (
-              <p className={styles.comparableNotice}>
-                {comparison === "multiple" ? (
-                  <>
-                    <span>
-                      Ves los <strong>{comparableTotal.toLocaleString("es-CL")}</strong> perfumes que están en 2 o más tiendas.
-                    </span>
-                    {unfilteredTotal > comparableTotal && (
-                      <button type="button" onClick={() => setComparison("all")}>Ver todos ({unfilteredTotal.toLocaleString("es-CL")})</button>
-                    )}
-                  </>
-                ) : (
-                  <>
-                    <span>
-                      <strong>{comparableTotal.toLocaleString("es-CL")}</strong> de {unfilteredTotal.toLocaleString("es-CL")} se pueden comparar entre tiendas.
-                    </span>
-                    <button type="button" onClick={() => setComparison("multiple")}>Ver solo comparables</button>
-                  </>
-                )}
-              </p>
-            )}
-
-            {loading ? (
-              <div className={styles.grid} aria-busy="true">
-                {Array.from({ length: 6 }, (_, index) => (
-                  <div key={index} className={styles.cardSkeleton}>
-                    <span className={styles.skeleton} />
-                    <span className={styles.skeleton} style={{ width: "40%", height: 12 }} />
-                    <span className={styles.skeleton} style={{ width: "85%", height: 16 }} />
-                    <span className={styles.skeleton} style={{ height: 70 }} />
-                  </div>
-                ))}
-              </div>
-            ) : total === 0 ? (
-              <div className={styles.empty}>
-                <p>
-                  {urlQuery.trim()
-                    ? `No encontramos perfumes para "${urlQuery.trim()}".`
-                    : "Ningún perfume coincide con los filtros elegidos."}
-                </p>
-                {filterCount > 0 && <button type="button" onClick={resetFilters}>Borrar filtros</button>}
-              </div>
-            ) : (
-              <div className={styles.grid} onClickCapture={rememberCurrentFilters} onAuxClickCapture={rememberCurrentFilters}>
-                {products.map(product => (
-                  <ProductCard key={product.id} product={product} href={`/perfumes/${product.id}`} />
-                ))}
-              </div>
-            )}
-
-            {!loading && total > PRODUCTS_PER_PAGE && (
-              <div className={styles.paginationWrap}>{renderPagination()}</div>
-            )}
+          <div className={styles.toolbar}>
+            <h2>
+              <span className={styles.desktopOnly}>{sectionTitle}</span>
+              <span className={styles.mobileOnly}>{result ? `${total.toLocaleString("es-CL")} perfumes` : "Perfumes"}</span>
+            </h2>
+            <label className={styles.sort}>
+              <span className={styles.desktopOnly}>Ordenar por</span>
+              <span className="srOnly">Ordenar perfumes</span>
+              <select value={sort} onChange={e => setFilter("sort", e.target.value === "recommended" ? "" : e.target.value)}>
+                {(Object.keys(SORT_LABELS) as SortMode[]).map(mode => <option key={mode} value={mode}>{SORT_LABELS[mode]}</option>)}
+              </select>
+            </label>
           </div>
+
+          {!pending && unfilteredTotal > comparableTotal && comparison === "multiple" && (
+            <p className={styles.notice}>
+              <span>Ves los perfumes que están en 2 o más tiendas.</span>
+              <button type="button" className={styles.textButton} onClick={() => setComparison("all")}>Ver todos ({unfilteredTotal.toLocaleString("es-CL")})</button>
+            </p>
+          )}
+
+          {error ? (
+            <div className={styles.empty} role="alert">
+              <p>{error}</p>
+              <button type="button" className={styles.secondaryButton} onClick={() => { setError(""); setLoading(true); setAttempt(value => value + 1); }}>Reintentar</button>
+            </div>
+          ) : !result && loading ? (
+            <div className={styles.grid} aria-label="Cargando perfumes">
+              {Array.from({ length: 6 }, (_, index) => <CatalogCardSkeleton key={index} />)}
+            </div>
+          ) : total === 0 && !pending ? (
+            <div className={styles.empty}>
+              <p>
+                {urlQuery.trim()
+                  ? `No encontramos perfumes para "${urlQuery.trim()}".`
+                  : "Ningún perfume coincide con los filtros elegidos."}
+              </p>
+              {activeFilters.length > 0 && <button type="button" className={styles.secondaryButton} onClick={resetFilters}>Borrar filtros</button>}
+            </div>
+          ) : (
+            <div className={`${styles.grid} ${pending ? styles.gridPending : ""}`}>
+              {items.map(item => <CatalogCard key={item.product.id} item={item} onOpen={rememberCurrentFilters} />)}
+            </div>
+          )}
+
+          {result && total > 0 && (
+            <div className={styles.pager}>
+              <span>Mostrando {firstShown.toLocaleString("es-CL")}–{lastShown.toLocaleString("es-CL")} de {total.toLocaleString("es-CL")}</span>
+              {total > PRODUCTS_PER_PAGE && (
+                <nav className={styles.pagination} aria-label="Páginas del catálogo">
+                  <button type="button" onClick={() => goToPage(currentPage - 1)} disabled={currentPage === 1} aria-label="Página anterior">←</button>
+                  {pageNumbers.map(n => (
+                    <button type="button" key={n} onClick={() => goToPage(n)} aria-current={n === currentPage ? "page" : undefined} aria-label={`Página ${n}`}>{n}</button>
+                  ))}
+                  <button type="button" onClick={() => goToPage(currentPage + 1)} disabled={currentPage === totalPages} aria-label="Página siguiente">→</button>
+                  <form className={styles.pageJump} onSubmit={submitPageJump}>
+                    <label>
+                      <span className="srOnly">Ir a la página (de {totalPages.toLocaleString("es-CL")})</span>
+                      <input type="number" inputMode="numeric" min={1} max={totalPages} placeholder={`de ${totalPages.toLocaleString("es-CL")}`} value={pageInput} onChange={e => setPageInput(e.target.value)} />
+                    </label>
+                    <button type="submit" disabled={!pageInput}>Ir</button>
+                  </form>
+                </nav>
+              )}
+            </div>
+          )}
         </div>
-      )}
-    </section>
+      </AdSidebarLayout>
+
+      <FiltersDrawer
+        open={filtersOpen}
+        onClose={() => setFiltersOpen(false)}
+        filters={{ minPrice: minPriceParam, maxPrice: maxPriceParam, size, concentration, brand, store, category, presentation, gender, comparison }}
+        facets={{ brands, stores, categories }}
+        visibleBrands={visibleBrands}
+        total={result ? total : null}
+        loading={pending}
+        apply={setFilters}
+        setComparison={setComparison}
+        reset={resetFilters}
+      />
+    </>
   );
 }

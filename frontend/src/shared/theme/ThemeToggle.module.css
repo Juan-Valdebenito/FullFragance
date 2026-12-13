@@ -4,22 +4,25 @@
 }
 
 .trigger {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  padding: 7px 12px;
-  border-radius: 999px;
-  border: 1px solid var(--border-gold);
-  background: var(--surface-bright);
-  color: var(--on-surface);
-  font-size: .75rem;
-  font-weight: 600;
+  display: grid;
+  width: 44px;
+  height: 44px;
+  place-items: center;
+  border-radius: 12px;
+  border: 1px solid var(--field-border);
+  background: var(--field-bg);
+  color: var(--accent-text);
   transition: border-color var(--transition), background var(--transition);
 }
 
 .trigger:hover,
 .trigger[aria-expanded="true"] {
-  border-color: var(--border-gold-hover);
+  border-color: var(--accent-fill);
+}
+
+.trigger:focus-visible {
+  outline: 2px solid var(--accent-fill);
+  outline-offset: 2px;
 }
 
 .triggerLabel {

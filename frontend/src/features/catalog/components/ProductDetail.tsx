@@ -5,14 +5,16 @@ import Link from "next/link";
 import { api, ApiError, productImageCandidates } from "@/shared/api/client";
 import type { ApiPrice, Comparison, PriceHistoryPoint, ProductDetailResult, StorePriceHistoryPoint } from "@/shared/api/types";
 import { BrandIcon } from "@/shared/components/BrandIcon";
-import { Icon } from "@/shared/components/Icon";
 import { useImageFallback } from "@/shared/hooks/useImageFallback";
 import { readCatalogReturn } from "@/shared/navigation/catalogReturn";
 import { isCollaboratorStore } from "../domain/stores";
-import { FavoriteButton } from "./FavoriteButton";
 import { OutboundLink } from "@/shared/analytics/OutboundLink";
 import styles from "./ProductDetail.module.css";
+import d from "./detailV2.module.css";
 import { DupePanel } from "./DupePanel";
+import { WatchButton } from "./CatalogCard";
+import { concentrationLabel, genderLabel, segmentLabel, shortName, sizeLabel } from "../domain/display";
+import { perfumeSegmentForBrand, perfumeSegments } from "../domain/segment";
 
 const money = new Intl.NumberFormat("es-CL", { style: "currency", currency: "CLP", maximumFractionDigits: 0 });
 const detailDate = new Intl.DateTimeFormat("es-CL", { day: "numeric", month: "long", year: "numeric" });
@@ -34,19 +36,6 @@ const stores: Record<string, string> = {
   Hites: "https://www.hites.com",
   "La Polar": "https://www.lapolar.cl",
   Avinari: "https://avinari.cl",
-};
-
-const noteIconFor = (family: string): "leaf" | "tree" | "flower" =>
-  family.includes("Amader") ? "tree" : family.includes("Floral") ? "flower" : "leaf";
-
-const noteToneFor = (family: string) => {
-  const normalizedFamily = family.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
-  if (normalizedFamily.includes("floral")) return "Floral";
-  if (normalizedFamily.includes("amader")) return "Woody";
-  if (normalizedFamily.includes("citr")) return "Citrus";
-  if (normalizedFamily.includes("frut")) return "Fruity";
-  if (normalizedFamily.includes("orient") || normalizedFamily.includes("espec")) return "Spicy";
-  return "Fresh";
 };
 
 const isAvailable = (price: ApiPrice) => price.available !== false;
@@ -218,6 +207,73 @@ function PriceHistory({ history, storeHistory = [], prices = [] }: { history: Pr
   );
 }
 
+type DisplayedOffer = { key: string; storeId: string; storeName: string; price: number | null; available?: boolean; isBest: boolean; affiliate: boolean; href: string };
+
+const VISIBLE_OFFERS = 5;
+
+function storeInitials(name: string) {
+  const words = name.replace(/[^\p{L}\p{N}\s]/gu, "").split(/\s+/).filter(Boolean);
+  return (words.length > 1 ? words[0][0] + words[1][0] : (words[0] ?? name).slice(0, 2)).toUpperCase();
+}
+
+/** Lista de tiendas: Mercado Libre primero; las demás de la más barata a la más cara. */
+function OfferList({ offers, productId, productName, updated, total, verified }: { offers: DisplayedOffer[]; productId: string; productName: string; updated: string | null; total: number; verified: boolean }) {
+  const [expanded, setExpanded] = useState(false);
+  const hidden = Math.max(0, offers.length - VISIBLE_OFFERS);
+  return (
+    <section className={d.offers} aria-labelledby="offers-title">
+      <div className={d.offersHead}>
+        <h2 id="offers-title">{total === 1 ? "Precio en 1 tienda" : `Precios en ${total} tiendas`}</h2>
+        {updated && <span>Actualizado {updated}</span>}
+      </div>
+      {offers.length ? (
+        <div className={d.offerBox}>
+          <ol className={d.offerList} data-expanded={expanded}>
+            {offers.map(price => {
+              const available = price.available !== false;
+              const note = price.price === null ? "Precio en la tienda" : price.isBest ? "Mejor precio" : available ? "En stock" : "Sin stock";
+              return (
+                <li key={price.key} className={`${d.offerRow} ${available ? "" : d.offerSoldOut}`}>
+                  <span className={d.initials} aria-hidden="true">{storeInitials(price.storeName)}</span>
+                  <span className={d.offerStore}>
+                    <strong>{price.storeName}</strong>
+                    {isCollaboratorStore(price.storeId) && <span className={styles.collaboratorBadge}>Colaboradora</span>}
+                    <small className={price.isBest ? d.noteBest : undefined}>{note}</small>
+                  </span>
+                  <strong className={d.offerPrice}>{price.price === null ? "Ver precio" : money.format(price.price)}</strong>
+                  <OutboundLink
+                    store={price.storeId}
+                    productId={productId}
+                    page={price.affiliate ? "detail" : "comparison"}
+                    className={d.offerLink}
+                    href={price.href}
+                    target="_blank"
+                    rel={price.affiliate ? "sponsored noopener noreferrer" : "noopener noreferrer"}
+                    aria-label={`Ver ${productName} en ${price.storeName}`}
+                  >
+                    <span className={d.offerLinkText}>Ver tienda</span>
+                    <svg className={d.chevron} width="14" height="14" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><path d="M8 4l6 6-6 6" /></svg>
+                  </OutboundLink>
+                </li>
+              );
+            })}
+          </ol>
+          {hidden > 0 && (
+            <button type="button" className={d.moreStores} aria-expanded={expanded} onClick={() => setExpanded(value => !value)}>
+              {expanded ? "Ver menos tiendas" : <><span className={d.desktopText}>Ver las {hidden} tiendas restantes</span><span className={d.mobileText}>Ver {hidden} tiendas más</span></>}
+            </button>
+          )}
+        </div>
+      ) : (
+        <p className={styles.noOffers}>Todavía no hay precios disponibles.</p>
+      )}
+      {verified && (
+        <p className={d.matchNote}>Verificamos que es el mismo perfume, formato y concentración en cada tienda.</p>
+      )}
+    </section>
+  );
+}
+
 interface ProductDetailProps {
   productId: string;
   /**
@@ -285,8 +341,8 @@ export function ProductDetail({ productId, backHref: backHrefProp, initialResult
   }
 
   const fullName = `${product.brand} ${product.name}`;
-  // Los afiliados comparten la fila, pero nunca participan del comparador:
-  // su precio manual puede estar desactualizado.
+  // Mercado Libre va primero en la lista, tenga precio o no, y se ve igual que
+  // las demás tiendas. Sus precios manuales nunca participan del comparador.
   const displayedOffers = [
     ...(result?.affiliateLinks ?? [])
       .filter(link => link.active && link.productId)
@@ -320,150 +376,144 @@ export function ProductDetail({ productId, backHref: backHrefProp, initialResult
   ].filter(fact => fact.value);
   const volume = volumeInMl(product.unit, product.isSet);
   const latestHistory = result?.history.at(-1);
+  const segment = perfumeSegmentForBrand(product.brand);
+  const segmentLink = perfumeSegments.find(option => option.value === segment);
+  const title = shortName(product.name, product.brand);
+  const tags = [concentrationLabel(product.name), sizeLabel(product.unit, product.name), genderLabel(product.gender), product.isSet ? "Set o kit" : ""].filter(Boolean);
+  const next = buyable[1];
+  const storeTotal = displayedOffers.length;
 
   return (
-    <main className={`container ${styles.main}`}>
+    <main className={`container ${styles.main} ${d.page}`}>
       {/* Breadcrumb con vuelta al estado exacto del catálogo */}
-      <nav className={styles.breadcrumb} aria-label="Ruta">
+      <nav className={d.breadcrumb} aria-label="Ruta">
         <Link href={backHref}>Catálogo</Link>
-        <Icon name="arrow" size={14} />
+        <span aria-hidden="true">›</span>
+        {segmentLink && <><Link href={`/dashboard?segment=${segment}`}>{segmentLink.label}</Link><span aria-hidden="true">›</span></>}
         <Link href={`/dashboard?brand=${encodeURIComponent(product.brand)}`}>{product.brand}</Link>
-        <Icon name="arrow" size={14} />
-        <span aria-current="page">{product.name}</span>
+        <span aria-hidden="true">›</span>
+        <span aria-current="page">{title}</span>
       </nav>
 
-      {/* Arriba: foto + nombre, mejor precio y tiendas. El h1 va primero en el
-          DOM para lectores de pantalla y buscadores. */}
-      <section className={styles.hero}>
-        <div className={styles.summary}>
-          <Link className={styles.brand} href={`/dashboard?brand=${encodeURIComponent(product.brand)}`}>{product.brand}</Link>
-          <h1>{product.name}</h1>
-          <div className={styles.tags}>
-            {product.unit && <span>{product.unit}</span>}
-            {product.gender && <span>{product.gender}</span>}
-            {product.isSet && <span>Set o kit</span>}
+      {/* Escritorio: columna izquierda fija (imagen + "Sobre este perfume"),
+          derecha con precios; abajo notas/alternativas a todo el ancho.
+          Bajo 1024 px la columna izquierda se disuelve (display: contents) y
+          el orden vuelve a ser imagen, precios, notas, sobre este perfume. */}
+      <section className={d.top}>
+        {/* El sticky se limita a esta fila: no puede bajar sobre las notas. */}
+        <div className={d.columns}>
+        <div className={d.leftCol}>
+        <div className={d.gallery}>
+          <Link className={d.back} href={backHref} aria-label="Volver al catálogo">
+            <svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><path d="M12 4l-6 6 6 6" /></svg>
+          </Link>
+          {offers.length > 1 && <span className={d.storesBadge}>En {offers.length} tiendas</span>}
+          <div className={d.visual}>
+            {image ? (
+              <Image
+                src={image}
+                unoptimized
+                alt={`${product.name} de ${product.brand}`}
+                fill
+                priority
+                sizes="(max-width: 900px) 100vw, 45vw"
+                onError={() => markFailed(image)}
+              />
+            ) : (
+              <span className={d.placeholder}><BrandIcon size={96} /></span>
+            )}
+          </div>
+        </div>
+          {(description || facts.length > 0) && <section className={`${styles.details} ${d.about}`} aria-labelledby="about-title">
+            <h2 id="about-title">Sobre este perfume</h2>
+            <div className={styles.about}>
+              <div className={styles.aboutText}>
+                {description && <p>{description}</p>}
+                {facts.length > 0 && (
+                  <dl className={styles.facts}>
+                    {facts.map(fact => <div key={fact.label}><dt>{fact.label}</dt><dd>{fact.value}</dd></div>)}
+                  </dl>
+                )}
+              </div>
+            </div>
+          </section>}
+        </div>
+
+        <div className={d.info}>
+          <div>
+            <span className={d.eyebrow}>{product.brand} · {segmentLabel(product.brand)}</span>
+            <h1 className={d.title}>{title}</h1>
+            {title !== product.name && <p className="srOnly">{product.name}</p>}
+            {tags.length > 0 && (
+              <>
+                <ul className={d.tags} aria-label="Características">{tags.map(tag => <li key={tag}>{tag}</li>)}</ul>
+                <p className={d.metaLine}>{tags.join(" · ")}</p>
+              </>
+            )}
           </div>
 
           {best ? (
-            <div className={styles.bestBox}>
-              <div className={styles.bestTop}>
-                <span>Mejor precio hoy</span>
-                {hasComparison && <span className={styles.storeCount}><Icon name="swap" size={16} /> {offers.length} tiendas comparadas</span>}
+            <div className={d.bestBox}>
+              <div className={d.bestText}>
+                <span className={d.bestLabel}>
+                  Mejor precio hoy · <strong>{best.storeName}</strong>
+                  {isCollaboratorStore(best.storeId) && <span className={styles.collaboratorBadge}>Tienda colaboradora</span>}
+                </span>
+                <strong className={d.bestPrice}>{money.format(best.price)}</strong>
+                {next && next.price > best.price && <span className={d.bestNote}>{money.format(next.price - best.price)} menos que la siguiente tienda</span>}
+                {savings > 0 && next && savings !== next.price - best.price && <span className={d.bestNote}>Ahorras hasta {money.format(savings)} frente a la más cara</span>}
+                <span className={d.bestMeta}>{hasComparison ? `${offers.length} tiendas comparadas · ` : ""}disponible en {buyable.length} de {offers.length}{volume ? ` · ${money.format(best.price / volume)} / ml` : ""}</span>
               </div>
-              <strong className={styles.bestPrice}>{money.format(best.price)}</strong>
-              <p className={styles.bestStore}>
-                en <strong>{best.storeName}</strong>
-                {isCollaboratorStore(best.storeId) && <span className={styles.collaboratorBadge}>Tienda colaboradora</span>}
-                {savings > 0 && <> · ahorras hasta <strong>{money.format(savings)}</strong></>}
-              </p>
-              <p className={styles.bestMeta}>Disponible en {buyable.length} de {offers.length} tiendas{volume ? ` · ${money.format(best.price / volume)} / ml` : ""}{latestHistory ? ` · Última revisión: ${detailDate.format(new Date(`${latestHistory.date}T12:00:00`))}` : ""}</p>
-              <div className={styles.bestActions}>
-                <OutboundLink store={best.storeId} productId={product.id} page="detail" className={styles.buyButton} href={storeUrl(best, fullName)} target="_blank" rel="noopener noreferrer">
-                  Ir a {best.storeName} <span aria-hidden="true">↗</span>
+              <div className={d.bestActions}>
+                <OutboundLink store={best.storeId} productId={product.id} page="detail" className={d.buyButton} href={storeUrl(best, fullName)} target="_blank" rel="noopener noreferrer">
+                  Ir a la tienda <span aria-hidden="true">→</span>
                 </OutboundLink>
-                <FavoriteButton productId={product.id} aliases={product.aliases} large />
+                <WatchButton id={product.id} aliases={product.aliases} price={best.price} />
               </div>
             </div>
           ) : (
-            <div className={styles.bestBox}>
-              <div className={styles.bestTop}><span>Sin stock por ahora</span></div>
-              <p className={styles.bestStore}>Ninguna tienda lo tiene disponible hoy. Guárdalo para revisarlo más tarde.</p>
-              <p className={styles.bestMeta}>Disponible en {buyable.length} de {offers.length} tiendas</p>
-              <div className={styles.bestActions}>
-                <FavoriteButton productId={product.id} aliases={product.aliases} large />
+            <div className={d.bestBox}>
+              <div className={d.bestText}>
+                <span className={d.bestLabel}>{offers.length ? "Sin stock por ahora" : "Aún sin precios para comparar"}</span>
+                <span className={d.bestNote}>{offers.length ? "Ninguna tienda lo tiene disponible hoy. Guárdalo y te mostramos si vuelve o baja." : "Todavía no encontramos este perfume en las tiendas que seguimos."}</span>
+              </div>
+              <div className={d.bestActions}>
+                <WatchButton id={product.id} aliases={product.aliases} />
               </div>
             </div>
           )}
+
+          <OfferList
+            offers={displayedOffers}
+            productId={product.id}
+            productName={product.name}
+            updated={latestHistory ? detailDate.format(new Date(`${latestHistory.date}T12:00:00`)) : null}
+            total={storeTotal}
+            verified={hasComparison}
+          />
+        </div>
         </div>
 
-        <div className={styles.visual}>
-          {image ? (
-            <Image
-              src={image}
-              unoptimized
-              alt={`${product.name} de ${product.brand}`}
-              fill
-              priority
-              sizes="(max-width: 900px) 100vw, 45vw"
-              onError={() => markFailed(image)}
-            />
-          ) : (
-            <span className={styles.visualPlaceholder}><BrandIcon size={96} /></span>
-          )}
-        </div>
-
-        <section className={styles.offers} aria-labelledby="offers-title">
-          <h2 id="offers-title">
-            {displayedOffers.length === 1 ? "Oferta actual" : `Ofertas actuales en ${displayedOffers.length} tiendas`}
-          </h2>
-          {displayedOffers.length ? (
-            <ol className={styles.offerList}>
-              {displayedOffers.map(price => {
-                const available = price.available !== false;
-                const isBest = price.isBest;
-                return (
-                  <li
-                    key={price.key}
-                    className={`${styles.offerRow} ${isBest ? styles.offerBest : ""} ${available ? "" : styles.offerSoldOut}`}
-                  >
-                    <span className={styles.offerStore}>
-                      <span className={styles.offerStoreName}>
-                        <strong>{price.storeName}</strong>
-                        {isCollaboratorStore(price.storeId) && <span className={styles.collaboratorBadge}>Colaboradora</span>}
-                      </span>
-                      <small>{isBest ? "Más barato" : available ? "Disponible online" : "Sin stock"}</small>
-                    </span>
-                    <strong className={styles.offerPrice}>{price.price === null ? "Ver precio" : money.format(price.price)}</strong>
-                    <OutboundLink store={price.storeId} productId={product.id} page={price.affiliate ? "detail" : "comparison"} href={price.href} target="_blank" rel={price.affiliate ? "sponsored noopener noreferrer" : "noopener noreferrer"} aria-label={`Ver ${product.name} en ${price.storeName}`}>
-                      Ver <span aria-hidden="true">↗</span>
-                    </OutboundLink>
-                  </li>
-                );
-              })}
-            </ol>
-          ) : (
-            <p className={styles.noOffers}>Todavía no hay precios disponibles.</p>
-          )}
-          {hasComparison && (
-            <p className={styles.matchNote}>
-              <Icon name="search" size={14} /> Verificamos que es el mismo perfume, formato y concentración en cada tienda.
-            </p>
-          )}
-        </section>
-      </section>
-
-      <section className={styles.details} aria-labelledby="about-title">
-        <h2 id="about-title">Sobre este perfume</h2>
-        <div className={styles.about}>
-          <div className={styles.aboutText}>
-            {description && <p>{description}</p>}
-            {facts.length > 0 && (
-              <dl className={styles.facts}>
-                {facts.map(fact => <div key={fact.label}><dt>{fact.label}</dt><dd>{fact.value}</dd></div>)}
-              </dl>
-            )}
-          </div>
-          {notes.length > 0 && (
-            <div className={styles.aboutNotes}>
-              <h3>Notas olfativas</h3>
-              <div className={styles.notesGrid}>
-                {notes.map(note => (
-                  <article key={note.id} className={`${styles.noteBadge} ${styles[`note${noteToneFor(note.family)}`]}`}>
-                    <span className={styles.noteIcon} aria-hidden="true"><Icon name={noteIconFor(note.family)} size={20} /></span>
-                    <div>
+        {(notes.length > 0 || (result?.dupes && (result.dupes.alternatives.length || result.dupes.inspirations.length))) && (
+          <div className={d.lower}>
+            {notes.length > 0 && (
+              <section className={d.notes} aria-labelledby="notes-title">
+                <h2 id="notes-title">Notas olfativas</h2>
+                <ul className={d.noteGrid}>
+                  {notes.map(note => (
+                    <li key={note.id}>
+                      <span>{note.family}</span>
                       <strong>{note.name}</strong>
-                      <small>{note.family}</small>
-                      {note.description && <p>{note.description}</p>}
-                    </div>
-                  </article>
-                ))}
-              </div>
-            </div>
-          )}
-        </div>
+                    </li>
+                  ))}
+                </ul>
+              </section>
+            )}
+            <DupePanel data={result?.dupes} />
+          </div>
+        )}
       </section>
 
-      <DupePanel data={result?.dupes} />
       <PriceHistory history={result?.history ?? []} storeHistory={result?.storeHistory} prices={result?.prices ?? []} />
 
       {!hasComparison && similar.length > 0 && (

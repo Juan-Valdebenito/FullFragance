@@ -1,0 +1,128 @@
+/* Ficha de perfume v2 (Detalle.dc.html / DetalleMovil.dc.html). */
+.page { padding-top: 24px; }
+
+.breadcrumb { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 0 0 20px; font-size: 13px; color: var(--muted); }
+.breadcrumb a { color: var(--muted); text-decoration: none; min-height: 24px; display: inline-flex; align-items: center; }
+.breadcrumb a:hover { color: var(--accent-text); text-decoration: underline; }
+.breadcrumb [aria-current] { color: var(--text); }
+
+/* Bajo 1024 px: una columna (imagen, precios, notas/alternativas, sobre este
+   perfume). La columna izquierda sólo existe como caja en escritorio. */
+.top { display: flex; flex-direction: column; gap: 28px; }
+.columns, .leftCol { display: contents; }
+.gallery { order: 1; }
+.info { order: 2; }
+.lower { order: 3; }
+.about { order: 4; }
+
+.gallery { min-width: 0; position: relative; height: 520px; border-radius: 24px; overflow: hidden; background: radial-gradient(circle at 50% 45%, #fbf6ef 0%, #e8dccb 80%); }
+.visual { position: absolute; inset: 40px; }
+.visual img { object-fit: contain; mix-blend-mode: multiply; }
+.placeholder { position: absolute; inset: 0; display: grid; place-items: center; color: #7d5a24; }
+.storesBadge { position: absolute; z-index: 1; top: 18px; left: 18px; background: #1a1510; color: #e2b97a; font-size: 14px; font-weight: 600; padding: 7px 12px; border-radius: 8px; }
+.back { display: none; }
+
+.info { min-width: 0; display: flex; flex-direction: column; gap: 18px; }
+.eyebrow { font-size: 13px; letter-spacing: 1.4px; text-transform: uppercase; color: var(--muted); }
+.title { margin: 6px 0 10px; font-family: var(--font-display), sans-serif; font-size: 40px; font-weight: 700; letter-spacing: -0.5px; line-height: 1.1; color: var(--text); }
+.tags { display: flex; gap: 8px; flex-wrap: wrap; list-style: none; margin: 0; padding: 0; }
+.tags li { padding: 6px 12px; border-radius: 999px; background: var(--chip-bg); border: 1px solid var(--card-border); font-size: 13px; color: var(--text); }
+.metaLine { display: none; margin: 0; font-size: 13px; color: var(--muted); }
+
+.bestBox { padding: 20px 22px; border-radius: 18px; background: var(--band-bg); border: 1px solid color-mix(in srgb, var(--accent-text) 35%, var(--card-border)); display: flex; align-items: center; gap: 20px; flex-wrap: wrap; }
+.bestText { flex: 1 1 240px; display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.bestLabel { font-size: 13px; color: var(--muted); }
+.bestLabel strong { color: var(--text); font-weight: 600; }
+.bestPrice { font-family: var(--font-display), sans-serif; font-size: 40px; font-weight: 700; color: var(--accent-text); line-height: 1.15; }
+.bestNote { font-size: 13px; color: var(--text); }
+.bestMeta { font-size: 12px; color: var(--muted); }
+.bestActions { display: flex; flex-direction: column; gap: 8px; align-items: stretch; }
+.buyButton { min-height: 52px; padding: 0 24px; border-radius: 12px; background: var(--accent-fill); color: var(--on-accent); font-weight: 600; display: inline-flex; align-items: center; justify-content: center; gap: 6px; text-decoration: none; }
+.buyButton:hover { filter: brightness(1.06); }
+.buyButton:focus-visible, .offerLink:focus-visible, .moreStores:focus-visible, .back:focus-visible { outline: 3px solid var(--accent-text); outline-offset: 2px; }
+
+.offers { display: flex; flex-direction: column; }
+.offersHead { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; margin-bottom: 10px; flex-wrap: wrap; }
+.offersHead h2 { margin: 0; font-family: var(--font-display), sans-serif; font-size: 20px; color: var(--text); }
+.offersHead span { font-size: 13px; color: var(--muted); }
+.offerBox { border: 1px solid var(--card-border); border-radius: 16px; overflow: hidden; }
+.offerList { list-style: none; margin: 0; padding: 0; }
+.offerList[data-expanded="false"] > li:nth-child(n + 6) { display: none; }
+.offerRow { position: relative; display: flex; align-items: center; gap: 14px; padding: 14px 18px; border-bottom: 1px solid var(--card-border); background: var(--card-bg); }
+.offerList > li:last-child { border-bottom: 0; }
+.offerSoldOut .offerPrice { color: var(--muted); text-decoration: line-through; }
+.initials { width: 40px; height: 40px; flex: none; border-radius: 10px; background: var(--chip-bg); display: grid; place-items: center; font-family: var(--font-display), sans-serif; font-weight: 700; font-size: 14px; color: var(--accent-text); }
+.offerStore { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.offerStore strong { font-weight: 600; color: var(--text); }
+.offerStore small { font-size: 12px; color: var(--muted); }
+.offerStore small.noteBest { color: var(--price-drop); font-weight: 600; }
+.offerPrice { font-family: var(--font-display), sans-serif; font-size: 18px; color: var(--text); white-space: nowrap; }
+.offerLink { min-height: 44px; padding: 0 16px; border-radius: 10px; border: 1px solid var(--field-border); color: var(--text); font-weight: 600; font-size: 14px; display: inline-flex; align-items: center; gap: 6px; text-decoration: none; white-space: nowrap; }
+.offerLink:hover { border-color: var(--accent-text); color: var(--accent-text); }
+.chevron { display: none; }
+.moreStores { width: 100%; min-height: 48px; border: 0; border-top: 1px solid var(--card-border); background: var(--band-bg); color: var(--accent-text); font: inherit; font-weight: 600; cursor: pointer; }
+.mobileText { display: none; }
+.matchNote { margin: 10px 0 0; font-size: 12px; color: var(--muted); }
+
+.lower { display: flex; gap: 48px; flex-wrap: wrap; margin-top: 20px; align-items: flex-start; }
+.lower > * { flex: 1 1 460px; min-width: 0; margin: 0; }
+.notes h2 { margin: 0 0 14px; font-family: var(--font-display), sans-serif; font-size: 20px; color: var(--text); }
+.noteGrid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; list-style: none; margin: 0; padding: 0; }
+.noteGrid li { padding: 16px; border-radius: 14px; background: var(--card-bg); border: 1px solid var(--card-border); display: flex; flex-direction: column; gap: 8px; }
+.noteGrid span { font-size: 12px; letter-spacing: 1px; text-transform: uppercase; color: var(--muted); }
+.noteGrid strong { font-weight: 500; line-height: 1.5; color: var(--text); }
+
+/* Escritorio: 5/12 imagen + "Sobre este perfume" (fija al hacer scroll),
+   7/12 precios; notas y alternativas a todo el ancho; historial al final.
+   Un mismo ritmo vertical (56 px) entre bloques. */
+@media (min-width: 1024px) {
+  .top { gap: 56px; }
+  .columns { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); column-gap: 48px; align-items: start; }
+  .leftCol { display: flex; flex-direction: column; gap: 32px; position: sticky; top: 172px; }
+  .gallery { height: 420px; }
+  .info { grid-column: 2; grid-row: 1; }
+  .lower { margin-top: 0; flex-wrap: nowrap; }
+  .lower > * { flex: 1 1 0; }
+  .leftCol .about { margin: 0; padding: 0; border: 0; }
+  .leftCol .about > h2, .notes h2, .lower h2 { margin: 0 0 14px; font-family: var(--font-display), sans-serif; font-size: 20px; font-weight: 700; }
+  .leftCol .about > div { display: block; margin-top: 0; }
+  .leftCol .about p { max-width: none; margin-top: 0; }
+  /* Historial: misma línea izquierda y mismo tamaño de título que el resto. */
+  .page > .top ~ section { margin-top: 56px; }
+  .page > section:is([aria-label="Historial de precios"], [aria-labelledby="history-title"]) { border: 0; border-radius: 0; background: none; padding: 0; overflow: visible; }
+  .page > section:is([aria-label="Historial de precios"], [aria-labelledby="history-title"]) h2 { margin-top: 0; font-size: 20px; }
+}
+
+@media (max-width: 700px) {
+  .page { padding-top: 0; }
+  .breadcrumb { display: none; }
+  .top { gap: 18px; }
+  .gallery { flex: none; width: calc(100% + 28px); height: 300px; border-radius: 0; margin: 0 -14px; }
+  .visual { inset: 24px; }
+  .back { display: grid; place-items: center; position: absolute; z-index: 2; top: 14px; left: 14px; width: 44px; height: 44px; border-radius: 50%; background: #ffffffd9; color: #1a1510; }
+  .storesBadge { top: auto; bottom: 14px; left: 14px; font-size: 13px; }
+  .info { gap: 14px; }
+  .eyebrow { font-size: 12px; letter-spacing: 1.2px; }
+  .title { font-size: 28px; margin: 4px 0 8px; }
+  .tags { display: none; }
+  .metaLine { display: block; }
+  .bestBox { padding: 16px; border-radius: 16px; flex-direction: column; align-items: stretch; gap: 10px; }
+  .bestText { flex: none; }
+  .bestActions { flex-direction: row; }
+  .bestActions > :first-child { flex: 1; }
+  .bestPrice { font-size: 32px; }
+  .buyButton { min-height: 48px; }
+  .offersHead h2 { font-size: 17px; }
+  .offerBox { border-radius: 14px; }
+  .offerRow { min-height: 56px; padding: 6px 14px; gap: 12px; }
+  .initials { display: none; }
+  .offerPrice { font-size: 16px; }
+  .offerLink { position: static; border: 0; padding: 0; min-height: 44px; min-width: 24px; justify-content: flex-end; color: var(--muted); }
+  .offerLink::after { content: ""; position: absolute; inset: 0; }
+  .offerLinkText { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .chevron { display: block; }
+  .desktopText { display: none; }
+  .mobileText { display: inline; }
+  .lower { margin-top: 10px; gap: 28px; }
+  .noteGrid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
