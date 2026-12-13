@@ -96,7 +96,7 @@ export function Footer({ compact = false }: { compact?: boolean }) {
           <p className={styles.footerCredits}>
             Creado y desarrollado por{" "}
             {AUTHORS.map((author, i) => (
-              <span key={author.href}>
+              <span className={styles.footerAuthor} key={author.href}>
                 {i > 0 && " y "}
                 <a href={author.href} target="_blank" rel="noopener noreferrer" aria-label={`Instagram de ${author.name}`}>
                   <Icon name="instagram" size={14} />
@@ -105,7 +105,11 @@ export function Footer({ compact = false }: { compact?: boolean }) {
               </span>
             ))}
           </p>
-          <a href={STUDIO.href} target="_blank" rel="noopener noreferrer">Desarrollado por {STUDIO.name} ›</a>
+          <a className={styles.footerStudioLink} href={STUDIO.href} target="_blank" rel="noopener noreferrer">
+            <span className={styles.footerStudioLabel}>Diseñado y desarrollado por</span>
+            <span className={styles.footerStudioName}>{STUDIO.name}</span>
+            <Icon name="arrow" size={16} />
+          </a>
         </div>
       </div>
     </footer>

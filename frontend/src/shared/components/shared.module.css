@@ -345,6 +345,28 @@
 .footerBottom > div { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 20px; padding-block: 16px; font-size: 13px; }
 .footerCredits a { color: #e2b97a; }
 .footerCredits strong { font-weight: 600; }
+.footerAuthor { white-space: nowrap; }
+.footerStudioLink {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 6px 12px;
+  border: 1px solid rgb(226 185 122 / 40%);
+  border-radius: 999px;
+  background: #1f1b17;
+  color: #e2b97a;
+  transition: border-color 180ms ease, box-shadow 180ms ease;
+}
+.footerStudioLabel { color: #d6cbbd; font-size: 10px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; }
+.footerStudioName { color: #e2b97a; font-family: var(--font-display); font-size: 13px; font-weight: 600; white-space: nowrap; }
+.footerStudioLink svg { flex: none; transition: transform 180ms ease; }
+.footerStudioLink:hover { border-color: #e2b97a; box-shadow: 0 0 14px rgb(226 185 122 / 20%); }
+.footerStudioLink:hover svg { transform: translateX(3px); }
+@media (prefers-reduced-motion: reduce) {
+  .footerStudioLink, .footerStudioLink svg { transition: none; }
+  .footerStudioLink:hover svg { transform: none; }
+}
 
 /* ─── Responsive ─────────────────────────────────────────────────────────── */
 
@@ -423,6 +445,7 @@
   .footerLinks a { display: flex; align-items: center; min-height: 44px; }
   .footerBottom > div { flex-direction: column; align-items: flex-start; }
   .footerBottom a { min-height: 44px; display: inline-flex; align-items: center; }
+  .footerBottom .footerStudioLink { width: 100%; justify-content: center; }
 }
 
 /* A 420px no caben marca, menú, tema y dos botones de cuenta. Queda "Ingresar";
