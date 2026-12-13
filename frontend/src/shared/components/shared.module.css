@@ -5,156 +5,152 @@
   flex: none;
   align-items: center;
   gap: 10px;
+  min-height: 44px;
   color: var(--on-surface);
   line-height: 1;
 }
 
-/* Mismo tratamiento que el logo: mayúsculas finas y espaciadas, "Full" en bronce */
+.brand svg { color: var(--accent-text); }
+
+/* FULL normal y FRAGANCE en dorado, como el diseño aprobado */
 .wordmark {
   font-family: var(--font-display);
-  font-size: 1.2rem;
-  font-weight: 300;
-  letter-spacing: .16em;
+  font-size: 1.125rem;
+  font-weight: 400;
+  letter-spacing: 4px;
   text-transform: uppercase;
-  transform: translateY(2px);
 }
 
 .wordmark span {
-  color: var(--gold);
-  font-weight: 400;
+  color: var(--accent-text);
+  font-weight: 600;
 }
 
-/* ─── Topbar / Nav ───────────────────────────────────────────────────────── */
+/* ─── Topbar ─────────────────────────────────────────────────────────────── */
 
 .topbar {
-  /* Alto aproximado del header: limita el alto del panel móvil. Los paneles
-     se cuelgan con top: 100% (el backdrop-filter hace del header su bloque
-     contenedor). */
-  --header-height: 116px;
+  --header-height: 150px;
   position: sticky;
   z-index: 30;
   top: 0;
   border-bottom: 1px solid var(--border-subtle);
-  background: color-mix(in srgb, var(--surface) 90%, transparent);
-  backdrop-filter: blur(18px) saturate(130%);
+  background: var(--header-bg);
 }
 
 .headerGrid {
   display: grid;
-  grid-template-columns: auto minmax(0, 1fr) auto;
+  grid-template-columns: auto minmax(0, 760px) auto;
   grid-template-areas:
     "brand search actions"
     "nav   nav    nav";
   align-items: center;
-  column-gap: clamp(20px, 3vw, 40px);
+  column-gap: 28px;
+  justify-content: space-between;
 }
 
-.headerGrid > .brand { grid-area: brand; min-height: 72px; }
-.headerGrid > .actions { grid-area: actions; }
+.headerGrid > .brand { grid-area: brand; min-height: 88px; }
+.headerGrid > .actions { grid-area: actions; justify-self: end; }
 .headerGrid > .menuButton { grid-area: menu; }
 
-/* Barra de categorías bajo el buscador, con la línea bronce del logo */
-.headerGrid > nav {
+/* ─── Categorías ─────────────────────────────────────────────────────────── */
+
+.categoryNav {
   grid-area: nav;
   display: flex;
-  justify-content: center;
-  align-items: center;
-  gap: clamp(4px, 1.4vw, 18px);
-  border-top: 1px solid var(--border-subtle);
+  align-items: stretch;
+  gap: 8px;
+  min-width: 0;
+}
+
+.categoryTabs {
+  display: flex;
+  gap: 8px;
+  list-style: none;
+}
+
+.categoryTabs a {
+  display: block;
+  min-height: 44px;
+  padding: 12px 22px 10px;
+  border-bottom: 3px solid transparent;
+  color: var(--on-surface);
+  transition: border-color var(--transition), background var(--transition);
+}
+
+.categoryTabs a:hover { border-bottom-color: var(--outline-variant); }
+.categoryTabs .categoryActive,
+.categoryTabs .categoryActive:hover { border-bottom-color: var(--accent-fill); }
+
+.categoryTabs a:focus-visible,
+.secondaryLinks a:focus-visible {
+  outline: 2px solid var(--accent-fill);
+  outline-offset: -2px;
+}
+
+.categoryLabel {
+  display: block;
+  font-family: var(--font-display);
+  font-size: 1.0625rem;
+  font-weight: 600;
+}
+
+.categoryHint {
+  display: block;
+  max-width: 240px;
+  overflow: hidden;
+  margin-top: 2px;
+  color: var(--on-surface-muted);
+  font-size: .75rem;
+  text-overflow: ellipsis;
   white-space: nowrap;
 }
 
-.topbar::after {
-  content: "";
-  position: absolute;
-  right: 0;
-  bottom: -1px;
-  left: 0;
-  height: 2px;
-  background: linear-gradient(90deg, transparent, var(--gold) 20%, var(--gold) 80%, transparent);
-  opacity: .55;
+.secondaryLinks {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin-left: auto;
 }
 
-.headerGrid > nav a {
+.secondaryLinks a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 16px;
+  border-radius: 999px;
   color: var(--on-surface-muted);
-  font-size: .9rem;
-  font-weight: 500;
-  padding: 8px 10px;
+  font-size: .875rem;
   white-space: nowrap;
-  transition: color var(--transition);
 }
 
-.headerGrid > nav a:hover,
-.headerGrid > nav .active {
-  color: var(--on-surface);
+.secondaryLinks a:hover { color: var(--on-surface); }
+
+.secondaryLinks .offersLink {
+  background: var(--chip-active-bg);
+  color: var(--accent-text);
+  font-weight: 600;
 }
 
-.headerGrid > nav .active {
-  text-decoration: underline;
-  text-decoration-color: var(--gold);
-  text-underline-offset: 6px;
-}
+.secondaryLinks .offersLink:hover { color: var(--accent-text); filter: brightness(1.12); }
 
-/* ─── Mega menu trigger ──────────────────────────────────────────────────── */
+/* ─── Menú móvil ─────────────────────────────────────────────────────────── */
 
-.megaTrigger {
-  display: flex;
-  align-self: stretch;
-  align-items: center;
-}
-
-.megaTrigger > button {
-  display: flex;
-  min-height: 34px;
-  align-items: center;
-  gap: 6px;
-  border: 0;
-  background: transparent;
-  color: var(--on-surface-muted);
-  padding: 8px 10px;
-  font-size: .9rem;
-  font-weight: 500;
-  cursor: pointer;
-  transition: color var(--transition);
-}
-
-.megaTrigger > button span {
-  font-size: .78rem;
-  transition: transform .2s;
-}
-
-.megaTrigger:hover > button,
-.megaTrigger:focus-within > button {
-  color: var(--on-surface);
-}
-
-.megaTrigger:hover > button span,
-.megaTrigger:focus-within > button span,
-.megaTrigger > button[aria-expanded="true"] span {
-  transform: rotate(180deg);
-}
-
-/* ─── Navegación móvil ───────────────────────────────────────────────────── */
-
-/* Por debajo de 1260px el nav de escritorio se oculta; este botón y su panel
-   son la única navegación disponible, así que no pueden depender de :hover. */
 .menuButton {
   display: none;
-  width: 38px;
-  height: 38px;
+  width: 44px;
+  height: 44px;
   place-items: center;
-  border: 1px solid var(--outline-variant);
-  border-radius: var(--radius-md);
-  background: var(--surface-low);
+  border: 1px solid var(--field-border);
+  border-radius: 12px;
+  background: var(--field-bg);
   color: var(--on-surface);
   cursor: pointer;
-  transition: color var(--transition), border-color var(--transition);
+  transition: border-color var(--transition);
 }
 
 .menuButton:hover,
 .menuButton:focus-visible {
-  border-color: var(--gold);
-  color: var(--primary);
+  border-color: var(--accent-fill);
   outline: none;
 }
 
@@ -204,7 +200,7 @@
   gap: 9px;
 }
 
-.mobileSections h2 {
+.mobileSections .megaHeading {
   color: var(--gold-dark);
   font-size: .68rem;
   letter-spacing: .11em;
@@ -234,116 +230,12 @@
   display: flex !important;
 }
 
-/* ─── Mega menu panel ────────────────────────────────────────────────────── */
-
-.megaMenu {
-  position: fixed;
-  z-index: 40;
-  top: 100%;
-  right: 0;
-  left: 0;
-  visibility: hidden;
-  border-top: 1px solid var(--gold-light);
-  border-bottom: 1px solid var(--surface-container);
-  background: var(--surface-bright);
-  color: var(--on-surface);
-  opacity: 0;
-  box-shadow: 0 22px 48px rgb(31 27 20 / 13%);
-  transform: translateY(-8px);
-  transition: opacity .18s, transform .18s, visibility .18s;
-  backdrop-filter: blur(20px);
-}
-
-.megaTrigger:hover .megaMenu,
-.megaTrigger:focus-within .megaMenu,
-.megaMenu[data-open] {
-  visibility: visible;
-  opacity: 1;
-  transform: none;
-}
-
-.megaGrid {
-  display: grid;
-  grid-template-columns: .9fr 1fr .9fr 1fr 1.25fr;
-  gap: clamp(24px, 4vw, 64px);
-  padding-top: 36px;
-  padding-bottom: 40px;
-}
-
-.megaGrid section {
-  display: flex;
-  min-width: 0;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 11px;
-}
-
-.megaGrid section:not(:first-child) {
-  border-left: 1px solid var(--border-subtle);
-  padding-left: clamp(18px, 2.4vw, 34px);
-}
-
-.megaGrid .megaHeading {
-  margin-bottom: 5px;
-  color: var(--gold-dark);
-  font-size: .7rem;
-  letter-spacing: .11em;
-  text-transform: uppercase;
-}
-
-.megaGrid section > a {
-  border: 0 !important;
-  color: var(--on-surface-muted) !important;
-  padding: 0 !important;
-  font-size: .78rem !important;
-  line-height: 1.35;
-  transition: color .18s, transform .18s;
-}
-
-.megaGrid section > a:hover {
-  color: var(--on-surface) !important;
-  transform: translateX(3px);
-}
-
-.megaGrid .viewAll {
-  margin-top: 5px;
-  color: var(--gold) !important;
-  font-weight: 700;
-}
-
-.toolsColumn > a {
-  display: grid;
-  gap: 3px;
-  width: 100%;
-  border: 1px solid var(--outline-variant) !important;
-  border-radius: var(--radius-md) !important;
-  background: var(--surface-bright);
-  padding: 9px 11px !important;
-  box-shadow: var(--shadow);
-  transition: border-color .2s, background .2s, transform .2s !important;
-}
-
-.toolsColumn > a:hover {
-  border-color: var(--gold) !important;
-  background: var(--surface-low);
-}
-
-.toolsColumn strong {
-  color: var(--on-surface);
-  font-size: .78rem;
-}
-
-.toolsColumn small {
-  color: var(--on-surface-muted);
-  font-size: .63rem;
-}
-
 /* ─── Header actions ─────────────────────────────────────────────────────── */
 
 .actions {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 10px;
 }
 
 /* Hijo directo a propósito: como selector descendente alcanzaba los spans
@@ -365,12 +257,13 @@
 .actions > button,
 .iconAction {
   display: grid;
-  width: 34px;
-  height: 34px;
+  width: 44px;
+  height: 44px;
   place-items: center;
-  border: 1px solid transparent;
-  border-radius: var(--radius-md);
-  color: var(--on-surface-muted);
+  border: 1px solid var(--field-border);
+  border-radius: 12px;
+  background: var(--field-bg);
+  color: var(--on-surface);
   transition: color var(--transition), border-color var(--transition), background var(--transition);
 }
 
@@ -380,9 +273,8 @@
 .actions > button:focus-visible,
 .iconAction:hover,
 .iconAction:focus-visible {
-  border-color: var(--outline-variant);
-  background: var(--surface-low);
-  color: var(--primary);
+  border-color: var(--accent-fill);
+  color: var(--accent-text);
   outline: none;
 }
 
@@ -587,30 +479,34 @@
 
 /* ─── Responsive ─────────────────────────────────────────────────────────── */
 
-@media (max-width: 1200px) {
-  .megaGrid {
-    grid-template-columns: repeat(3, 1fr);
-  }
-  .megaGrid section:nth-child(n+4) {
-    display: none;
-  }
+@media (max-width: 1100px) {
+  .categoryHint { display: none; }
+  .categoryTabs a { padding-inline: 14px; }
 }
 
-/* Por debajo de 1260px la barra de enlaces ya no convive con la marca y las
-   acciones sin montarse encima, así que se cambia por el panel desplegable:
-   además el mega menú por :hover nunca fue usable en pantallas táctiles. */
+/* Móvil y tablet: marca y acciones arriba, el buscador en su fila y las
+   cuatro categorías como pestañas iguales. El resto va en el menú. */
 @media (max-width: 900px) {
-  .topbar { --header-height: 124px; }
+  .topbar { --header-height: 172px; }
   .headerGrid {
-    grid-template-columns: auto minmax(0, 1fr) auto;
+    grid-template-columns: minmax(0, 1fr) auto auto;
     grid-template-areas:
-      "menu   brand  actions"
-      "search search search";
+      "brand  actions menu"
+      "search search  search"
+      "nav    nav     nav";
     column-gap: 10px;
-    padding-bottom: 12px;
+    row-gap: 12px;
+    padding-top: 14px;
   }
-  .headerGrid > .brand { min-height: 64px; }
-  .headerGrid > nav { display: none; }
+  .headerGrid > .brand { min-height: 44px; }
+  .categoryNav { margin-top: -4px; }
+  .categoryTabs { display: grid; flex: 1; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0; }
+  .categoryTabs a { padding: 12px 0; text-align: center; color: var(--on-surface-muted); }
+  .categoryTabs .categoryActive { color: var(--on-surface); }
+  .categoryLabel { font-family: var(--font-body); font-size: .875rem; }
+  .categoryTabs .categoryActive .categoryLabel { font-weight: 600; }
+  .categoryTabs a:not(.categoryActive) .categoryLabel { font-weight: 400; }
+  .secondaryLinks { display: none; }
   .menuButton { display: grid; }
   .mobilePanel {
     position: fixed;
@@ -621,29 +517,17 @@
     display: block;
     max-height: calc(100dvh - var(--header-height));
     overflow-y: auto;
-    border-top: 1px solid var(--gold-light);
-    border-bottom: 1px solid var(--surface-container);
+    border-top: 1px solid var(--border-subtle);
+    border-bottom: 1px solid var(--border-subtle);
     background: var(--surface-bright);
-    box-shadow: 0 22px 48px rgb(31 27 20 / 13%);
+    box-shadow: var(--shadow-lg);
   }
   .mobilePanel[hidden] { display: none; }
 }
 
 @media (max-width: 1050px) {
-  .megaGrid { grid-template-columns: repeat(3, 1fr); }
-  .toolsColumn { display: none !important; }
   .footerInner { grid-template-columns: repeat(3, 1fr); }
   .footerInner > .footerProfile { grid-column: 1 / -1; }
-}
-
-@media (max-width: 900px) {
-  .megaGrid {
-    grid-template-columns: repeat(2, 1fr);
-    gap: 20px;
-  }
-  .megaGrid section:nth-child(n+4) {
-    display: flex;
-  }
 }
 
 @media (max-width: 600px) {
@@ -654,7 +538,8 @@
      la etiqueta del selector de tema, dejando un botón vacío en móvil. */
   .actions > span { display: none; }
   /* El header a 390px tiene que caber con marca, menú, tema y cuentas. */
-  .wordmark { font-size: .95rem; letter-spacing: .12em; }
+  .wordmark { font-size: .9375rem; letter-spacing: 3px; }
+  .brand svg { width: 26px; height: 26px; }
   .loginLink,
   .registerLink { padding: 8px 10px; font-size: .78rem; white-space: nowrap; }
   .footerInner { grid-template-columns: 1fr 1fr; padding-block: 36px 28px; }
@@ -662,11 +547,6 @@
   .footerBottom > div { flex-direction: column; align-items: flex-start; }
   .footerStudio { flex-direction: column; align-items: center; }
   .footerStudio a { margin-left: 0; justify-items: center; text-align: center; }
-  .megaGrid {
-    grid-template-columns: 1fr;
-    padding-top: 24px;
-    padding-bottom: 28px;
-  }
 }
 
 /* A 420px no caben marca, menú, tema y dos botones de cuenta. Queda "Ingresar";

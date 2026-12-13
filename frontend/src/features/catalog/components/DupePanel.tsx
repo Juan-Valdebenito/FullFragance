@@ -6,63 +6,54 @@ import Link from "next/link";
 import { productImageCandidates } from "@/shared/api/client";
 import type { DupeItem, DupeResult } from "@/shared/api/types";
 import { BrandIcon } from "@/shared/components/BrandIcon";
-import { Icon } from "@/shared/components/Icon";
 import { useImageFallback } from "@/shared/hooks/useImageFallback";
-import detail from "./ProductDetail.module.css";
-import catalog from "./catalog.module.css";
 import styles from "./DupePanel.module.css";
+import { shortName } from "../domain/display";
 
 const money = new Intl.NumberFormat("es-CL", { style: "currency", currency: "CLP", maximumFractionDigits: 0 });
-
-function noteTone(family = "") {
-  const value = family.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
-  if (value.includes("floral")) return "Floral";
-  if (value.includes("amader")) return "Woody";
-  if (value.includes("citr")) return "Citrus";
-  if (value.includes("frut")) return "Fruity";
-  if (value.includes("orient") || value.includes("espec")) return "Spicy";
-  return "Fresh";
-}
 
 function Item({ item, inspiration }: { item: DupeItem; inspiration: boolean }) {
   const candidates = useMemo(() => productImageCandidates(item.product), [item.product]);
   const { image, markFailed } = useImageFallback(candidates);
   return <li className={styles.item}>
-    <Link href={`/perfumes/${encodeURIComponent(item.product.id)}`} className={`${catalog.card} ${styles.card} ${inspiration ? styles.inspiration : ""}`}>
-      <div className={`${catalog.imageWrap} ${styles.image}`}>
-        {image ? <Image src={image} unoptimized alt={`Perfume ${item.product.name} de ${item.product.brand}`} fill sizes="(max-width: 700px) 100vw, 400px" onError={() => markFailed(image)} /> : <span className={catalog.imagePlaceholder}><BrandIcon size={56} /></span>}
-      </div>
-      <div className={styles.body}>
-        <span className={styles.source}>{item.verified ? "Verificado por FullFragance" : "Dato de la tienda"}</span>
-        <span className={detail.brand}>{item.product.brand}</span>
-        <h3>{inspiration && "Inspirado en "}{item.product.name}</h3>
-        {item.product.unit && <div className={detail.tags}><span>{item.product.unit}</span></div>}
-        {item.sharedNotes.length > 0 && <div className={styles.notesBlock}>
-          <p>{item.sharedNotes.length} {item.sharedNotes.length === 1 ? "nota" : "notas"} en común</p>
-          <ul className={styles.notes} aria-label="Notas en común">
-            {item.sharedNotes.map(note => <li key={note.id} className={`${styles.note} ${detail[`note${noteTone(note.family)}`]}`} aria-label={`Nota en común: ${note.name}`}><Icon name={noteTone(note.family) === "Woody" ? "tree" : noteTone(note.family) === "Floral" ? "flower" : "leaf"} size={14} />{note.name}</li>)}
-          </ul>
-        </div>}
-        <div className={styles.price}>
+    <Link href={`/perfumes/${encodeURIComponent(item.product.id)}`} className={styles.card}>
+      <span className={styles.thumb}>
+        {image ? <Image src={image} unoptimized alt="" fill sizes="56px" onError={() => markFailed(image)} /> : <BrandIcon size={28} />}
+      </span>
+      <span className={styles.body}>
+        <span className={styles.brand}>{item.product.brand}</span>
+        <h3>{inspiration && "Inspirado en "}{shortName(item.product.name, item.product.brand)}</h3>
+        <span className={styles.price}>
           {item.minPrice ? <><strong>Desde {money.format(item.minPrice)}</strong><span>en {item.stores} {item.stores === 1 ? "tienda" : "tiendas"}</span></> : <strong>Sin precio disponible</strong>}
-          {item.savings !== null && item.savings > 0 && <span>ahorras hasta <b>{money.format(item.savings)}</b> {inspiration ? "con este perfume" : "frente al original"}</span>}
-        </div>
-        <span className={`${catalog.storeButton} ${styles.button}`}>Ver perfume <span aria-hidden="true">→</span></span>
-      </div>
+        </span>
+        {item.savings !== null && item.savings > 0 && <span className={styles.saving}>ahorras hasta <b>{money.format(item.savings)}</b> {inspiration ? "con este perfume" : "frente al original"}</span>}
+        {item.sharedNotes.length > 0 && <span className={styles.notesBlock}>
+          <span>{item.sharedNotes.length} {item.sharedNotes.length === 1 ? "nota" : "notas"} en común</span>
+          <span className={styles.notes}>
+            {item.sharedNotes.slice(0, 3).map(note => <span key={note.id} className={styles.note} aria-label={`Nota en común: ${note.name}`}>{note.name}</span>)}
+          </span>
+        </span>}
+        <span className={styles.meta}>
+          <span className={styles.source}>{item.verified ? "Verificado por FullFragance" : "Dato de la tienda"}</span>
+          <span className={styles.button}>Ver perfume <span aria-hidden="true">→</span></span>
+        </span>
+      </span>
     </Link>
   </li>;
 }
+
+const DESKTOP_VISIBLE = 3;
 
 function ItemList({ items, inspiration }: { items: DupeItem[]; inspiration: boolean }) {
   const [expanded, setExpanded] = useState(false);
   const listId = useId();
   const sorted = [...items].sort((a, b) => (a.minPrice ?? Infinity) - (b.minPrice ?? Infinity));
   return <div className={styles.listGroup}>
-    <ul id={listId} className={`${styles.list} ${inspiration ? styles.wideList : ""}`} data-expanded={expanded}>
+    <ul id={listId} className={styles.list} data-expanded={expanded}>
       {sorted.map(item => <Item key={item.id} item={item} inspiration={inspiration} />)}
     </ul>
-    {items.length > 1 && <button type="button" className={`${styles.toggle} ${items.length <= 4 ? styles.mobileOnly : ""}`} aria-expanded={expanded} aria-controls={listId} onClick={() => setExpanded(!expanded)}>
-      {expanded ? "Ver menos" : <><span className={styles.mobileCount}>Ver más alternativas ({items.length - 1})</span><span className={styles.desktopCount}>Ver más alternativas ({items.length - 4})</span></>}
+    {items.length > 1 && <button type="button" className={`${styles.toggle} ${items.length <= DESKTOP_VISIBLE ? styles.mobileOnly : ""}`} aria-expanded={expanded} aria-controls={listId} onClick={() => setExpanded(!expanded)}>
+      {expanded ? "Ver menos" : <><span className={styles.mobileCount}>Ver más alternativas ({items.length - 1})</span><span className={styles.desktopCount}>Ver más alternativas ({items.length - DESKTOP_VISIBLE})</span></>}
     </button>}
   </div>;
 }

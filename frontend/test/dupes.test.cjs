@@ -46,6 +46,6 @@ test("alternativas se entregan en HTML con control de expansión cerrado", () =>
   assert.match(html, /data-expanded="false"/);
   assert.match(html, /aria-expanded="false"/);
   assert.match(html, /Ver más alternativas \(5\)/);
-  assert.match(html, /Ver más alternativas \(2\)/);
+  assert.match(html, /Ver más alternativas \(3\)/);
   assert.doesNotMatch(render({ inspirations: [], alternatives: [item] }), /aria-expanded/);
 });

@@ -29,9 +29,10 @@ function readTheme(): Theme {
     const savedTheme = localStorage.getItem(THEME_STORAGE_KEY) as Theme | null;
     if (savedTheme && THEMES.includes(savedTheme)) return savedTheme;
   } catch {
-    // Sin acceso a localStorage se usa la preferencia del sistema.
+    // Sin acceso a localStorage se usa el tema por defecto.
   }
-  return window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+  // "Oscuro cálido" es la identidad del sitio; "Claro" queda como opción.
+  return "dark";
 }
 
 // Otra pestaña cambió el tema: se adopta y se aplica también a este documento.
@@ -52,9 +53,9 @@ function subscribe(listener: () => void) {
 }
 
 export function ThemeProvider({ children }: { children: React.ReactNode }) {
-  // En el servidor y durante la hidratación se usa "light"; el data-theme real
-  // ya fue aplicado por el script inline en <head> antes del primer render.
-  const theme = useSyncExternalStore(subscribe, readTheme, () => "light" as Theme);
+  // En el servidor y durante la hidratación se usa "dark" (el tema por
+  // defecto); el data-theme real ya lo aplicó el script inline en <head>.
+  const theme = useSyncExternalStore(subscribe, readTheme, () => "dark" as Theme);
 
   const setTheme = (newTheme: Theme) => {
     chosenTheme = newTheme;

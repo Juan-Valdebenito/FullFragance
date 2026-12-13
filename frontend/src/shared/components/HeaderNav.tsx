@@ -1,8 +1,9 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { Suspense, useEffect, useState } from "react";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useSearchParams } from "next/navigation";
+import type { SegmentSummary } from "@/shared/navigation/segmentSummary";
 import { useOptionalSession } from "@/shared/auth/SessionContext";
 import { HEADER_NAV_ITEMS, filterNavItems, type NavItem } from "@/shared/navigation/navConfig";
 import { Icon } from "./Icon";
@@ -66,44 +67,6 @@ function PerfumesSections({ showPersonalTools }: { showPersonalTools: boolean })
         </section>
       )}
     </>
-  );
-}
-
-function PerfumesMegaMenu({ showPersonalTools }: { showPersonalTools: boolean }) {
-  const [open, setOpen] = useState(false);
-  const triggerRef = useRef<HTMLDivElement>(null);
-
-  // En escritorio el panel abre con :hover, pero en pantallas táctiles el
-  // hover no existe: sin este estado el mega menú es inalcanzable.
-  useEffect(() => {
-    if (!open) return;
-
-    function onPointerDown(event: PointerEvent) {
-      if (!triggerRef.current?.contains(event.target as Node)) setOpen(false);
-    }
-    function onKeyDown(event: KeyboardEvent) {
-      if (event.key === "Escape") setOpen(false);
-    }
-
-    document.addEventListener("pointerdown", onPointerDown);
-    document.addEventListener("keydown", onKeyDown);
-    return () => {
-      document.removeEventListener("pointerdown", onPointerDown);
-      document.removeEventListener("keydown", onKeyDown);
-    };
-  }, [open]);
-
-  return (
-    <div className={styles.megaTrigger} ref={triggerRef}>
-      <button type="button" aria-expanded={open} onClick={() => setOpen(value => !value)}>
-        Perfumes <span aria-hidden="true">⌄</span>
-      </button>
-      <div className={styles.megaMenu} data-open={open || undefined}>
-        <div className={`container ${styles.megaGrid}`} onClick={() => setOpen(false)}>
-          <PerfumesSections showPersonalTools={showPersonalTools} />
-        </div>
-      </div>
-    </div>
   );
 }
 
@@ -181,7 +144,37 @@ function MobileNav({
   );
 }
 
-export function HeaderNav({ active }: { active?: "catalog" | "test" }) {
+function CategoryTabs({ summaries }: { summaries: SegmentSummary[] }) {
+  const pathname = usePathname();
+  const searchParams = useSearchParams();
+  const onCatalog = pathname === "/dashboard";
+  const current = onCatalog ? searchParams.get("segment") ?? "" : null;
+  return <CategoryLinks summaries={summaries} current={current} />;
+}
+
+function CategoryLinks({ summaries, current }: { summaries: SegmentSummary[]; current: string | null }) {
+  return (
+    <ul className={styles.categoryTabs}>
+      {summaries.map(segment => {
+        const active = current === segment.value;
+        return (
+          <li key={segment.value || "all"}>
+            <Link
+              href={segment.value ? `/dashboard?segment=${segment.value}` : "/dashboard"}
+              aria-current={active ? "page" : undefined}
+              className={active ? styles.categoryActive : undefined}
+            >
+              <span className={styles.categoryLabel}>{segment.label}</span>
+              {segment.hint && <span className={styles.categoryHint}>{segment.hint}</span>}
+            </Link>
+          </li>
+        );
+      })}
+    </ul>
+  );
+}
+
+export function HeaderNav({ active, summaries }: { active?: "catalog" | "test"; summaries: SegmentSummary[] }) {
   const session = useOptionalSession();
   const user = session?.user ?? null;
   const isAdmin = user?.role === "admin";
@@ -193,28 +186,17 @@ export function HeaderNav({ active }: { active?: "catalog" | "test" }) {
 
   return (
     <>
-      <nav aria-label={isAdmin ? "Navegación de administración" : "Navegación principal"}>
-        {isAdmin ? (
-          <>
-            <Link className={active === "catalog" ? styles.active : ""} href="/admin">
-              Panel Admin
-            </Link>
-            <PerfumesMegaMenu showPersonalTools={false} />
-          </>
-        ) : (
-          <>
-            <PerfumesMegaMenu showPersonalTools={showPersonalTools} />
-            {items.map(item => (
-              <Link
-                key={item.href}
-                className={item.activeKey && active === item.activeKey ? styles.active : ""}
-                href={item.href}
-              >
-                {item.label}
-              </Link>
-            ))}
-          </>
-        )}
+      {/* Una sola navegación de categorías para todo el sitio: el catálogo no
+          repite esta fila ni el buscador. */}
+      <nav className={styles.categoryNav} aria-label="Categorías">
+        <Suspense fallback={<CategoryLinks summaries={summaries} current={null} />}>
+          <CategoryTabs summaries={summaries} />
+        </Suspense>
+        <div className={styles.secondaryLinks}>
+          {isAdmin && <Link href="/admin">Panel admin</Link>}
+          <Link className={styles.offersLink} href="/ofertas">Mejores ofertas</Link>
+          <Link href="/guias">Guías</Link>
+        </div>
       </nav>
 
       <MobileNav items={items} active={active} showPersonalTools={showPersonalTools} />

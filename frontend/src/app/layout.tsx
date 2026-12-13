@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { SITE_INSTAGRAM, SITE_TIKTOK } from "@/shared/social";
-import { IBM_Plex_Sans, Josefin_Sans } from "next/font/google";
+import { IBM_Plex_Sans, Sora } from "next/font/google";
 import { OptionalSessionProvider } from "@/shared/auth/OptionalSessionProvider";
 import { ThemeProvider } from "@/shared/theme/ThemeContext";
 import { GoogleAdsense } from "@/shared/components/GoogleAdsense";
@@ -12,13 +12,13 @@ import "./globals.css";
 
 // Fuentes servidas desde el propio dominio por next/font: no dependen de
 // fonts.googleapis.com (bloqueado por la CSP) y no retrasan el render.
-// Josefin Sans es la letra geométrica del logo: títulos y marca la usan para
-// que el sitio y el logo se vean como una sola identidad.
-const displayFont = Josefin_Sans({
+// Sora (geométrica, de trazo firme) para títulos, precios y la marca; IBM Plex
+// Sans para el texto. Es la pareja del rediseño del catálogo "Oscuro cálido".
+const displayFont = Sora({
   subsets: ["latin"],
-  weight: ["300", "400", "600", "700"],
+  weight: ["400", "500", "600", "700"],
   display: "swap",
-  variable: "--font-josefin",
+  variable: "--font-sora",
 });
 
 const bodyFont = IBM_Plex_Sans({
@@ -115,7 +115,7 @@ export default function RootLayout({
         {/* Aplica el tema guardado antes del primer render para evitar el flash claro→oscuro */}
         <script
           dangerouslySetInnerHTML={{
-            __html: `(function(){try{var t=localStorage.getItem("fullfragrance_theme");if(!t){t=window.matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";}if(t!=="light"){document.documentElement.setAttribute("data-theme",t);}}catch(e){}})();`,
+            __html: `(function(){try{var t=localStorage.getItem("fullfragrance_theme");if(t!=="light"&&t!=="dark"&&t!=="pitch-black"){t="dark";}if(t!=="light"){document.documentElement.setAttribute("data-theme",t);}}catch(e){}})();`,
           }}
         />
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: siteStructuredData }} />
