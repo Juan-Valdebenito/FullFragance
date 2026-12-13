@@ -1,5 +1,7 @@
-export type IconName = "pin" | "chart" | "compass" | "user" | "logout" | "search" | "filter" | "heart" | "arrow" | "leaf" | "tree" | "flower" | "menu" | "history" | "swap" | "trend" | "instagram";
+export type IconName = "pin" | "chart" | "compass" | "user" | "logout" | "search" | "filter" | "heart" | "arrow" | "leaf" | "tree" | "flower" | "menu" | "history" | "swap" | "trend" | "instagram" | "mail" | "phone";
 const paths: Record<IconName, React.ReactNode> = {
+  mail: <><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></>,
+  phone: <path d="M5 3h4l2 5-2 2c1 2 3 4 5 5l2-2 5 2v4c0 1-1 2-2 2C10 20 4 14 3 5c0-1 1-2 2-2Z"/>,
   pin: <><path d="M12 21s6-5.1 6-11a6 6 0 1 0-12 0c0 5.9 6 11 6 11Z"/><circle cx="12" cy="10" r="2"/></>,
   chart: <><path d="M4 19V9M10 19V5M16 19v-7M22 19H2"/></>,
   compass: <><circle cx="12" cy="12" r="9"/><path d="m15 9-2 4-4 2 2-4 4-2Z"/></>,
