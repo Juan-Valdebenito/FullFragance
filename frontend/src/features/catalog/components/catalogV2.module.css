@@ -470,11 +470,35 @@
   font-size: 1.25rem;
 }
 
-.next {
-  flex: none;
+/* Tres tiendas más bajo el mejor precio: se ve que es un comparador. */
+.others {
+  display: grid;
+  gap: 2px;
+  margin: 8px 0 0;
+  padding: 8px 0 0;
+  border-top: 1px solid var(--card-border);
+  list-style: none;
+  font-size: .8125rem;
+}
+
+.others li {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
   color: var(--on-surface-muted);
-  font-size: .75rem;
-  text-align: right;
+}
+
+.others li span:first-child {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.others li span:last-child {
+  flex: none;
+  color: var(--on-surface);
+  font-variant-numeric: tabular-nums;
 }
 
 .compare {
@@ -943,7 +967,7 @@
   .priceRow { padding-top: 8px; }
   .bestLabel { font-size: .6875rem; }
   .price { font-size: 1.25rem; }
-  .next { display: none; }
+  .others { margin-top: 6px; padding-top: 6px; font-size: .6875rem; }
   .compare {
     height: 44px;
     margin-top: 8px;

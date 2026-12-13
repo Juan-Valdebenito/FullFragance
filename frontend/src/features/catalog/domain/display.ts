@@ -74,6 +74,8 @@ export type OfferSummary = {
   best: ApiPrice | null;
   /** Segunda tienda más barata con stock. */
   next: ApiPrice | null;
+  /** Hasta 3 tiendas con stock que siguen a la más barata, de menor a mayor precio. */
+  others: ApiPrice[];
   /** best → next. 0 si no hay dos tiendas con stock. */
   savings: number;
   storeCount: number;
@@ -100,6 +102,7 @@ export function summarizeOffers(prices: ApiPrice[] = [], matchedStores?: number)
   return {
     best,
     next,
+    others: best && best.available !== false ? inStock.slice(1, 4) : [],
     savings: best && next ? next.price - best.price : 0,
     storeCount: Math.max(matchedStores ?? 0, offers.length),
     soldOut,

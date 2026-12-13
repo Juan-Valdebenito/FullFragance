@@ -59,7 +59,7 @@ export function CatalogCard({ item, onOpen }: { item: Comparison; onOpen?: () =>
   const href = `/perfumes/${encodeURIComponent(product.id)}`;
   const name = shortName(product.name, product.brand);
   const meta = metaLine(product);
-  const { best, next, savings, storeCount, soldOut } = offers;
+  const { best, others, savings, storeCount, soldOut } = offers;
   const stores = `${storeCount} ${storeCount === 1 ? "tienda" : "tiendas"}`;
 
   return (
@@ -111,10 +111,17 @@ export function CatalogCard({ item, onOpen }: { item: Comparison; onOpen?: () =>
               <strong className={styles.pricePending}>Ver precio</strong>
             </div>
           )}
-          {next && !soldOut && (
-            <span className={styles.next}>Siguiente<br />{money.format(next.price)}</span>
-          )}
         </div>
+        {others.length > 0 && !soldOut && (
+          <ul className={styles.others} aria-label="Otras tiendas">
+            {others.map(offer => (
+              <li key={offer.storeName}>
+                <span>{offer.storeName}</span>
+                <span>{money.format(offer.price)}</span>
+              </li>
+            ))}
+          </ul>
+        )}
 
         <Link className={styles.compare} href={href} onClick={onOpen} aria-label={`${storeCount > 1 ? `Comparar ${stores}` : "Ver perfume"}: ${product.brand} ${name}`}>
           <span className={styles.desktopOnly}>{storeCount > 1 ? `Comparar ${stores}` : "Ver perfume"} →</span>

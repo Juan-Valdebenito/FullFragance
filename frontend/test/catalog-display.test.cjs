@@ -37,3 +37,11 @@ test("el ahorro se mide contra la segunda tienda con stock, no contra la más ca
   assert.equal(summary.next.storeName, "B");
   assert.equal(summary.savings, 5000);
 });
+
+test("muestra hasta tres tiendas con stock después de la más barata", () => {
+  const prices = [60000, 20000, 25000, 30000, 35000].map((price, i) => ({ storeId: `s${i}`, storeName: `S${i}`, price, available: true }));
+  prices.push({ storeId: "x", storeName: "Agotada", price: 21000, available: false });
+  const summary = summarizeOffers(prices);
+  assert.deepEqual(summary.others.map(offer => offer.price), [25000, 30000, 35000]);
+  assert.equal(summarizeOffers(prices.slice(0, 2)).others.length, 1);
+});
