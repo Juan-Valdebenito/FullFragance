@@ -9,7 +9,7 @@
 /* Bajo 1024 px: una columna (imagen, precios, notas/alternativas, sobre este
    perfume). La columna izquierda sólo existe como caja en escritorio. */
 .top { display: flex; flex-direction: column; gap: 28px; }
-.leftCol { display: contents; }
+.columns, .leftCol { display: contents; }
 .gallery { order: 1; }
 .info { order: 2; }
 .lower { order: 3; }
@@ -76,11 +76,12 @@
    7/12 precios; notas y alternativas a todo el ancho; historial al final.
    Un mismo ritmo vertical (56 px) entre bloques. */
 @media (min-width: 1024px) {
-  .top { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); column-gap: 48px; row-gap: 56px; align-items: start; }
+  .top { gap: 56px; }
+  .columns { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); column-gap: 48px; align-items: start; }
   .leftCol { display: flex; flex-direction: column; gap: 32px; position: sticky; top: 172px; }
   .gallery { height: 420px; }
   .info { grid-column: 2; grid-row: 1; }
-  .lower { grid-column: 1 / -1; margin-top: 0; flex-wrap: nowrap; }
+  .lower { margin-top: 0; flex-wrap: nowrap; }
   .lower > * { flex: 1 1 0; }
   .leftCol .about { margin: 0; padding: 0; border: 0; }
   .leftCol .about > h2, .notes h2, .lower h2 { margin: 0 0 14px; font-family: var(--font-display), sans-serif; font-size: 20px; font-weight: 700; }

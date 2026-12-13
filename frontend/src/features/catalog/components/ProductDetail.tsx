@@ -400,6 +400,8 @@ export function ProductDetail({ productId, backHref: backHrefProp, initialResult
           Bajo 1024 px la columna izquierda se disuelve (display: contents) y
           el orden vuelve a ser imagen, precios, notas, sobre este perfume. */}
       <section className={d.top}>
+        {/* El sticky se limita a esta fila: no puede bajar sobre las notas. */}
+        <div className={d.columns}>
         <div className={d.leftCol}>
         <div className={d.gallery}>
           <Link className={d.back} href={backHref} aria-label="Volver al catálogo">
@@ -489,6 +491,7 @@ export function ProductDetail({ productId, backHref: backHrefProp, initialResult
             total={storeTotal}
             verified={hasComparison}
           />
+        </div>
         </div>
 
         {(notes.length > 0 || (result?.dupes && (result.dupes.alternatives.length || result.dupes.inspirations.length))) && (
