@@ -4,6 +4,18 @@ import { perfumeSegments } from "@/features/catalog/domain/segment";
 export type SegmentSummary = { value: string; label: string; hint: string | null };
 
 const BRANDS_PER_SEGMENT = 3;
+// El subtítulo debe caber entero bajo la pestaña (sin "…"): se agregan marcas
+// mientras el texto no pase de este largo, siempre al menos una.
+const HINT_MAX_CHARS = 30;
+
+export function brandHint(brands: string[]) {
+  const picked: string[] = [];
+  for (const brand of brands.slice(0, BRANDS_PER_SEGMENT)) {
+    if (picked.length && [...picked, brand].join(", ").length > HINT_MAX_CHARS) break;
+    picked.push(brand);
+  }
+  return picked.length ? picked.join(", ") : null;
+}
 // Muestra suficiente para que las marcas más comparadas aparezcan varias veces.
 const SAMPLE_SIZE = "48";
 
@@ -16,7 +28,7 @@ async function topBrands(segment: string) {
     if (!brand || brand === "Sin marca") continue;
     counts.set(brand, (counts.get(brand) ?? 0) + 1);
   }
-  return [...counts.entries()].sort((a, b) => b[1] - a[1]).slice(0, BRANDS_PER_SEGMENT).map(([brand]) => brand);
+  return [...counts.entries()].sort((a, b) => b[1] - a[1]).map(([brand]) => brand);
 }
 
 /**
@@ -32,7 +44,7 @@ export async function segmentSummaries(): Promise<SegmentSummary[]> {
         return { value: "", label: segment.label, hint: all.total ? `${all.total.toLocaleString("es-CL")} perfumes` : null };
       }
       const brands = await topBrands(segment.value);
-      return { value: segment.value, label: segment.label, hint: brands.length ? brands.join(", ") : null };
+      return { value: segment.value, label: segment.label, hint: brandHint(brands) };
     } catch {
       return { value: segment.value, label: segment.label, hint: null };
     }

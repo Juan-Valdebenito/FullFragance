@@ -45,3 +45,11 @@ test("muestra hasta tres tiendas con stock después de la más barata", () => {
   assert.deepEqual(summary.others.map(offer => offer.price), [25000, 30000, 35000]);
   assert.equal(summarizeOffers(prices.slice(0, 2)).others.length, 1);
 });
+
+test("el subtítulo de categoría lleva marcas enteras que caben sin cortar", () => {
+  const { brandHint } = require("./load-source.cjs")(path.resolve(__dirname, "../src/shared/navigation/segmentSummary.ts"));
+  assert.equal(brandHint(["Paco Rabanne", "Carolina Herrera", "Antonio Banderas"]), "Paco Rabanne, Carolina Herrera");
+  assert.equal(brandHint(["Lattafa", "Armaf", "Rasasi", "Afnan"]), "Lattafa, Armaf, Rasasi");
+  assert.equal(brandHint(["Maison Francis Kurkdjian Paris", "Xerjoff"]), "Maison Francis Kurkdjian Paris");
+  assert.equal(brandHint([]), null);
+});
