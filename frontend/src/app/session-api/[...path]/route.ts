@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { internalHeaders } from "@/shared/api/internalHeaders";
 
 const production = process.env.NODE_ENV === "production";
 const cookieName = production ? "__Host-fullfragance_session" : "fullfragance_session";
@@ -44,7 +45,8 @@ async function proxy(request: NextRequest, { params }: { params: Promise<{ path:
     !production ? `${process.env.DEV_API_PROXY_TARGET || "http://localhost:3000"}/api` : null;
   if (!base) return NextResponse.json({ error: "API no configurada." }, { status: 503 });
   const token = request.cookies.get(cookieName)?.value;
-  const headers = new Headers({ "Content-Type": "application/json" });
+  const headers = internalHeaders(request.headers);
+  headers.set("Content-Type", "application/json");
   if (token) headers.set("Authorization", `Bearer ${token}`);
   const logout = endpoint === "auth/logout" && request.method === "POST";
   try {

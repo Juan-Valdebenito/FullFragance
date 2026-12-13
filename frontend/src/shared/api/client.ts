@@ -26,12 +26,19 @@ function hasSession() {
 }
 async function request<T>(path: string, options: RequestOptions = {}): Promise<T> {
   const headers = new Headers(options.headers); headers.set("Content-Type", "application/json");
+  // Next never inlines non-NEXT_PUBLIC environment variables in browser code.
+  // Only server execution attaches this credential, including static builds
+  // and revalidation where there is no incoming visitor request.
+  headers.delete("X-Internal-Token");
+  if (typeof window === "undefined" && process.env.API_INTERNAL_TOKEN) {
+    headers.set("X-Internal-Token", process.env.API_INTERNAL_TOKEN);
+  }
   const privateEndpoint = /^\/(auth|users|scrapers)\//.test(path) || /^\/dupes(?:\/|$)/.test(path) ||
     /^\/analytics\/(metrics|ad-revenue)/.test(path) || /^\/affiliates\/admin/.test(path) || /^\/reviews\/admin/.test(path) || /^\/season\/admin/.test(path) || /^\/health\/admin/.test(path) || path === "/prices?q=";
   const browserSession = typeof window !== "undefined" && options.authenticated !== false && privateEndpoint;
   if (browserSession) headers.set("x-fullfragance-request", "1");
   let response: Response;
-  try { response = await fetch(`${browserSession ? "/session-api" : apiUrl()}${path}`, { ...options, headers }); } catch { throw new ApiError("No se pudo conectar con el servidor. Comprueba que el backend esté iniciado.", 0); }
+  try { response = await fetch(`${browserSession ? "/session-api" : apiUrl()}${path}`, { ...options, headers, ...(headers.has("X-Internal-Token") ? { redirect: "error" as const } : {}) }); } catch { throw new ApiError("No se pudo conectar con el servidor. Comprueba que el backend esté iniciado.", 0); }
   const data = await response.json().catch(() => ({}));
   if (!response.ok) throw new ApiError(data.error ?? "Ocurrió un error inesperado.", response.status, data.captchaRequired === true, Number(response.headers.get("retry-after") || 0));
   return data as T;
@@ -65,7 +72,7 @@ export const api = {
   adminGoogleLogin: (body: { credential: string }) => request<AdminLoginResult>("/auth/google", { method: "POST", body: JSON.stringify(body) }),
   verifyAdminTotp: (body: { pendingToken: string; code: string }) => request<AdminLoginResult>("/auth/totp", { method: "POST", body: JSON.stringify(body) }),
   failedLoginAttempts: () => request<{ attempts: FailedLoginAttempt[] }>("/auth/failed-attempts", { cache: "no-store" }).then(data => data.attempts),
-  productDupes: (id: string) => request<import("./types").DupeResult>(`/catalog/dupes/${encodeURIComponent(id)}`, { cache: "no-store" }),
+  productDupes: (id: string, init?: RequestOptions) => request<import("./types").DupeResult>(`/catalog/dupes/${encodeURIComponent(id)}`, { ...init, cache: "no-store" }),
   adminDupes: () => request<{ relations: import("./types").DupeRelation[] }>("/dupes", { cache: "no-store" }),
   saveDupe: (entry: import("./types").DupeRelation) => request<{ relation: import("./types").DupeRelation }>(entry.id ? `/dupes/${encodeURIComponent(entry.id)}` : "/dupes", { method: entry.id ? "PUT" : "POST", body: JSON.stringify(entry) }),
   login: (body: { email: string; password: string; captchaToken?: string }) => request<{ user: User }>("/auth/login", { method: "POST", body: JSON.stringify(body) }).then(saveSession),
@@ -84,7 +91,7 @@ export const api = {
   // La ficha incluye enlaces activables y precios manuales: una visita nueva
   // debe reflejar las ediciones del administrador. El catálogo sigue cacheado
   // en memoria del backend y la página conserva el reintento para crawlers.
-  productPrices: (productId: string) => request<import("./types").ProductDetailResult>(`/prices/${productId}`, { cache: "no-store" }),
+  productPrices: (productId: string, init?: RequestOptions) => request<import("./types").ProductDetailResult>(`/prices/${productId}`, { ...init, cache: "no-store" }),
   adminAffiliateLinks: () => request<{ links: import("./types").AffiliateLink[]; report: import("./types").AffiliateMatch[] }>("/affiliates/admin", { cache: "no-store" }),
   saveAffiliateLink: (link: Omit<import("./types").AffiliateLink, "id" | "priceUpdatedAt"> & { id?: string }) => request<{ link: import("./types").AffiliateLink }>(`/affiliates/admin${link.id ? `/${encodeURIComponent(link.id)}` : ""}`, { method: link.id ? "PUT" : "POST", body: JSON.stringify(link) }),
   // Ids vigentes del catálogo (sin aliases), cacheados una hora.

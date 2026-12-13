@@ -1,8 +1,8 @@
 /* eslint-disable @typescript-eslint/no-require-imports -- Node test harness compiles the route in isolation. */
 const test = require("node:test");
 const assert = require("node:assert/strict");
-const fs = require("node:fs");
 const path = require("node:path");
+const fs = require("node:fs");
 const Module = require("node:module");
 const ts = require("typescript");
 const { NextRequest } = require("next/server");
@@ -10,14 +10,7 @@ const { NextRequest } = require("next/server");
 process.env.NODE_ENV = "production";
 process.env.API_INTERNAL_URL = "https://api.example.test/api";
 const filename = path.resolve(__dirname, "../src/app/session-api/[...path]/route.ts");
-const compiled = ts.transpileModule(fs.readFileSync(filename, "utf8"), {
-  compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022 },
-}).outputText;
-const loaded = new Module(filename, module);
-loaded.filename = filename;
-loaded.paths = Module._nodeModulePaths(path.dirname(filename));
-loaded._compile(compiled, filename);
-const route = loaded.exports;
+const route = require("./load-source.cjs")(filename);
 const context = endpoint => ({ params: Promise.resolve({ path: endpoint.split("/") }) });
 function request(endpoint, options = {}) {
   return new NextRequest(`https://shop.example.test/session-api/${endpoint}`, options);

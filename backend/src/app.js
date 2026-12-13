@@ -11,7 +11,7 @@ const { databaseUrl } = require("./config/env");
 const { notFoundHandler, errorHandler } = require("./middleware/errorHandler");
 const imageController = require("./controllers/imageController");
 const { isProduction, trustProxy } = require("./config/env");
-const { createRateLimiter, authKey } = require("./middleware/rateLimit");
+const { createRateLimiter, createApiRateLimiter, authKey } = require("./middleware/rateLimit");
 const { securityHeaders, corsOptions } = require("./middleware/security");
 const { verifyPending } = require("./services/loginSecurity");
 
@@ -25,7 +25,7 @@ app.use(cors(corsOptions()));
 app.use(express.json({ limit: "100kb", strict: true }));
 app.use(morgan("dev"));
 
-const apiLimiter = createRateLimiter({ windowMs: 15 * 60 * 1000, max: 600 });
+const apiLimiter = createApiRateLimiter();
 const loginLimiter = createRateLimiter({
   windowMs: 15 * 60 * 1000,
   max: 5,

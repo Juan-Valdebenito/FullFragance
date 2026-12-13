@@ -33,3 +33,20 @@ Disable speculative fetching for catalog cards and shared navigation, reuse the 
 Backend: 265 tests pass. Frontend: 41 tests pass, including request-count hydration and rendered navigation prefetch contracts. Typecheck and production build pass. Lint on changed files passes; full lint has the pre-existing react-hooks/set-state-in-effect error in MonitoringSection.tsx:41 (identical to base).
 
 Both frontend and backend deployments are required after merge. No production deployment, merge or environment changes were performed. On Render retain TRUST_PROXY=true (or use the Render-aware default); do not blindly trust every forwarded hop.
+
+## Follow-up: authenticated frontend identity
+
+Removing prefetch alone does not solve the shared SSR egress bucket: legitimate traffic from many visitors can still exceed 600 requests in 15 minutes. Next now attaches `X-Internal-Token` exclusively during server execution. Render verifies its SHA-256 digest using `timingSafeEqual` before accepting any `X-Internal-Client-IP`. Missing, incorrect, short or unset credentials use the unchanged public IP budget and cannot rotate buckets using forged internal headers. The credential does not grant access to protected endpoints or relax authentication limits.
+
+Dashboard and perfume-detail SSR forward Netlify’s platform-provided `x-nf-client-connection-ip` as a single validated IP; arbitrary `X-Forwarded-For` lists and incoming internal headers are never copied. The session proxy also generates its own trusted headers. Netlify deployment detection is required before forwarding a visitor IP. Other server-side fetches, static generation, revalidation and requests without a valid platform IP use a separate bounded frontend-server budget of 20,000 requests / 15 minutes. Authenticated visitors each retain their own 600 / 15-minute bucket, independent from both the server budget and ordinary browser traffic.
+
+Platform header reference: [Netlify connecting-IP header](https://answers.netlify.com/t/upcoming-change-stripping-exposed-netlify-headers-from-function-and-proxy-requests/52665). The platform IP may represent an upstream proxy when another CDN fronts Netlify; no unverified CDN forwarding header is trusted.
+
+Deployment variable names (no values):
+
+- `API_INTERNAL_TOKEN`: required on **both Netlify and Render**, with the same strong secret of at least 32 characters; set Netlify Builds and Functions scopes for SSR, build-time fetches and runtime execution. Never prefix this variable with NEXT_PUBLIC or place it in next.config env. Missing/mismatched configuration fails closed to the public limiter.
+- `NETLIFY`: supplied by Netlify; permits trusting its connecting-IP header.
+
+No secret or deployment setting was changed by this PR. Both deployments and the shared environment configuration are required for the isolation to take effect. Tests cover valid-token per-visitor isolation (IPv4 and IPv6), bounded background quota, invalid/missing/unconfigured credentials, frontend server-only credential attachment, redirect refusal and rejection of arbitrary forwarding headers.
+
+Follow-up validation: 267 backend tests and 43 frontend tests pass; production build and typecheck pass. Changed-file lint passes and full lint retains only the pre-existing MonitoringSection.tsx:41 error. A build with a non-secret sentinel confirmed it is absent from browser chunks and public HTML/RSC output.

@@ -1,4 +1,6 @@
 import { catalogRequest } from "@/features/catalog/domain/catalogRequest";
+import { headers } from "next/headers";
+import { internalHeaders } from "@/shared/api/internalHeaders";
 import type { Metadata } from "next";
 import { Header } from "@/shared/components/Header";
 import { Footer } from "@/shared/components/Footer";
@@ -24,6 +26,7 @@ export default async function DashboardPage({
   }
   const catalogParams = catalogRequest(urlParams);
   const initialResult = await api.searchCatalog(catalogParams, {
+    headers: internalHeaders(await headers()),
     authenticated: false,
     next: { revalidate: 3600 },
   }).catch(() => null);

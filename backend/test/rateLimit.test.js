@@ -1,7 +1,7 @@
 const test = require("node:test");
 const assert = require("node:assert/strict");
 const express = require("express");
-const { createRateLimiter } = require("../src/middleware/rateLimit");
+const { createRateLimiter, createApiRateLimiter } = require("../src/middleware/rateLimit");
 const { corsOptions } = require("../src/middleware/security");
 
 async function serve(t, app) {
@@ -63,3 +63,51 @@ test("Render defaults to one trusted hop, with an explicit opt out", () => {
   assert.equal(read(undefined), "1");
   assert.equal(read("false"), "false");
 });
+
+test("authenticated frontend visitors and background jobs never share the public egress bucket", async t => {
+  const secret = "test-only-internal-token".padEnd(48, "x");
+  setEnv(t, "API_INTERNAL_TOKEN", secret);
+  const app = express();
+  app.use(createApiRateLimiter({ windowMs: 60000, max: 2, serverMax: 4 }));
+  app.get("/", (_req, res) => res.send("ok"));
+  const url = await serve(t, app);
+  const get = (ip, token = secret) => fetch(url, { headers: {
+    "X-Internal-Token": token,
+    ...(ip ? { "X-Internal-Client-IP": ip } : {}),
+  } });
+  assert.equal((await get("198.51.100.1")).status, 200);
+  assert.equal((await get("198.51.100.1")).status, 200);
+  assert.equal((await get("198.51.100.1")).status, 429);
+  // Same frontend egress, different visitor: independent quota.
+  assert.equal((await get("198.51.100.2")).status, 200);
+  assert.equal((await get("2001:db8::1")).status, 200);
+  for (let i = 0; i < 4; i++) assert.equal((await get()).status, 200);
+  assert.equal((await get()).status, 429);
+  // Neither authenticated traffic class touched the ordinary client's bucket.
+  assert.equal((await fetch(url)).status, 200);
+});
+
+test("missing, wrong and unconfigured credentials cannot spoof visitor identity or server quota", async t => {
+  const secret = "test-only-internal-token".padEnd(48, "x");
+  setEnv(t, "API_INTERNAL_TOKEN", secret);
+  const app = express();
+  app.use(createApiRateLimiter({ windowMs: 60000, max: 1, serverMax: 10 }));
+  app.get("/", (_req, res) => res.send("ok"));
+  const url = await serve(t, app);
+  assert.equal((await fetch(url, { headers: { "X-Internal-Client-IP": "198.51.100.1" } })).status, 200);
+  for (const token of ["wrong", secret.slice(0, -1) + "y", ""]) {
+    assert.equal((await fetch(url, { headers: {
+      "X-Internal-Token": token, "X-Internal-Client-IP": "198.51.100.2",
+    } })).status, 429);
+  }
+  delete process.env.API_INTERNAL_TOKEN;
+  assert.equal((await fetch(url, { headers: {
+    "X-Internal-Token": secret, "X-Internal-Client-IP": "198.51.100.3",
+  } })).status, 429);
+});
+
+function setEnv(t, name, value) {
+  const previous = process.env[name];
+  process.env[name] = value;
+  t.after(() => { if (previous === undefined) delete process.env[name]; else process.env[name] = previous; });
+}
