@@ -39,6 +39,8 @@
 .bestActions { display: flex; flex-direction: column; gap: 8px; align-items: stretch; }
 .buyButton { min-height: 52px; padding: 0 24px; border-radius: 12px; background: var(--accent-fill); color: var(--on-accent); font-weight: 600; display: inline-flex; align-items: center; justify-content: center; gap: 6px; text-decoration: none; }
 .buyButton:hover { filter: brightness(1.06); }
+/* Tienda colaboradora (Avinari): mismo botón, borde apenas dorado. */
+.buyButtonGold { border: 1px solid var(--border-gold-hover); }
 .buyButton:focus-visible, .offerLink:focus-visible, .moreStores:focus-visible, .back:focus-visible { outline: 3px solid var(--accent-text); outline-offset: 2px; }
 
 .offers { display: flex; flex-direction: column; }
@@ -59,6 +61,8 @@
 .offerPrice { font-family: var(--font-display), sans-serif; font-size: 18px; color: var(--text); white-space: nowrap; }
 .offerLink { min-height: 44px; padding: 0 16px; border-radius: 10px; border: 1px solid var(--field-border); color: var(--text); font-weight: 600; font-size: 14px; display: inline-flex; align-items: center; gap: 6px; text-decoration: none; white-space: nowrap; }
 .offerLink:hover { border-color: var(--accent-text); color: var(--accent-text); }
+.offerLinkGold { border-color: var(--border-gold-hover); }
+.offerLinkGold:hover { border-color: var(--gold); color: var(--accent-text); }
 .chevron { display: none; }
 .moreStores { width: 100%; min-height: 48px; border: 0; border-top: 1px solid var(--card-border); background: var(--band-bg); color: var(--accent-text); font: inherit; font-weight: 600; cursor: pointer; }
 .mobileText { display: none; }

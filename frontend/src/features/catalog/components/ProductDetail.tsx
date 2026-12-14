@@ -245,7 +245,7 @@ function OfferList({ offers, productId, productName, updated, total, verified }:
                     store={price.storeId}
                     productId={productId}
                     page={price.affiliate ? "detail" : "comparison"}
-                    className={d.offerLink}
+                    className={`${d.offerLink} ${isCollaboratorStore(price.storeId) ? d.offerLinkGold : ""}`}
                     href={price.href}
                     target="_blank"
                     rel={price.affiliate ? "sponsored noopener noreferrer" : "noopener noreferrer"}
@@ -465,7 +465,15 @@ export function ProductDetail({ productId, backHref: backHrefProp, initialResult
                 <span className={d.bestMeta}>{hasComparison ? `${offers.length} tiendas comparadas · ` : ""}disponible en {buyable.length} de {offers.length}{volume ? ` · ${money.format(best.price / volume)} / ml` : ""}</span>
               </div>
               <div className={d.bestActions}>
-                <OutboundLink store={best.storeId} productId={product.id} page="detail" className={d.buyButton} href={storeUrl(best, fullName)} target="_blank" rel="noopener noreferrer">
+                <OutboundLink
+                  store={best.storeId}
+                  productId={product.id}
+                  page="detail"
+                  className={`${d.buyButton} ${isCollaboratorStore(best.storeId) ? d.buyButtonGold : ""}`}
+                  href={storeUrl(best, fullName)}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
                   Ir a la tienda <span aria-hidden="true">→</span>
                 </OutboundLink>
                 <WatchButton id={product.id} aliases={product.aliases} price={best.price} />
