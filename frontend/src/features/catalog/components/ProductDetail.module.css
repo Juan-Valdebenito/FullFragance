@@ -259,6 +259,7 @@
   position: relative;
   flex: none;
   overflow: hidden;
+  margin-left: 6px;
   border: 1px solid var(--border-gold-hover);
   border-radius: 999px;
   padding: 2px 8px;
