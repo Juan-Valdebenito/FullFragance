@@ -115,7 +115,7 @@ export default function RootLayout({
         {/* Aplica el tema guardado antes del primer render para evitar el flash claro→oscuro */}
         <script
           dangerouslySetInnerHTML={{
-            __html: `(function(){try{var t=localStorage.getItem("fullfragrance_theme");if(t!=="light"&&t!=="dark"&&t!=="pitch-black"){t="dark";}if(t!=="light"){document.documentElement.setAttribute("data-theme",t);}}catch(e){}})();`,
+            __html: `(function(){try{var t=localStorage.getItem("fullfragrance_theme_v2");if(t!=="light"&&t!=="dark"&&t!=="pitch-black"){t="dark";}if(t!=="light"){document.documentElement.setAttribute("data-theme",t);}}catch(e){}})();`,
           }}
         />
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: siteStructuredData }} />

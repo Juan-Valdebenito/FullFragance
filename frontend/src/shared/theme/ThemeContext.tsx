@@ -11,7 +11,11 @@ type ThemeContextType = {
 
 const ThemeContext = createContext<ThemeContextType | undefined>(undefined);
 
-const THEME_STORAGE_KEY = "fullfragrance_theme";
+// _v2: antes del rediseño el tema por defecto seguía la preferencia del
+// sistema; ahora es siempre "dark". Se cambia de clave para que los
+// navegadores que ya tenían "light" guardado automáticamente no queden
+// pegados en claro para siempre y adopten el nuevo default una vez.
+const THEME_STORAGE_KEY = "fullfragrance_theme_v2";
 const THEMES: Theme[] = ["light", "dark", "pitch-black"];
 const listeners = new Set<() => void>();
 // Tema elegido en esta pestaña. Tiene prioridad sobre localStorage para que el
