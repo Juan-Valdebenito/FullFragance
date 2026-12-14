@@ -33,31 +33,66 @@
   color: var(--on-surface);
 }
 
-.category select {
+.categoryButton {
+  display: flex;
+  align-items: center;
   height: 100%;
-  appearance: none;
   border: 0;
   background: transparent;
   color: inherit;
   padding: 0 34px 0 16px;
+  font: inherit;
   font-size: .875rem;
+  white-space: nowrap;
   cursor: pointer;
 }
 
-.category select:focus-visible {
+.categoryButton:focus-visible {
   outline: 2px solid var(--accent-fill);
   outline-offset: -3px;
-}
-
-.category select option {
-  background: var(--surface-bright);
-  color: var(--on-surface);
 }
 
 .category svg {
   position: absolute;
   right: 14px;
   pointer-events: none;
+  transition: transform .15s ease;
+}
+
+.categoryOpen svg {
+  transform: rotate(180deg);
+}
+
+.categoryMenu {
+  position: absolute;
+  z-index: 20;
+  top: calc(100% + 6px);
+  left: 0;
+  min-width: 160px;
+  margin: 0;
+  padding: 6px;
+  list-style: none;
+  border-radius: 12px;
+  border: 1px solid var(--card-border);
+  background: var(--surface-bright);
+  box-shadow: 0 16px 32px rgb(0 0 0 / 30%);
+}
+
+.categoryOption {
+  padding: 9px 12px;
+  border-radius: 8px;
+  font-size: .875rem;
+  color: var(--on-surface);
+  cursor: pointer;
+}
+
+.categoryOption:hover {
+  background: var(--chip-bg);
+}
+
+.categoryOptionActive {
+  background: var(--accent-fill);
+  color: var(--on-accent);
 }
 
 .leadingIcon {

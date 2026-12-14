@@ -71,6 +71,28 @@ export function SmartSearch() {
   const [active, setActive] = useState(-1);
   const trimmed = value.trim();
 
+  const categoryRef = useRef<HTMLDivElement>(null);
+  const [categoryOpen, setCategoryOpen] = useState(false);
+  const categoryOptions = useMemo(() => [{ value: "", label: "Todas" }, ...perfumeSegments.filter(option => option.value)], []);
+  const categoryLabel = categoryOptions.find(option => option.value === segment)?.label ?? "Todas";
+
+  // Clic afuera o Escape cierran el menú de categoría, como cualquier listbox nativo.
+  useEffect(() => {
+    if (!categoryOpen) return;
+    function handleClick(event: MouseEvent) {
+      if (!categoryRef.current?.contains(event.target as Node)) setCategoryOpen(false);
+    }
+    function handleKey(event: KeyboardEvent) {
+      if (event.key === "Escape") setCategoryOpen(false);
+    }
+    document.addEventListener("mousedown", handleClick);
+    document.addEventListener("keydown", handleKey);
+    return () => {
+      document.removeEventListener("mousedown", handleClick);
+      document.removeEventListener("keydown", handleKey);
+    };
+  }, [categoryOpen]);
+
   // Sugerencias con espera corta; cada tecla cancela la petición anterior.
   useEffect(() => {
     if (trimmed.length < MIN_CHARS) return;
@@ -185,14 +207,34 @@ export function SmartSearch() {
       }}
     >
       <div className={styles.bar}>
-        <label className={styles.category}>
-          <span className="srOnly">Categoría de búsqueda</span>
-          <select value={segment} onChange={event => { setSegment(event.target.value); setActive(-1); }}>
-            <option value="">Todas</option>
-            {perfumeSegments.filter(option => option.value).map(option => <option key={option.value} value={option.value}>{option.label}</option>)}
-          </select>
+        <div ref={categoryRef} className={`${styles.category} ${categoryOpen ? styles.categoryOpen : ""}`}>
+          <button
+            type="button"
+            className={styles.categoryButton}
+            aria-haspopup="listbox"
+            aria-expanded={categoryOpen}
+            onClick={() => setCategoryOpen(value => !value)}
+          >
+            <span className="srOnly">Categoría de búsqueda: </span>
+            {categoryLabel}
+          </button>
           <svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true"><path d="M3 4.5l3 3 3-3" /></svg>
-        </label>
+          {categoryOpen && (
+            <ul className={styles.categoryMenu} role="listbox" aria-label="Categoría de búsqueda">
+              {categoryOptions.map(option => (
+                <li
+                  key={option.value || "all"}
+                  role="option"
+                  aria-selected={option.value === segment}
+                  className={`${styles.categoryOption} ${option.value === segment ? styles.categoryOptionActive : ""}`}
+                  onClick={() => { setSegment(option.value); setActive(-1); setCategoryOpen(false); }}
+                >
+                  {option.label}
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
         <span className={styles.leadingIcon} aria-hidden="true"><Icon name="search" size={18} /></span>
         <label className="srOnly" htmlFor={`${listId}-input`}>Buscar perfume</label>
         <input
