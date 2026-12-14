@@ -27,14 +27,29 @@ function applyTheme(theme: Theme) {
   else document.documentElement.setAttribute("data-theme", theme);
 }
 
+// Respaldo por cookie (1 año): algunos navegadores (Safari/iOS con "Prevent
+// Cross-Site Tracking") vacían localStorage de sitios con poca visita antes
+// de que expire la cookie, así que guardamos en ambos y usamos el que exista.
+function readThemeCookie(): Theme | null {
+  const match = document.cookie.match(/(?:^|;\s*)fullfragrance_theme_v2=([^;]+)/);
+  const value = match?.[1] as Theme | undefined;
+  return value && THEMES.includes(value) ? value : null;
+}
+
+function writeThemeCookie(theme: Theme) {
+  document.cookie = `${THEME_STORAGE_KEY}=${theme}; path=/; max-age=31536000; SameSite=Lax`;
+}
+
 function readTheme(): Theme {
   if (chosenTheme) return chosenTheme;
   try {
     const savedTheme = localStorage.getItem(THEME_STORAGE_KEY) as Theme | null;
     if (savedTheme && THEMES.includes(savedTheme)) return savedTheme;
   } catch {
-    // Sin acceso a localStorage se usa el tema por defecto.
+    // Sin acceso a localStorage: se intenta la cookie de respaldo.
   }
+  const cookieTheme = readThemeCookie();
+  if (cookieTheme) return cookieTheme;
   // "Oscuro cálido" es la identidad del sitio; "Claro" queda como opción.
   return "dark";
 }
@@ -68,6 +83,7 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
     } catch {
       // Sin almacenamiento el tema igual se aplica durante esta visita.
     }
+    writeThemeCookie(newTheme);
     applyTheme(newTheme);
     listeners.forEach((listener) => listener());
   };
