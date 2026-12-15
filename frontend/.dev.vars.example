@@ -1,0 +1,3 @@
+# Secretos de runtime para `npm run preview` (wrangler dev). Copiar a .dev.vars.
+# En Cloudflare se configuran con: npx wrangler secret put API_INTERNAL_TOKEN
+API_INTERNAL_TOKEN=

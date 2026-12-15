@@ -50,6 +50,29 @@ test("forwarding uses only the Netlify platform IP and never copies incoming int
   assert.equal([...internalHeaders(incoming)].length, 0);
 });
 
+test("forwarding on Cloudflare uses only cf-connecting-ip", t => {
+  const original = Module._load;
+  t.mock.method(Module, "_load", function (name, ...args) {
+    return name === "server-only" ? {} : original.call(this, name, ...args);
+  });
+  setEnv(t, "API_INTERNAL_TOKEN", "test-private-internal-token".padEnd(48, "x"));
+  setEnv(t, "NETLIFY", "false");
+  setEnv(t, "DEPLOY_PLATFORM", "cloudflare");
+  const { internalHeaders } = load(source("internalHeaders.ts"));
+  const incoming = new Headers({
+    "cf-connecting-ip": "2001:db8::7",
+    "x-nf-client-connection-ip": "203.0.113.50",
+    "x-forwarded-for": "203.0.113.99",
+    "x-internal-client-ip": "203.0.113.99",
+  });
+  assert.equal(internalHeaders(incoming).get("X-Internal-Client-IP"), "2001:db8::7");
+  incoming.set("cf-connecting-ip", "not-an-ip");
+  assert.equal(internalHeaders(incoming).has("X-Internal-Client-IP"), false);
+  incoming.set("cf-connecting-ip", "198.51.100.9");
+  process.env.DEPLOY_PLATFORM = "other";
+  assert.equal(internalHeaders(incoming).has("X-Internal-Client-IP"), false);
+});
+
 function setEnv(t, name, value) {
   const previous = process.env[name];
   process.env[name] = value;

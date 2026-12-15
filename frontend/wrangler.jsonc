@@ -1,0 +1,32 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "fullfragance-frontend",
+  "main": ".open-next/worker.js",
+  "compatibility_date": "2026-12-08",
+  "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public", "fetch_redirect_error"],
+  "assets": {
+    "directory": ".open-next/assets",
+    "binding": "ASSETS"
+  },
+  "services": [
+    {
+      // Autorreferencia que usa la cola de revalidación de OpenNext.
+      // El nombre del servicio debe coincidir con "name".
+      "binding": "WORKER_SELF_REFERENCE",
+      "service": "fullfragance-frontend"
+    }
+  ],
+  "r2_buckets": [
+    {
+      // Crear antes del primer deploy:
+      // npx wrangler r2 bucket create fullfragance-frontend-opennext-cache
+      "binding": "NEXT_INC_CACHE_R2_BUCKET",
+      "bucket_name": "fullfragance-frontend-opennext-cache"
+    }
+  ],
+  "vars": {
+    // internalHeaders.ts lo usa para reenviar la IP real (cf-connecting-ip).
+    "DEPLOY_PLATFORM": "cloudflare"
+  },
+  "observability": { "enabled": true }
+}
