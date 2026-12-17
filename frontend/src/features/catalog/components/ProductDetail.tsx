@@ -331,7 +331,7 @@ export function ProductDetail({ productId, backHref: backHrefProp, initialResult
         {error ? (
           <>
             <p>{error}</p>
-            <div className={styles.stateActions}><button type="button" onClick={() => { setError(""); void loadProduct(); }}>Reintentar</button><Link href={backHref}>Volver al catálogo</Link></div>
+            <div className={styles.stateActions}><button type="button" onClick={() => { setError(""); void loadProduct(); }}>Reintentar</button><Link prefetch={false} href={backHref}>Volver al catálogo</Link></div>
           </>
         ) : (
           <p aria-busy="true">Cargando perfume…</p>
@@ -387,10 +387,10 @@ export function ProductDetail({ productId, backHref: backHrefProp, initialResult
     <main className={`container ${styles.main} ${d.page}`}>
       {/* Breadcrumb con vuelta al estado exacto del catálogo */}
       <nav className={d.breadcrumb} aria-label="Ruta">
-        <Link href={backHref}>Catálogo</Link>
+        <Link prefetch={false} href={backHref}>Catálogo</Link>
         <span aria-hidden="true">›</span>
-        {segmentLink && <><Link href={`/dashboard?segment=${segment}`}>{segmentLink.label}</Link><span aria-hidden="true">›</span></>}
-        <Link href={`/dashboard?brand=${encodeURIComponent(product.brand)}`}>{product.brand}</Link>
+        {segmentLink && <><Link prefetch={false} href={`/dashboard?segment=${segment}`}>{segmentLink.label}</Link><span aria-hidden="true">›</span></>}
+        <Link prefetch={false} href={`/dashboard?brand=${encodeURIComponent(product.brand)}`}>{product.brand}</Link>
         <span aria-hidden="true">›</span>
         <span aria-current="page">{title}</span>
       </nav>
@@ -404,7 +404,7 @@ export function ProductDetail({ productId, backHref: backHrefProp, initialResult
         <div className={d.columns}>
         <div className={d.leftCol}>
         <div className={d.gallery}>
-          <Link className={d.back} href={backHref} aria-label="Volver al catálogo">
+          <Link prefetch={false} className={d.back} href={backHref} aria-label="Volver al catálogo">
             <svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><path d="M12 4l-6 6 6 6" /></svg>
           </Link>
           {offers.length > 1 && <span className={d.storesBadge}>En {offers.length} tiendas</span>}
@@ -530,7 +530,7 @@ export function ProductDetail({ productId, backHref: backHrefProp, initialResult
           <p>Mismo perfume en otro tamaño o concentración, disponible en varias tiendas.</p>
           <div className={styles.similarList}>
             {similar.map(item => (
-              <Link key={item.product.id} href={`/perfumes/${item.product.id}`} className={styles.similarItem}>
+              <Link prefetch={false} key={item.product.id} href={`/perfumes/${item.product.id}`} className={styles.similarItem}>
                 <strong>{item.product.name}</strong>
                 <small>En {item.product.matchedStores ?? item.prices.length} tiendas{item.product.unit ? ` · ${item.product.unit}` : ""}</small>
                 {item.minPrice ? <span>desde {money.format(item.minPrice)}</span> : null}
