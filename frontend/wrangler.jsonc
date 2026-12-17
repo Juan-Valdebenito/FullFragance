@@ -16,14 +16,15 @@
       "service": "fullfragance-frontend"
     }
   ],
-  "r2_buckets": [
-    {
-      // Crear antes del primer deploy:
-      // npx wrangler r2 bucket create fullfragance-frontend-opennext-cache
-      "binding": "NEXT_INC_CACHE_R2_BUCKET",
-      "bucket_name": "fullfragance-frontend-opennext-cache"
-    }
-  ],
+  // R2 en espera hasta habilitar R2 en Cloudflare Dashboard:
+  // "r2_buckets": [
+  //   {
+  //     // Crear antes del primer deploy con R2:
+  //     // npx wrangler r2 bucket create fullfragance-frontend-opennext-cache
+  //     "binding": "NEXT_INC_CACHE_R2_BUCKET",
+  //     "bucket_name": "fullfragance-frontend-opennext-cache"
+  //   }
+  // ],
   "vars": {
     // internalHeaders.ts lo usa para reenviar la IP real (cf-connecting-ip).
     "DEPLOY_PLATFORM": "cloudflare"
