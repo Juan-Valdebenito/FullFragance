@@ -3,8 +3,6 @@ import { headers } from "next/headers";
 import { internalHeaders } from "@/shared/api/internalHeaders";
 import type { Metadata } from "next";
 import { Header } from "@/shared/components/Header";
-import { DONATION_URL } from "@/shared/social";
-import styles from "./donation.module.css";
 import { Footer } from "@/shared/components/Footer";
 import { api } from "@/shared/api/client";
 import { DashboardContent } from "./DashboardContent";
@@ -37,10 +35,6 @@ export default async function DashboardPage({
     <>
       <Header active="catalog" />
       <DashboardContent initialResult={initialResult} initialSearchKey={catalogParams.toString()} />
-      <aside className={`container ${styles.donation}`} aria-label="Apoya Full Fragance">
-        <p>¿Te sirve FullFragance? Apóyanos para mantenerlo gratis y con precios actualizados.</p>
-        <a href={DONATION_URL} target="_blank" rel="noopener noreferrer">Donar con Mercado Pago</a>
-      </aside>
       <Footer />
     </>
   );
