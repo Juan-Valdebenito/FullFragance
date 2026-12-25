@@ -1,3 +1,5 @@
+const { cleanBrand, decodeEntities, volumeOf, concentrationOf, isSet } = require('../models/productMatcher');
+const { savingsForOffers } = require('../models/bestDeals');
 const { createHash, timingSafeEqual } = require('node:crypto');
 
 const COMMANDS = [
@@ -25,25 +27,65 @@ const money = value => new Intl.NumberFormat('es-CL', { style: 'currency', curre
 const detailUrl = id => `https://fullfragance.cl/perfumes/${encodeURIComponent(id)}?utm_source=telegram&utm_medium=bot`;
 const label = value => escapeHtml(String(value ?? '').slice(0, 110));
 
-function productText(item) {
-  const { product, prices = [], minPrice, maxPrice } = item;
-  const best = prices.find(p => p.available && p.price === minPrice) || prices.find(p => p.price === minPrice);
-  return `<b>${label(product.name)}</b>\n${label(product.brand)} · ${label(product.unit || 'Presentación no informada')}\n`
-    + `${money(minPrice)}${best ? ` en ${label(best.storeName)}` : ''}${product.available === false ? ' (sin stock)' : ''}\n`
-    + `Ahorras ${money(Math.max(0, maxPrice - minPrice))} frente a la tienda más cara · ${prices.length} tiendas`;
+const neatCase = text => text.replace(/\p{L}[\p{L}\p{M}]*/gu, word =>
+  word === word.toUpperCase() || word === word.toLowerCase() ? word[0].toUpperCase() + word.slice(1).toLowerCase() : word);
+
+function productName(product) {
+  const brand = decodeEntities(cleanBrand(product.brand) || '');
+  const brandPattern = brand.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  let name = decodeEntities(product.name || '');
+  if (brandPattern) name = name.replace(new RegExp(`\\b${brandPattern}\\b`, 'gi'), '');
+  name = name.replace(/^\s*(?:perfume|fragancia)\s*(?:(?:para|de)\s+)?(?:(?:unisex|hombre|mujer|masculino|femenino)\s*)?/i, '');
+  const set = isSet({ ...product, presentation: product.unit });
+  if (!set) name = name.replace(/\b\d+(?:[.,]\d+)?\s*(?:ml|cl|oz|l)\b/gi, '');
+  name = name.replace(/\b(?:eau\s+de\s+(?:parfum|toilette|cologne)|edp|edt|edc|extrait(?:\s+de\s+parfum)?|parfum)\b/gi, '')
+    .replace(/\b(?:(?:para|de)\s+)?(?:hombre|mujer|unisex|masculino|femenino)\b/gi, '')
+    .replace(/[|·–—]+/g, ' ').replace(/\s+/g, ' ').replace(/^[\s-]+|[\s-]+$/g, '');
+  const concentration = concentrationOf(product);
+  const volume = volumeOf(product);
+  const unit = [concentration && ({ edp: 'EDP', edt: 'EDT', edc: 'EDC', parfum: 'Parfum', extrait: 'Extrait' })[concentration],
+    !set && volume && `${volume} ml`].filter(Boolean).join(' ');
+  return [neatCase([brand, name].filter(Boolean).join(' ')), unit].filter(Boolean).join(' · ');
 }
 
-function productMessage(item, withPrices = false) {
-  let text = productText(item);
-  if (withPrices) text += '\n\n' + [...item.prices].sort((a, b) => a.price - b.price)
-    .map(p => `${label(p.storeName)}: ${money(p.price)}${p.available ? '' : ' (sin stock)'}`).join('\n');
-  return { text, reply_markup: { inline_keyboard: [[{ text: 'Ver en FullFragance', url: detailUrl(item.product.id) }]] } };
+function savingsText(item) {
+  // Las bajas históricas ya traen su propio precio de referencia.
+  const deal = item.savings !== undefined || item.pct !== undefined ? item : savingsForOffers(item.prices);
+  if (deal && deal.minPrice !== item.minPrice) return 'Sin ahorro comparable';
+  const savings = Math.max(0, deal?.savings ?? (deal ? deal.maxPrice - deal.minPrice : 0));
+  const pct = deal?.savingsPct ?? (deal?.maxPrice > 0 ? Math.round(savings / deal.maxPrice * 100) : 0);
+  return savings > 0 ? `Ahorras ${money(savings)} · -${pct}%` : 'Sin ahorro comparable';
+}
+
+function productText(item) {
+  const { product, prices = [], minPrice } = item;
+  const best = prices.find(p => p.available && p.price === minPrice) || prices.find(p => p.price === minPrice);
+  return `<b>${label(productName(product))}</b>\n`
+    + `${money(minPrice)}${best ? ` en ${label(best.storeName)}` : ''}${product.available === false ? ' (sin stock)' : ''}\n`
+    + `${savingsText(item)} · ${prices.length} tiendas`;
+}
+
+function productMessage(item) {
+  const url = detailUrl(item.product.id);
+  const link = `<a href="${escapeHtml(url)}">Ver →</a>`;
+  const prices = [...(item.prices || [])].filter(p => !/mercado\s*libre/i.test(p.storeName))
+    .sort((a, b) => Number(b.available) - Number(a.available) || a.price - b.price);
+  const rows = [`🛒 Mercado Libre: Ver precio · ${link}`, ...prices.map(p =>
+    `🏪 ${label(p.storeName)}: ${money(p.price)}${p.available ? '' : ' (sin stock)'} · ${link}`)];
+  return { text: `🔎 Resultado de tu búsqueda\n\n${productText(item)}\n\n${rows.join('\n')}`,
+    link_preview_options: { url, prefer_large_media: true, show_above_text: false },
+    reply_markup: { inline_keyboard: [[{ text: 'Ver en FullFragance', url }]] } };
+}
+
+function offerCaption(item, index) {
+  return `${index + 1}. ${productText(item)}\n<a href="${escapeHtml(detailUrl(item.product.id))}">Ver en FullFragance →</a>\n\nBusca tu perfume con @FullFraganceBot`;
 }
 
 function offersMessage(items, title = '🔥 Las mejores ofertas de hoy') {
-  const lines = items.slice(0, 10).map((item, i) => `${i + 1}. <a href="${escapeHtml(detailUrl(item.product.id))}">${label(item.product.name)}</a> · ${label(item.product.unit)}\n`
-    + `${money(item.minPrice)} · Ahorro ${money(Math.max(0, item.maxPrice - item.minPrice))}`);
-  return { text: `<b>${escapeHtml(title)}</b>\n\n${lines.join('\n\n') || 'Todavía no hay ofertas disponibles. Vuelve a intentarlo más tarde.'}` };
+  const lines = items.slice(0, 10).map((item, i) => `${i + 1}. <b>${label(productName(item.product))}</b>\n`
+    + `${money(item.minPrice)}\n${savingsText(item)}\n`
+    + `<a href="${escapeHtml(detailUrl(item.product.id))}">Ver en FullFragance</a>`);
+  return { text: `<b>${escapeHtml(title)}</b>\n\n${lines.join('\n\n') || 'Todavía no hay ofertas disponibles. Vuelve a intentarlo más tarde.'}\n\nBusca tu perfume con @FullFraganceBot` };
 }
 
 function createTelegramApi({ token = process.env.TELEGRAM_BOT_TOKEN, fetchImpl = fetch } = {}) {
@@ -69,10 +111,15 @@ function createBot({ catalog = require('./telegramCatalog'), api = createTelegra
   const chats = new Map();
   const seen = new Map();
   return async update => {
-    const message = update?.message;
+    const message = update?.message || update?.channel_post;
     if (!message || typeof message.text !== 'string' || !Number.isSafeInteger(message.chat?.id)) return;
-    // Sólo chats privados: no responder comandos de terceros en grupos/canales.
-    if (message.chat.type !== 'private') return;
+    const privateChat = message.chat.type === 'private';
+    if (!['private', 'group', 'supergroup', 'channel'].includes(message.chat.type)) return;
+    const botReply = message.reply_to_message?.from?.is_bot
+      && message.reply_to_message.from.username?.toLowerCase() === 'fullfragancebot';
+    if (!privateChat && !message.text.trim().startsWith('/') && !botReply) return;
+    const { command, query } = parseCommand(message.text);
+    if (command === 'ignore') return;
     const now = Date.now();
     for (const [key, until] of seen) if (until <= now) seen.delete(key);
     for (const [key, entry] of chats) if (entry.until <= now) chats.delete(key);
@@ -83,11 +130,12 @@ function createBot({ catalog = require('./telegramCatalog'), api = createTelegra
     if (++budget.count > 10) return;
     seen.set(update.update_id, now + 300000);
     const send = payload => api('sendMessage', { chat_id: message.chat.id, parse_mode: 'HTML', link_preview_options: { is_disabled: true }, ...payload });
-    const { command, query } = parseCommand(message.text);
-    if (command === 'ignore') return;
     if (command === 'start' || command === 'ayuda') return send({ text: HELP });
     if (command === 'buscar' || command === 'precio') {
       if (!query) return send({ text: `Escribe /${command} y el nombre del perfume. Por ejemplo: /${command} Yara` });
+      // Algunos destinos no admiten acciones; la búsqueda debe continuar.
+      await api('sendChatAction', { chat_id: message.chat.id, action: 'typing' }).catch(() => {});
+      await send({ text: `🔍 Buscando ${escapeHtml(query)} en todas las tiendas…` });
       const items = await catalog.search(query, command === 'precio' ? 1 : 5);
       if (!items.length) return send({ text: `No encontré “${escapeHtml(query)}”. Revisa la ortografía o <a href="https://fullfragance.cl/dashboard?q=${escapeHtml(encodeURIComponent(query))}">busca en FullFragance</a>.` });
       for (const item of items) await send(productMessage(item, command === 'precio'));
@@ -104,4 +152,4 @@ function createBot({ catalog = require('./telegramCatalog'), api = createTelegra
   };
 }
 
-module.exports = { COMMANDS, validSecret, parseCommand, escapeHtml, money, detailUrl, productText, productMessage, offersMessage, createTelegramApi, createBot };
+module.exports = { COMMANDS, validSecret, parseCommand, escapeHtml, money, detailUrl, productName, productText, productMessage, offersMessage, offerCaption, createTelegramApi, createBot };

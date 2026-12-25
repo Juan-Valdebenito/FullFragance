@@ -7,7 +7,7 @@ async function register({ env = process.env, api = createTelegramApi({ token: en
   let url;
   try { url = new URL(BACKEND_PUBLIC_URL); } catch { throw new Error('Configura BACKEND_PUBLIC_URL con la URL pública HTTPS de Render'); }
   if (url.protocol !== 'https:' || url.username || url.password || url.search || url.hash || url.pathname !== '/') throw new Error('BACKEND_PUBLIC_URL debe ser un origen HTTPS sin ruta ni credenciales');
-  await api('setWebhook', { url: `${url.origin}/api/telegram/webhook`, secret_token: TELEGRAM_WEBHOOK_SECRET, allowed_updates: ['message'] });
+  await api('setWebhook', { url: `${url.origin}/api/telegram/webhook`, secret_token: TELEGRAM_WEBHOOK_SECRET, allowed_updates: ['message', 'channel_post'] });
   await api('setMyCommands', { commands: COMMANDS, language_code: 'es' });
   await api('setMyCommands', { commands: COMMANDS });
 }

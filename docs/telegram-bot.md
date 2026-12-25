@@ -3,7 +3,9 @@
 El backend Express de Render recibe los mensajes de `@FullFraganceBot`. Reutiliza
 el catálogo, búsqueda y comparador actuales, sin ejecutar scrapers. Los precios
 están en CLP. Todos los enlaces de producto llevan al detalle en fullfragance.cl.
-El bot responde en chats privados; ignora grupos, canales y mensajes sin texto.
+El bot responde en chats privados, grupos/supergrupos y canales donde es administrador.
+En grupos y canales sólo reacciona a comandos o respuestas a @FullFraganceBot;
+ignora conversación general, comandos dirigidos a otro bot y mensajes sin texto.
 
 ## Variables (sólo backend)
 
@@ -35,9 +37,13 @@ la exclusión diaria usa la tabla `app_metadata` que la aplicación ya crea.
    npm run telegram:set-webhook
    ```
 
-   El script registra `/api/telegram/webhook`, `secret_token`, sólo actualizaciones
-   `message` y los comandos en español y por defecto. Repetir si cambia la URL
-   pública o el secreto. El script nunca muestra el token ni la URL de API que lo contiene.
+   El script registra `/api/telegram/webhook`, `secret_token`, actualizaciones
+   `message` y `channel_post` y los comandos en español y por defecto. Repetir si cambia la URL
+   pública o el secreto. **Tras este cambio hay que volver a registrar el webhook**
+   para recibir publicaciones del canal. En grupos con privacidad activada, Telegram
+   entrega comandos dirigidos al bot y respuestas al bot; se puede usar
+   `/buscar@FullFraganceBot Yara`. El bot necesita permiso para enviar mensajes
+   y fotos en cada destino. El script nunca muestra el token ni la URL de API que lo contiene.
 4. Abrir el bot en Telegram y probar `/start`, `/buscar Yara`, `/precio Yara`,
    `/top`, `/nuevas` y `/tiendas`.
 5. Crear/preparar el canal y agregar `@FullFraganceBot` como administrador con
@@ -63,7 +69,14 @@ de producción por el `main` antiguo. GitHub puede retrasar las ejecuciones; las
 `X-Telegram-Bot-Api-Secret-Token`. Devuelve `disabled` con un log claro cuando
 falta canal o token; `empty` si aún no hay ofertas; `posted` si publicó;
 `already_claimed` si ya se reservó ese día. Los errores devuelven 503 con un
-mensaje sin datos sensibles. Es un único mensaje HTML con hasta 10 ofertas.
+mensaje sin datos sensibles. Envía primero «🛒 Ofertas FullFragance — se encontraron
+N ofertas hoy 🔥», luego hasta 10 publicaciones individuales numeradas con nombre,
+mejor precio/tienda, ahorro en CLP y porcentaje, enlace UTM y llamada al bot.
+Cada producto con imagen usa `sendPhoto` con caption menor a 1024 caracteres;
+si falta la imagen se publica el mismo contenido como texto. Cada envío tras el
+encabezado espera 3500 ms (menos de 20 mensajes por minuto por chat).
+Si falla cualquier envío, se detiene la secuencia y conserva la reserva del día:
+no se repite automáticamente ni se completa parcialmente al reintentar.
 
 El workflow `.github/workflows/telegram-daily.yml` está inactivo hasta configurar
 la variable de habilitación. Programa 13:00 y 14:00 UTC, y usa la zona IANA
@@ -76,7 +89,7 @@ mismo filtro de zona que el workflow. Usar un único programador.
 La reserva por fecha chilena se hace con `INSERT ... ON CONFLICT DO NOTHING`
 en Neon **antes** del envío. Sobrevive reinicios y evita dos publicaciones por
 disparos concurrentes. Telegram no ofrece una clave de idempotencia para
-`sendMessage`: tras un timeout no se reenvía automáticamente, porque Telegram
+`sendMessage` ni `sendPhoto`: tras un timeout no se reenvía automáticamente, porque Telegram
 podría haber publicado. Puede perderse un post si el proceso cae tras reservar.
 Ante un 503, revisar el canal y el log; sólo si se verifica que no se publicó,
 un administrador puede borrar la clave `telegram:daily:AAAA-MM-DD` de
@@ -85,12 +98,26 @@ un administrador puede borrar la clave `telegram:daily:AAAA-MM-DD` de
 ## Comportamiento y límites
 
 - `/buscar nombre` y texto libre: hasta cinco resultados, un mensaje y botón
-  por producto, con marca, presentación, mejor tienda/precio, ahorro respecto
-  al precio máximo con stock y cantidad de tiendas del catálogo.
-- `/precio nombre`: primera coincidencia de la búsqueda existente; tiendas de
-  menor a mayor precio, identificando las agotadas.
+  por producto, con nombre limpio (marca + perfume + concentración y volumen),
+  mejor tienda/precio, ahorro conservador en CLP y porcentaje y cantidad de tiendas.
+  Reutiliza los normalizadores de marca, concentración y volumen del catálogo;
+  elimina prefijos comerciales y presentación repetida. Primero envía la acción
+  `typing` y «🔍 Buscando nombre en todas las tiendas…», luego los resultados.
+  Las filas de tiendas muestran emoji, nombre, CLP, stock y enlace «Ver →» al
+  detalle de FullFragance con UTM (no a la tienda). Mercado Libre va primero con
+  «Ver precio». Se solicita una vista previa grande debajo del texto del detalle,
+  que ya ofrece `og:title` y `og:image` cuando hay imagen de producto.
+- `/precio nombre`: primera coincidencia de la búsqueda existente; Mercado Libre primero,
+  después tiendas con stock de menor a mayor precio y finalmente agotadas.
 - `/top`: las primeras diez ofertas de la misma función que utiliza la web,
   incluidos sus filtros de stock, precios atípicos y alternativa sin descuentos.
+  Se compara con la segunda tienda más barata con stock (una oferta por tienda)
+  o la mediana con 3+ tiendas, la referencia menor. Se descartan pares con una
+  relación mayor a 2,5 y se mantiene el filtro por mediana para 3+ tiendas.
+  El API mantiene `product`/`deal`, `minPrice`, `maxPrice`, `savings`, `savingsPct`;
+  `maxPrice` es ahora la referencia conservadora que se tacha en la web, por lo
+  que `savings = maxPrice - minPrice` sigue siendo coherente.
+  Cuando no hay comparación válida se indica «Sin ahorro comparable».
 - `/nuevas`: mayores bajas porcentuales entre los dos últimos días observados
   de la misma tienda/SKU; el precio actual debe coincidir con la última observación.
   Excluye precios simulados y bajas superiores al 80%. Se muestra el ahorro
@@ -148,23 +175,40 @@ el webhook del bot de producción al equipo local.
 `/buscar Yara`:
 
 ```text
-Yara
-Lattafa · EDP 100 ml
+🔍 Buscando Yara en todas las tiendas…
+
+🔎 Resultado de tu búsqueda
+
+Lattafa Yara · EDP 100 ml
 $24.990 en Alisha Perfumes
-Ahorras $15.000 frente a la tienda más cara · 3 tiendas
+Ahorras $5.000 · -17% · 3 tiendas
+
+🛒 Mercado Libre: Ver precio · Ver →
+🏪 Alisha Perfumes: $24.990 · Ver →
+🏪 Silk Perfumes: $29.990 · Ver →
+🏪 Paris: $39.990 · Ver →
 [Ver en FullFragance]
+[Vista previa grande del producto debajo del texto]
 ```
 
-`/top` (extracto; se muestran hasta diez):
+`/top` (extracto ilustrativo; se muestran hasta diez):
 
-```text
-🔥 Las mejores ofertas de hoy
+**🔥 Las mejores ofertas de hoy**
 
-1. Yara · EDP 100 ml
-$24.990 · Ahorro $15.000
+1. **Lattafa Yara · EDP 100 ml**
+   $24.990
+   Ahorras $5.000 · -17%
+   [Ver en FullFragance](https://fullfragance.cl/perfumes/yara-100?utm_source=telegram&utm_medium=bot)
 
-2. Asad · EDP 100 ml
-$29.990 · Ahorro $12.000
-```
+2. **Lattafa Asad · EDP 100 ml**
+   $29.990
+   Ahorras $6.000 · -17%
+   [Ver en FullFragance](https://fullfragance.cl/perfumes/asad-100?utm_source=telegram&utm_medium=bot)
 
-Los nombres en `/top` son enlaces al detalle en FullFragance con UTM de Telegram.
+Busca tu perfume con @FullFraganceBot
+
+Cada producto lleva un enlace al detalle en FullFragance con UTM de Telegram.
+El post diario envía el encabezado indicado y cada entrada de esta lista como
+una publicación individual con foto. Los ejemplos usan precios ilustrativos; el contenido real se genera con el catálogo
+vigente. Las pruebas cubren captions, límite de 10, pausas, alternativa sin foto,
+canales/grupos, progreso y fallo parcial manteniendo la reserva diaria.

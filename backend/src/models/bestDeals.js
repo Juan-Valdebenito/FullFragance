@@ -18,9 +18,26 @@ function median(values) {
 
 function realisticPrices(offers) {
   const prices = offers.map((offer) => offer.price).filter((price) => price > 0 && price < MAX_REALISTIC_PRICE);
+  if (prices.length === 2 && Math.max(...prices) > Math.min(...prices) * 2.5) return [];
   if (prices.length < 3) return prices;
   const reference = median(prices);
   return prices.filter((price) => price <= reference * OUTLIER_FACTOR && price >= reference / OUTLIER_FACTOR);
+}
+
+// maxPrice conserva el campo público que la web usa como precio de comparación.
+function savingsForOffers(offers = []) {
+  const byStore = new Map();
+  for (const [index, offer] of offers.entries()) {
+    if (!offer.available || !(offer.price > 0)) continue;
+    const key = offer.source || offer.storeId || offer.storeName || index;
+    if (!byStore.has(key) || offer.price < byStore.get(key).price) byStore.set(key, offer);
+  }
+  const prices = realisticPrices([...byStore.values()]).sort((a, b) => a - b);
+  if (prices.length < 2) return null;
+  const minPrice = prices[0];
+  const maxPrice = prices.length >= 3 ? Math.min(prices[1], median(prices)) : prices[1];
+  const savings = maxPrice - minPrice;
+  return { minPrice, maxPrice, savings, savingsPct: Math.round(savings / maxPrice * 100) };
 }
 
 async function getBestDeals() {
@@ -32,13 +49,10 @@ async function getBestDeals() {
     .map((product) => ({ product, offers: (product.offers ?? []).filter((offer) => offer.available) }))
     .filter(({ offers }) => offers.length > 1)
     .map(({ product, offers }) => {
-      const prices = realisticPrices(offers);
-      const minPrice = Math.min(...prices);
-      const maxPrice = Math.max(...prices);
-      const savings = maxPrice - minPrice;
-      const savingsPct = maxPrice > 0 ? Math.round((savings / maxPrice) * 100) : 0;
-      return { product, minPrice, maxPrice, savings, savingsPct };
+      const savings = savingsForOffers(offers);
+      return savings ? { product, ...savings } : null;
     })
+    .filter(Boolean)
     .filter((deal) => Number.isFinite(deal.minPrice) && Number.isFinite(deal.maxPrice))
     .filter((deal) => deal.savings > 0 && deal.savingsPct <= MAX_REALISTIC_SAVINGS_PCT)
     .sort((first, second) => second.savings - first.savings || second.savingsPct - first.savingsPct);
@@ -60,4 +74,4 @@ async function getBestDeals() {
   return fallback;
 }
 
-module.exports = { getBestDeals };
+module.exports = { getBestDeals, savingsForOffers };
