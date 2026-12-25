@@ -54,7 +54,7 @@ export function ProductRail({
       <div className={styles.sectionHead}>
         <h2 id={id}>{title}</h2>
         <div className={styles.sectionTools}>
-          <Link className={styles.sectionLink} href={href}>{linkLabel}</Link>
+          <Link prefetch={false} className={styles.sectionLink} href={href}>{linkLabel}</Link>
           {items && items.length > 0 && (
             <>
               <button type="button" className={styles.railArrow} onClick={() => scroll(-1)} aria-label={`Desplazar ${title} hacia atrás`}>
@@ -70,7 +70,7 @@ export function ProductRail({
 
       {items && !items.length ? (
         <p className={styles.railEmpty}>
-          {emptyText} <Link href={href}>{linkLabel}</Link>
+          {emptyText} <Link prefetch={false} href={href}>{linkLabel}</Link>
         </p>
       ) : (
         <ul className={styles.rail} ref={trackRef} aria-busy={!items}>
@@ -99,7 +99,7 @@ function RailCard({ item }: { item: RailItem }) {
 
   return (
     <li className={styles.railCard}>
-      <Link href={`/perfumes/${product.id}`} className={styles.cardLink}>
+      <Link prefetch={false} href={`/perfumes/${product.id}`} className={styles.cardLink}>
         <span className={styles.cardImage}>
           {image && (
             <Image

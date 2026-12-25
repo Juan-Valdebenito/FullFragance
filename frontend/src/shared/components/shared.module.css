@@ -339,6 +339,7 @@
 .footerLinks { display: grid; gap: 7px; align-content: start; }
 .footerExplore { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .footerColumn a { font-size: 14px; line-height: 1.35; }
+.footerColumn .footerDonation { display: inline-flex; align-items: center; gap: 5px; color: #e2b97a; font-weight: 600; }
 .footer a:hover { color: #e2b97a; }
 .footer a:focus-visible, .footer button:focus-visible { outline: 2px solid #e2b97a; outline-offset: 3px; }
 .footerBottom { border-top: 1px solid #3a322a; }
@@ -452,4 +453,12 @@
    la página de login enlaza al registro. */
 @media (max-width: 420px) {
   .registerLink { display: none; }
+}
+
+.iconAction { position: relative; }
+.favoritesCount {
+  position: absolute; top: -5px; right: -5px; min-width: 18px; height: 18px;
+  display: grid; place-items: center; padding: 0 4px; border-radius: 99px;
+  background: var(--accent-fill); color: var(--on-accent); font-size: .65rem;
+  font-weight: 700; font-variant-numeric: tabular-nums;
 }

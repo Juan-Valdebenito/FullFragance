@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { SITE_INSTAGRAM } from "@/shared/social";
+import { DONATION_URL, SITE_INSTAGRAM } from "@/shared/social";
 import { Brand } from "./Brand";
 import { FooterPlatformLinks } from "./FooterPlatformLinks";
 import { AdBanner } from "./AdBanner";
@@ -81,6 +81,7 @@ export function Footer({ compact = false }: { compact?: boolean }) {
         </FooterGroup>
 
         <FooterGroup title="Ayuda">
+          <a className={styles.footerDonation} href={DONATION_URL} target="_blank" rel="noopener noreferrer"><Icon name="heart" size={16} /> Apoya Full Fragance</a>
           <a href="mailto:fullfragance67@gmail.com">Soporte</a>
           <a href="mailto:fullfragance67@gmail.com?subject=Corrección de datos">Reportar un precio</a>
           <Link prefetch={false} href="/sobre-nosotros">Sobre nosotros</Link>

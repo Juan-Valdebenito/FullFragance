@@ -16,7 +16,7 @@ function Item({ item, inspiration }: { item: DupeItem; inspiration: boolean }) {
   const candidates = useMemo(() => productImageCandidates(item.product), [item.product]);
   const { image, markFailed } = useImageFallback(candidates);
   return <li className={styles.item}>
-    <Link href={`/perfumes/${encodeURIComponent(item.product.id)}`} className={styles.card}>
+    <Link prefetch={false} href={`/perfumes/${encodeURIComponent(item.product.id)}`} className={styles.card}>
       <span className={styles.thumb}>
         {image ? <Image src={image} unoptimized alt="" fill sizes="56px" onError={() => markFailed(image)} /> : <BrandIcon size={28} />}
       </span>

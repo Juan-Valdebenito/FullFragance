@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Footer } from "@/shared/components/Footer";
 import { Header } from "@/shared/components/Header";
+import { DONATION_URL } from "@/shared/social";
 import { Icon } from "@/shared/components/Icon";
 import { GUIDES } from "@/features/guides/guides";
 import { LinkRail, type LinkRailItem } from "@/features/catalog/components/LinkRail";
@@ -76,6 +77,14 @@ export default async function HomePage() {
               </li>
             ))}
           </ul>
+          <aside className={styles.donation} aria-labelledby="donation-title">
+            <Icon name="heart" size={26} />
+            <div>
+              <h2 id="donation-title">Ayúdanos a mantener FullFragance gratis</h2>
+              <p>Tu aporte nos ayuda a mantener los precios actualizados.</p>
+            </div>
+            <a href={DONATION_URL} target="_blank" rel="noopener noreferrer">Donar con Mercado Pago</a>
+          </aside>
         </div>
 
         <DealOfDay />

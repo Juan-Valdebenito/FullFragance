@@ -6,10 +6,12 @@ import Link from "next/link";
 import { productImageCandidates } from "@/shared/api/client";
 import type { Comparison } from "@/shared/api/types";
 import { useOptionalSession } from "@/shared/auth/SessionContext";
+import { ACCOUNTS_ENABLED } from "@/shared/auth/accounts";
 import { BrandIcon } from "@/shared/components/BrandIcon";
 import { useImageFallback } from "@/shared/hooks/useImageFallback";
 import { metaLine, money, segmentLabel, shortName, summarizeOffers } from "../domain/display";
 import { rememberPrice } from "../domain/watch";
+import { FavoriteButton } from "./FavoriteButton";
 import styles from "./catalogV2.module.css";
 
 function BellIcon() {
@@ -24,6 +26,8 @@ function BellIcon() {
 export function WatchButton({ id, aliases, price, compact = false }: { id: string; aliases?: string[]; price?: number | null; compact?: boolean }) {
   const session = useOptionalSession();
   const [busy, setBusy] = useState(false);
+  // Keep tracking available for the future public-account rollout.
+  if (!ACCOUNTS_ENABLED) return null;
   const watching = session?.isFavorite(id, aliases) ?? false;
   const label = watching ? "Siguiendo precio" : "Avísame si baja";
   return (
@@ -39,7 +43,7 @@ export function WatchButton({ id, aliases, price, compact = false }: { id: strin
         setBusy(true);
         try {
           if (!watching) rememberPrice(id, price);
-          await session.toggleFavorite(id);
+          await session.toggleFavorite(id, aliases);
         } finally {
           setBusy(false);
         }
@@ -80,9 +84,10 @@ export function CatalogCard({ item, onOpen }: { item: Comparison; onOpen?: () =>
           </span>
         )}
         {soldOut && <span className={styles.soldOut}>Sin stock</span>}
-        <div className={styles.watchSlot}>
+        <FavoriteButton productId={product.id} aliases={product.aliases} />
+        {ACCOUNTS_ENABLED && <div className={styles.watchSlot}>
           <WatchButton id={product.id} aliases={product.aliases} price={soldOut ? null : best?.price} />
-        </div>
+        </div>}
         {storeCount > 0 && <span className={styles.storesPill}>{stores}</span>}
       </div>
 

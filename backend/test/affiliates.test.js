@@ -44,16 +44,37 @@ test("sets y body mists requieren el mismo tipo y composición", () => {
   assert.equal(matchEntry({ name: mist.name, category: "perfume" }, [mist]).status, "unmatched");
 });
 
-test("la semilla conserva 139 URLs únicas y excluye los dos enlaces faltantes", () => {
-  assert.equal(seed.length, 139);
-  assert.equal(new Set(seed.map(entry => entry.affiliateUrl)).size, 139);
+test("la semilla conserva 266 URLs únicas y excluye las URLs sociales inválidas", () => {
+  assert.equal(seed.length, 266);
+  assert.equal(new Set(seed.map(entry => entry.affiliateUrl)).size, seed.length);
   assert.ok(seed.every(entry => /^https:\/\/meli\.la\/[a-zA-Z0-9]+$/.test(entry.affiliateUrl)));
   assert.ok(seed.every(entry => entry.manualPrice === null));
   const report = require("../src/data/affiliates/match-report.json");
-  assert.deepEqual(report.counts, { matched: 71, ambiguous: 7, unmatched: 61 });
-  assert.equal(seed.filter(entry => entry.productId).length, report.counts.matched);
-  for (const entry of seed) {
-    assert.equal(entry.productId, report.entries.find(row => row.id === entry.id).productId);
+  assert.deepEqual(report.counts, { matched: 124, ambiguous: 17, unmatched: 125 });
+  assert.deepEqual(report.missing, []);
+  assert.equal(report.entries.length, seed.length);
+  // El reporte refleja el catálogo actual; las primeras 139 asociaciones ya
+  // revisadas se conservan aunque cambien los candidatos del catálogo.
+  for (const entry of seed.slice(139)) {
+    const result = report.entries.find(row => row.id === entry.id);
+    assert.equal(entry.productId, result.productId);
+    assert.equal(result.candidates.length === 1, result.status === "matched");
+  }
+});
+
+test("renueva tres listings conservando IDs y rellena los dos enlaces pendientes", () => {
+  for (const [id, name, url, productId] of [
+    ["28xX1Hk", "French Avenue Liquid Brun EDP 100 ml", "15wHLyt", "alisha-6290360375694"],
+    ["2pFzFYp", "Lattafa Asad EDP 100 ml", "2jj2jYv", null],
+    ["1gus4BS", "Al Haramain Amber Oud Gold Edition EDP 60 ml", "1xPrtUp", null],
+    ["2bbo4G8", "Armaf Club de Nuit Intense Man EDP 200 ml", "2bbo4G8", "silk-armf1"],
+    ["1YGguGQ", "Halloween Man EDT 125 ml", "1YGguGQ", "paris-240711999"],
+  ]) {
+    assert.equal(seed.filter(entry => entry.name === name).length, 1);
+    const entry = seed.find(entry => entry.id === id);
+    assert.equal(entry.name, name);
+    assert.equal(entry.affiliateUrl, `https://meli.la/${url}`);
+    assert.equal(entry.productId, productId);
   }
 });
 
@@ -86,7 +107,7 @@ test("rutas admin, edición, precio manual y detalle fuera del ranking", async (
     }
     const list = await call("/affiliates/admin", "GET", undefined, "admin");
     assert.equal(list.headers.get("cache-control"), "private, no-store");
-    assert.equal((await list.json()).links.length, 139);
+    assert.equal((await list.json()).links.length, seed.length);
     const created = await call("/affiliates/admin", "POST", valid, "admin");
     assert.equal(created.status, 201);
     const saved = (await created.json()).link;
