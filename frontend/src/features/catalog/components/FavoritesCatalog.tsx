@@ -4,8 +4,9 @@ import Link from "next/link";
 import { api, ApiError } from "@/shared/api/client";
 import { useOptionalSession } from "@/shared/auth/SessionContext";
 import type { Comparison } from "@/shared/api/types";
-import { ProductCard } from "./ProductCard";
-import { toProduct } from "./CatalogExplorer";
+import { CatalogCard } from "./CatalogCard";
+import { Icon } from "@/shared/components/Icon";
+import { removeGuestFavorites } from "@/shared/favorites/guestFavorites";
 import styles from "./catalog.module.css";
 
 const noFavorites: string[] = [];
@@ -25,7 +26,12 @@ export function FavoritesCatalog({ className }: { className?: string }) {
     let active = true;
     // Sólo se piden los perfumes guardados, no el catálogo completo.
     api.comparisonsByIds(favorites)
-      .then(items => { if (active) setLoaded({ favorites, items, error: "" }); })
+      .then(items => {
+        if (!active) return;
+        const found = new Set(items.flatMap(({ product }) => [product.id, ...(product.aliases ?? [])]));
+        removeGuestFavorites(favorites.filter(id => !found.has(id)));
+        setLoaded({ favorites, items, error: "" });
+      })
       .catch(reason => {
         if (active) setLoaded({ favorites, items: [], error: reason instanceof ApiError ? reason.message : "No se pudieron cargar tus favoritos." });
       });
@@ -37,13 +43,13 @@ export function FavoritesCatalog({ className }: { className?: string }) {
   if (!favorites.length || !items.length) {
     return (
       <div className={styles.emptyState}>
-        <span>♡</span>
+        <span><Icon name="heart" size={40} /></span>
         <h2>Aún no guardaste perfumes</h2>
         <p>Agrega perfumes desde el catálogo para encontrarlos rápidamente aquí.</p>
-        <Link href="/dashboard">Explorar catálogo</Link>
+        <Link prefetch={false} href="/dashboard">Explorar catálogo</Link>
       </div>
     );
   }
 
-  return <div className={className}>{items.map(item => <ProductCard key={item.product.id} product={toProduct(item)} />)}</div>;
+  return <div className={className}>{items.map(item => <CatalogCard key={item.product.id} item={item} />)}</div>;
 }

@@ -10,6 +10,7 @@ import { BrandIcon } from "@/shared/components/BrandIcon";
 import { useImageFallback } from "@/shared/hooks/useImageFallback";
 import { metaLine, money, segmentLabel, shortName, summarizeOffers } from "../domain/display";
 import { rememberPrice } from "../domain/watch";
+import { FavoriteButton } from "./FavoriteButton";
 import styles from "./catalogV2.module.css";
 
 function BellIcon() {
@@ -39,7 +40,7 @@ export function WatchButton({ id, aliases, price, compact = false }: { id: strin
         setBusy(true);
         try {
           if (!watching) rememberPrice(id, price);
-          await session.toggleFavorite(id);
+          await session.toggleFavorite(id, aliases);
         } finally {
           setBusy(false);
         }
@@ -80,6 +81,7 @@ export function CatalogCard({ item, onOpen }: { item: Comparison; onOpen?: () =>
           </span>
         )}
         {soldOut && <span className={styles.soldOut}>Sin stock</span>}
+        <FavoriteButton productId={product.id} aliases={product.aliases} />
         <div className={styles.watchSlot}>
           <WatchButton id={product.id} aliases={product.aliases} price={soldOut ? null : best?.price} />
         </div>

@@ -14,9 +14,8 @@ export default function FavoritesPage() {
       <Header />
       <main>
         <PageHeader
-          eyebrow="Tu colección personal"
           title="Mis favoritos"
-          description="Todos los perfumes que guardaste, con sus precios actualizados."
+          description="Guarda los perfumes que te gustan y compara sus precios. Sin cuenta, quedan guardados en este navegador."
         />
         <div className={`container ${styles.main}`}>
           <FeatureTabs active="favoritos" />

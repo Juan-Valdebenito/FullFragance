@@ -358,7 +358,7 @@
 
 .watchSlot {
   position: absolute;
-  top: 10px;
+  bottom: 12px;
   right: 10px;
 }
 
@@ -385,7 +385,7 @@
 
 .storesPill {
   position: absolute;
-  right: 14px;
+  left: 14px;
   bottom: 12px;
   padding: 5px 10px;
   border-radius: 999px;
@@ -949,7 +949,7 @@
   .mediaLink img { padding: 16px 14px 14px; }
   .savings,
   .soldOut { top: 8px; left: 8px; padding: 4px 7px; border-radius: 6px; font-size: .6875rem; }
-  .watchSlot { top: 4px; right: 4px; }
+  .watchSlot { bottom: 4px; right: 4px; }
   .watch { width: 44px; height: 44px; justify-content: center; padding: 0; background: rgb(255 255 255 / 80%); }
   .watchLabel {
     position: absolute;
@@ -998,3 +998,20 @@
   .drawerFooter { padding: 12px 18px calc(12px + env(safe-area-inset-bottom)); }
   .storeGrid { grid-template-columns: 1fr 1fr; }
 }
+
+/* Save action follows the warm catalog palette, separate from price watching. */
+.favoriteSlot { position: absolute; top: 10px; right: 10px; z-index: 1; }
+.favoriteInline { position: relative; }
+.favorite {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  width: 44px; min-height: 44px; border: 1px solid #d6c9b7; border-radius: 999px;
+  background: #fffaf2; color: #352719; cursor: pointer;
+}
+.favorite:hover { border-color: #8a5a2b; background: #f3e5cf; }
+.favorite:focus-visible { outline: 2px solid var(--accent-fill); outline-offset: 3px; }
+.favorite[aria-pressed="true"] { background: #352719; color: #e2b97a; border-color: #352719; }
+.favorite[aria-pressed="true"] svg { fill: currentColor; }
+.favorite:disabled { opacity: .7; cursor: progress; }
+.favoriteLarge { width: auto; padding: 0 16px; font: inherit; font-size: .875rem; font-weight: 600; }
+.favoriteError { display: block; max-width: 220px; padding: 8px; background: var(--surface); color: var(--on-surface); font-size: .8rem; }
+@media (max-width: 600px) { .favoriteSlot { top: 4px; right: 4px; } }

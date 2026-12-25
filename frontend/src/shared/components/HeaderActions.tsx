@@ -8,9 +8,11 @@ import { LogoutButton } from "./LogoutButton";
 import styles from "./shared.module.css";
 
 function FavoritesLink() {
+  const count = useOptionalSession()?.favorites.length ?? 0;
   return (
-    <Link prefetch={false} className={styles.iconAction} href="/favoritos" aria-label="Favoritos">
+    <Link prefetch={false} className={styles.iconAction} href="/favoritos" aria-label={`Mis favoritos: ${count} ${count === 1 ? "perfume guardado" : "perfumes guardados"}`}>
       <Icon name="heart" />
+      <span className={styles.favoritesCount} aria-hidden="true">{count}</span>
     </Link>
   );
 }

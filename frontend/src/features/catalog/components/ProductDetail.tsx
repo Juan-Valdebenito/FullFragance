@@ -12,6 +12,7 @@ import { OutboundLink } from "@/shared/analytics/OutboundLink";
 import styles from "./ProductDetail.module.css";
 import d from "./detailV2.module.css";
 import { DupePanel } from "./DupePanel";
+import { FavoriteButton } from "./FavoriteButton";
 import { WatchButton } from "./CatalogCard";
 import { concentrationLabel, genderLabel, segmentLabel, shortName, sizeLabel } from "../domain/display";
 import { perfumeSegmentForBrand, perfumeSegments } from "../domain/segment";
@@ -476,6 +477,7 @@ export function ProductDetail({ productId, backHref: backHrefProp, initialResult
                 >
                   Ir a la tienda <span aria-hidden="true">→</span>
                 </OutboundLink>
+                <FavoriteButton productId={product.id} aliases={product.aliases} large overlay={false} />
                 <WatchButton id={product.id} aliases={product.aliases} price={best.price} />
               </div>
             </div>
@@ -486,6 +488,7 @@ export function ProductDetail({ productId, backHref: backHrefProp, initialResult
                 <span className={d.bestNote}>{offers.length ? "Ninguna tienda lo tiene disponible hoy. Guárdalo y te mostramos si vuelve o baja." : "Todavía no encontramos este perfume en las tiendas que seguimos."}</span>
               </div>
               <div className={d.bestActions}>
+                <FavoriteButton productId={product.id} aliases={product.aliases} large overlay={false} />
                 <WatchButton id={product.id} aliases={product.aliases} />
               </div>
             </div>
