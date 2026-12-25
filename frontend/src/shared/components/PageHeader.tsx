@@ -1,7 +1,7 @@
 import styles from "./shared.module.css";
 
 interface PageHeaderProps {
-  eyebrow: string;
+  eyebrow?: string;
   title: string;
   description?: string;
   children?: React.ReactNode;
@@ -14,7 +14,7 @@ interface PageHeaderProps {
 export function PageHeader({ eyebrow, title, description, children }: PageHeaderProps) {
   return (
     <section className={`pageHeader container ${styles.pageHeaderInner}`}>
-      <p className="eyebrow">{eyebrow}</p>
+      {eyebrow && <p className="eyebrow">{eyebrow}</p>}
       <h1 className="display">{title}</h1>
       {description && <p className="pageHeaderDesc">{description}</p>}
       {children}

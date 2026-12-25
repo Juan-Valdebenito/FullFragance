@@ -21,7 +21,7 @@ export type AdminLoginResult = { user?: User; pendingToken?: string; enrollmentR
 export type FailedLoginAttempt = { timestamp: string; email: string; ip: string; reason: string };
 function hasSession() {
   if (typeof window === "undefined") return false;
-  localStorage.removeItem(TOKEN_KEY);
+  try { localStorage.removeItem(TOKEN_KEY); } catch { /* Storage may be disabled. */ }
   return document.cookie.split("; ").includes("fullfragance_session_present=1");
 }
 async function request<T>(path: string, options: RequestOptions = {}): Promise<T> {
@@ -44,14 +44,14 @@ async function request<T>(path: string, options: RequestOptions = {}): Promise<T
   return data as T;
 }
 function saveSession(data: { user: User }) {
-  localStorage.removeItem(TOKEN_KEY);
+  try { localStorage.removeItem(TOKEN_KEY); } catch { /* Storage may be disabled. */ }
   if (!data.user) throw new ApiError("Completa el acceso administrativo en /admin/login.", 401);
   return data.user;
 }
 export const session = {
   hasToken: hasSession,
   clear: async () => {
-    localStorage.removeItem(TOKEN_KEY);
+    try { localStorage.removeItem(TOKEN_KEY); } catch { /* Storage may be disabled. */ }
     await request<void>("/auth/logout", { method: "POST", body: "{}" }).catch(() => undefined);
   },
 };
@@ -84,7 +84,18 @@ export const api = {
   deleteAccount: (confirmation: string) => request<void>("/users/me", { method: "DELETE", body: JSON.stringify({ confirmation }) }),
   // Catálogo completo: sólo para el panel admin (el backend exige rol admin).
   comparisons: (query = "") => request<{ comparison: Comparison[] }>(`/prices?q=${encodeURIComponent(query)}`).then(data => data.comparison),
-  comparisonsByIds: (ids: string[]) => request<{ comparison: Comparison[] }>(`/prices?ids=${ids.map(encodeURIComponent).join(",")}`).then(data => data.comparison),
+  // The endpoint accepts at most 200 IDs. Sequential batches avoid bursts and
+  // ensure missing-product cleanup never mistakes truncated results for deletions.
+  comparisonsByIds: async (ids: string[]) => {
+    const unique = [...new Set(ids)];
+    const items: Comparison[] = [];
+    for (let offset = 0; offset < unique.length; offset += 200) {
+      const batch = unique.slice(offset, offset + 200);
+      const data = await request<{ comparison: Comparison[] }>(`/prices?ids=${batch.map(encodeURIComponent).join(",")}`);
+      items.push(...data.comparison);
+    }
+    return [...new Map(items.map(item => [item.product.id, item])).values()];
+  },
   similarProducts: (productId: string) => request<{ items: Comparison[] }>(`/catalog/similar/${encodeURIComponent(productId)}`).then(data => data.items),
   suggest: (query: string, signal?: AbortSignal) => request<import("./types").SuggestResult>(`/catalog/suggest?q=${encodeURIComponent(query)}`, { signal, authenticated: false }),
   searchCatalog: (params: URLSearchParams, init?: RequestOptions) => request<import("./types").CatalogSearchResult>(`/catalog/search?${params.toString()}`, init),

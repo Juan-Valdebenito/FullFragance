@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Footer } from "@/shared/components/Footer";
+import { DONATION_URL } from "@/shared/social";
 import { Header } from "@/shared/components/Header";
 import styles from "../legal.module.css";
 
@@ -47,6 +48,7 @@ export default function AboutPage() {
         <article className={styles.section}>
           <h2>Cómo se financia</h2>
           <p>FullFragance es gratuito y se financia con publicidad de Google AdSense, que aparece identificada como &quot;Publicidad&quot;. No vendemos perfumes ni procesamos pagos: cuando eliges una tienda, la compra se hace directamente en su sitio.</p>
+          <p>También puedes apoyarnos con una donación para mantener el sitio gratis y los precios actualizados. <a href={DONATION_URL} target="_blank" rel="noopener noreferrer">Invítanos un café</a>.</p>
           <p>El orden de las tiendas en cada perfume depende sólo del precio y del stock publicados. Ninguna tienda paga por aparecer ni por quedar más arriba.</p>
         </article>
 
