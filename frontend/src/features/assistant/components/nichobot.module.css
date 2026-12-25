@@ -408,7 +408,8 @@ p.tip .tipText { display: flex; align-items: center; padding-right: 16px; }
     border-radius: 22px 22px 0 0;
     animation-name: sheet;
   }
-  .composer { padding-bottom: calc(12px + env(safe-area-inset-bottom, 0px)); }
+  /* 56px: alto de la insignia de Netlify más margen. Con el teclado abierto, la insignia queda detrás de él. */
+  .composer { padding-bottom: calc(max(12px, 56px - var(--keyboard, 0px)) + env(safe-area-inset-bottom, 0px)); }
 }
 
 /* ─── Movimiento ─── */
