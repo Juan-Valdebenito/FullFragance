@@ -1,4 +1,5 @@
 const { randomUUID } = require("crypto");
+const ownOffers = require('../data/ownOffersDatabase');
 const { replaceProducts, readCatalogSingles } = require("../data/catalogDatabase");
 const { invalidateCatalogCache, loadCatalogRows } = require("../models/catalogRepository");
 const { splitStoreProducts, mergeRows } = require("../models/catalogPrune");
@@ -78,6 +79,7 @@ async function run(job) {
   let saveStarted;
   job.phase = "scraping";
   try {
+    await ownOffers.startRun(job);
     for (let page = 1; page <= job.totalPages; page += 1) {
       const result = await scrapers[job.source](page);
       job.totalPages = result.totalPages;
@@ -86,6 +88,7 @@ async function run(job) {
       job.discarded += result.discarded || 0;
       if (result.directTotal) job.targetProducts = result.directTotal;
       result.products.forEach((product) => products.set(product.sku, product));
+      await ownOffers.stagePage(job, result.products);
       job.imported = products.size;
     }
     job.scrapeDurationMs = Date.now() - scrapeStarted;
@@ -96,10 +99,12 @@ async function run(job) {
     await replaceProducts(job.source, keep, singles ? { singles } : undefined);
     job.saveDurationMs = Date.now() - saveStarted;
     invalidateCatalogCache(job.source);
+    await ownOffers.finishRun(job);
     job.status = "completed";
   } catch (error) {
     job.status = "failed";
     job.error = error.message;
+    await ownOffers.failRun(job, error).catch(err => console.warn('[own-offers] failed run cleanup:', err.message));
   } finally {
     if (saveStarted === undefined) job.scrapeDurationMs = Date.now() - scrapeStarted;
     else job.saveDurationMs = Date.now() - saveStarted;

@@ -303,7 +303,8 @@ function normalizeCollectionProduct(card, pageUrl, productUrls = []) {
     imageUrl: card.primaryImage || card.images?.[0] || null,
     available: (Number(card.priceNumber) || parsePrice(card.price) || 0) > 0,
     url: matchedUrl || new URL(`/${fallbackSlug}-${sku.toLowerCase()}`, pageUrl).toString(),
-    raw: { collectionCard: true, seller: card.seller || card.shop?.shopName || null },
+    raw: { collectionCard: true, seller: card.seller || card.shop?.shopName || null,
+      normalPrice: parsePrice(card.normalPrice), internetPrice: parsePrice(card.internetPrice) },
   };
 }
 
@@ -433,7 +434,8 @@ function normalizeProduct(jsonLd, url, html = "") {
     available: availability ? /instock|in stock|limitedavailability/.test(availability) : price !== null,
     url,
     description: stripHtml(jsonLd.description),
-    raw: jsonLd,
+    raw: { ...jsonLd, normalPrice: parsePrice(stripTags(html).match(/Normal\s*\$?\s*([\d.]+)/i)?.[1]),
+      internetPrice: parsePrice(stripTags(html).match(/Internet\s*\$?\s*([\d.]+)/i)?.[1]) },
   };
 }
 

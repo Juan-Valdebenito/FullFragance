@@ -138,6 +138,7 @@ function normalizeProduct(product) {
       jumpsellerProductId: gidTail(product.id),
       barcode: product.barcode || null,
       compareAtPrice: parsePrice(variant?.compare_at_price ?? product.compare_at_price),
+      referenceScope: variant?.compare_at_price != null ? 'variant' : 'product_fallback',
       categories: Array.isArray(product.categories) ? product.categories : [],
       catalogProtocol: "Jumpseller MCP",
     },

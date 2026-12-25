@@ -23,19 +23,17 @@ test("al guardar un producto registra el precio del día en price_history", asyn
   const calls = [];
   await upsertProduct(product(), async (sql, params) => calls.push({ sql, params }));
 
-  assert.equal(calls.length, 2);
-  assert.match(calls[1].sql, /INSERT INTO price_history/);
-  assert.deepEqual(calls[1].params.slice(0, 2), ["paris-cl", "sku-1"]);
-  assert.equal(calls[1].params[3], 59990);
-  assert.equal(calls[1].params[5], true);
+  const history = calls.find(c => c.sql.includes('INSERT INTO price_history'));
+  assert.deepEqual(history.params.slice(0, 2), ["paris-cl", "sku-1"]);
+  assert.equal(history.params[3], 59990);
+  assert.equal(history.params[5], true);
 });
 
 test("no registra precios simulados en el historial", async () => {
   const calls = [];
   await upsertProduct(product({ raw: { mockPrice: true } }), async (sql) => calls.push(sql));
 
-  assert.equal(calls.length, 1);
-  assert.doesNotMatch(calls[0], /price_history/);
+  assert.ok(calls.every(sql => !sql.includes('price_history')));
 });
 
 test("raw_json guarda sólo la marca de precio simulado, no el JSON de la tienda", async () => {
@@ -44,7 +42,17 @@ test("raw_json guarda sólo la marca de precio simulado, no el JSON de la tienda
   await upsertProduct(product({ raw: { mockPrice: true, fallback: true } }), async (sql, params) => calls.push({ sql, params }));
   const rawOf = (call) => JSON.parse(call.params[11]);
   assert.deepEqual(rawOf(calls[0]), {});
-  assert.deepEqual(rawOf(calls.at(-1)), { mockPrice: true });
+  assert.deepEqual(rawOf(calls.filter(c => c.sql.includes('INSERT INTO scraped_products')).at(-1)), { mockPrice: true });
+});
+
+test('persiste referencia explícita y procedencia sin guardar raw completo', async () => {
+  const calls = [];
+  await upsertProduct(product({ raw: { regularPrice: 120000 } }), async (sql, params) => calls.push({ sql, params }));
+  const update = calls.find(c => c.sql.startsWith('UPDATE scraped_products'));
+  assert.deepEqual(JSON.parse(update.params[0])[0], {
+    source: 'paris-cl', sku: 'sku-1', list_price: 120000, price_origin: 'paris.regular',
+    price_condition: 'internet', list_price_verified: true,
+  });
 });
 
 test("guarda la descripción de la tienda, acotada y sin espacios de sobra", async () => {

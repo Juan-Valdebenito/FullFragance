@@ -292,6 +292,7 @@ function normalizeApiProduct(item) {
     raw: {
       collectionCard: true,
       availability: null,
+      regularPrice: Number.isFinite(regularCents) ? Math.round(regularCents) : null,
       rating: item.averageRating ?? null,
       reviewCount: item.countRating ?? null,
       sellers,

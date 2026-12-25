@@ -5,6 +5,9 @@ const stub = (file, exports) => {
   require.cache[id] = { id, filename: id, loaded: true, exports };
 };
 let active = 0;
+stub('../src/data/ownOffersDatabase', {
+  startRun: async () => {}, stagePage: async () => {}, finishRun: async () => {}, failRun: async () => {},
+});
 let peak = 0;
 const releases = [];
 stub('../src/data/catalogDatabase', { replaceProducts: async () => {} });

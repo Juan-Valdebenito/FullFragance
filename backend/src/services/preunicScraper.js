@@ -135,6 +135,8 @@ function normalizeProduct(item) {
       collectionCard: true,
       categories: item.categories || [],
       regularPrice: parsePrice(item.cardPrice),
+      cardPrice: parsePrice(item.cardPrice),
+      currentCardOnly: item.offerPrice == null && item.price == null && item.cardPrice != null,
       offerPrice: parsePrice(item.offerPrice),
       storeExclusive: Boolean(item.storeExclusive),
     },

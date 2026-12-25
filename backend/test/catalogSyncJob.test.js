@@ -10,6 +10,13 @@ function stubModule(relativePath, exports) {
 }
 
 const events = [];
+const observationEvents = [];
+stubModule('src/data/ownOffersDatabase', {
+  startRun: async () => observationEvents.push('start'),
+  stagePage: async (_job, products) => observationEvents.push(products.map(p => p.sku)),
+  finishRun: async () => { assert.ok(events.includes('invalidate')); observationEvents.push('finish'); },
+  failRun: async () => observationEvents.push('fail'),
+});
 let replaceImpl = async () => {};
 
 stubModule("src/data/catalogDatabase", {
@@ -68,10 +75,12 @@ test("sincronización completa del catálogo", async (t) => {
     assert.equal(job.imported, 2);
     // La caché del catálogo se invalida solo con los datos ya guardados.
     assert.deepEqual(events, ["replace:start", "replace:end:paris-cl:2", "invalidate"]);
+    assert.deepEqual(observationEvents, ['start', ['sku-1'], ['sku-2'], 'finish']);
   });
 
   await t.test("marca el job como fallido si no se pudo guardar el catálogo", async () => {
     events.length = 0;
+    observationEvents.length = 0;
     replaceImpl = async () => {
       throw new Error("conexión perdida");
     };
@@ -81,6 +90,7 @@ test("sincronización completa del catálogo", async (t) => {
     assert.equal(job.status, "failed");
     assert.match(job.error, /conexión perdida/);
     assert.deepEqual(events, []);
+    assert.deepEqual(observationEvents, ['start', ['sku-1'], ['sku-2'], 'fail']);
   });
 
   await t.test("cuenta los 32 lotes del sitemap incluso cuando el último sólo contiene descartes", async () => {
