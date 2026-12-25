@@ -25,6 +25,31 @@ function parseCommand(text) {
 const escapeHtml = value => String(value ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const money = value => new Intl.NumberFormat('es-CL', { style: 'currency', currency: 'CLP', maximumFractionDigits: 0 }).format(value || 0);
 const detailUrl = id => `https://fullfragance.cl/perfumes/${encodeURIComponent(id)}?utm_source=telegram&utm_medium=bot`;
+const STORE_HOSTS = {
+  'falabella-cl': 'falabella.com', 'ripley-cl': 'simple.ripley.cl', 'alisha-cl': 'alishaperfumes.cl',
+  'silk-cl': 'silkperfumes.cl', 'elite-cl': 'eliteperfumes.cl', 'cosmetic-cl': 'cosmetic.cl',
+  'avinari-cl': 'avinari.cl', 'paris-cl': 'paris.cl', 'abc-cl': 'abc.cl', 'preunic-cl': 'preunic.cl',
+  'lodoro-cl': 'lodoro.cl', 'leparis-cl': 'leparisparfums.com', 'dreams-cl': 'dreamsparfums.cl', 'hites-cl': 'hites.com',
+};
+function storeUrl(value, source, { utmSource = 'telegram', utmMedium = 'bot' } = {}) {
+  try {
+    const url = new URL(value);
+    if (!['https:', 'http:'].includes(url.protocol) || url.username || url.password || url.href.length > 2048) return null;
+    // Preserve query strings, signatures and fragments verbatim. Only decorate
+    // simple HTTPS product URLs on the known store host; never rewrite redirects.
+    if (url.protocol === 'https:' && !url.search && !url.hash && !url.port
+      && url.hostname.replace(/^www\./, '') === STORE_HOSTS[source]) {
+      url.searchParams.set('utm_source', utmSource);
+      url.searchParams.set('utm_medium', utmMedium);
+      return url.href;
+    }
+    return value;
+  } catch { return null; }
+}
+function photoUrl(value) {
+  try { const url = new URL(value); return url.protocol === 'https:' && !url.username && !url.password ? url.href : null; }
+  catch { return null; }
+}
 const label = value => escapeHtml(String(value ?? '').slice(0, 110));
 
 const neatCase = text => text.replace(/\p{L}[\p{L}\p{M}]*/gu, word =>
@@ -66,6 +91,7 @@ function productText(item) {
 }
 
 function productMessage(item) {
+  if (item.kind === 'inventory') return inventoryMessage(item);
   const url = detailUrl(item.product.id);
   const link = `<a href="${escapeHtml(url)}">Ver →</a>`;
   const prices = [...(item.prices || [])].filter(p => !/mercado\s*libre/i.test(p.storeName))
@@ -75,6 +101,19 @@ function productMessage(item) {
   return { text: `🔎 Resultado de tu búsqueda\n\n${productText(item)}\n\n${rows.join('\n')}`,
     link_preview_options: { url, prefer_large_media: true, show_above_text: false },
     reply_markup: { inline_keyboard: [[{ text: 'Ver en FullFragance', url }]] } };
+}
+
+function inventoryMessage(item) {
+  const url = storeUrl(item.productUrl, item.product.source);
+  const normal = item.listPrice > 0 ? `${item.listPriceVerified ? 'Normal' : 'Referencia sin verificar'}: ${money(item.listPrice)}` : 'Normal: no informado';
+  const discount = item.listPriceVerified && item.listPrice > item.minPrice
+    ? ` · -${Math.floor((1 - item.minPrice / item.listPrice) * 100)}% anunciado` : '';
+  const condition = item.priceCondition === 'card_only' ? '\nPrecio exclusivo con tarjeta'
+    : item.priceCondition === 'unknown' ? '\nCondición de pago no informada' : '';
+  return { text: `🔎 Resultado de tu búsqueda\n\n<b>${label(productName(item.product))}</b>\n`
+    + `${money(item.minPrice)} en ${label(item.storeName)}${item.product.available === false ? ' (sin stock)' : ''}\n${normal}${discount}${condition}\n\n${item.product.available === false ? 'Resultado de una tienda' : 'Disponible en una tienda'}`,
+    ...(url ? { reply_markup: { inline_keyboard: [[{ text: `Ver en ${String(item.storeName).slice(0, 40)}`, url }]] } } : {}),
+  };
 }
 
 function offerCaption(item, index) {
@@ -136,9 +175,17 @@ function createBot({ catalog = require('./telegramCatalog'), api = createTelegra
       // Algunos destinos no admiten acciones; la búsqueda debe continuar.
       await api('sendChatAction', { chat_id: message.chat.id, action: 'typing' }).catch(() => {});
       await send({ text: `🔍 Buscando ${escapeHtml(query)} en todas las tiendas…` });
-      const items = await catalog.search(query, command === 'precio' ? 1 : 5);
+      const items = await catalog.search(query, command === 'precio' ? 1 : 5, { utmSource: 'telegram', utmMedium: 'bot' });
       if (!items.length) return send({ text: `No encontré “${escapeHtml(query)}”. Revisa la ortografía o <a href="https://fullfragance.cl/dashboard?q=${escapeHtml(encodeURIComponent(query))}">busca en FullFragance</a>.` });
-      for (const item of items) await send(productMessage(item, command === 'precio'));
+      for (const item of items) {
+        const payload = productMessage(item);
+        const photo = item.kind === 'inventory' && photoUrl(item.product.imageUrl);
+        if (photo) {
+          try { await api('sendPhoto', { chat_id: message.chat.id, parse_mode: 'HTML', photo,
+            caption: payload.text, reply_markup: payload.reply_markup }); }
+          catch { await send(payload); }
+        } else await send(payload);
+      }
       return;
     }
     if (command === 'top') return send(offersMessage(await catalog.top()));
@@ -152,4 +199,4 @@ function createBot({ catalog = require('./telegramCatalog'), api = createTelegra
   };
 }
 
-module.exports = { COMMANDS, validSecret, parseCommand, escapeHtml, money, detailUrl, productName, productText, productMessage, offersMessage, offerCaption, createTelegramApi, createBot };
+module.exports = { COMMANDS, validSecret, parseCommand, escapeHtml, money, detailUrl, storeUrl, productName, productText, productMessage, offersMessage, offerCaption, createTelegramApi, createBot };

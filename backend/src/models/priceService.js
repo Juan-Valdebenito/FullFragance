@@ -221,4 +221,4 @@ async function getComparisonForProduct(productId) {
   };
 }
 
-module.exports = { getComparison, getComparisonForProduct, pricesForProduct, priceRange, aggregatePriceHistory };
+module.exports = { getComparison, getComparisonForProduct, pricesForProduct, priceRange, aggregatePriceHistory, SOURCE_STORES };

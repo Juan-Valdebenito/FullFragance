@@ -1,8 +1,10 @@
 const { query, transaction } = require('./pgDatabase');
 const { eligibility, normalizePrices } = require('../models/ownOffers');
+const { backfillHistory } = require('./ownHistoryBackfill');
 
 async function startRun(job) {
   const day = new Date().toLocaleDateString('en-CA', { timeZone: 'America/Santiago' });
+  await backfillHistory(job.source, query, day);
   await query(`INSERT INTO own_offer_runs(id, source, observed_on) VALUES ($1,$2,$3)`, [job.id, job.source, day]);
   // Bound abandoned staging after a process restart. Running scrapes are far shorter than a day.
   await query(`DELETE FROM own_offer_stage WHERE run_id IN
@@ -57,7 +59,8 @@ async function finishRun(job) {
         SELECT min(price) AS prior_min,count(*)::integer AS prior_days FROM own_price_daily d
         WHERE d.source=i.source AND d.sku=i.sku AND d.observed_on >= $3::date-30
           AND d.observed_on < $3::date AND d.available AND d.price>0
-          AND d.price_condition=i.price_condition
+          AND (d.price_condition=i.price_condition OR
+            (d.observation_origin='backfill' AND i.price_condition IN ('internet','unknown')))
       ) h ON true WHERE i.source=$2 AND i.run_id=$1 AND i.available AND i.price>0
         AND i.list_price_verified AND i.price::bigint*2<=i.list_price
     ), inserted AS (
@@ -75,13 +78,14 @@ async function finishRun(job) {
       FROM own_perfume_inventory i CROSS JOIN LATERAL (
         SELECT min(d.price) AS minimum,count(*)::integer AS days FROM own_price_daily d
         WHERE d.source=i.source AND d.sku=i.sku AND d.observed_on >= $3::date-30 AND d.observed_on<$3::date
-          AND d.available AND d.price>0 AND d.price_condition=i.price_condition
+          AND d.available AND d.price>0 AND (d.price_condition=i.price_condition OR
+            (d.observation_origin='backfill' AND i.price_condition IN ('internet','unknown')))
       ) h WHERE c.source=i.source AND c.sku=i.sku AND c.price=i.price AND i.run_id=$1 AND i.source=$2
         AND i.available AND i.list_price_verified AND i.price::bigint*2<=i.list_price`, args);
     await run(`INSERT INTO own_price_daily(source,sku,observed_on,price,list_price,available,price_condition)
       SELECT source,sku,$3,price,list_price,available,price_condition FROM own_perfume_inventory WHERE source=$2 AND run_id=$1
       ON CONFLICT(source,sku,observed_on) DO UPDATE SET price=EXCLUDED.price,list_price=EXCLUDED.list_price,
-        available=EXCLUDED.available,price_condition=EXCLUDED.price_condition`, args);
+        available=EXCLUDED.available,price_condition=EXCLUDED.price_condition,observation_origin='scrape'`, args);
     await run(`UPDATE own_offer_runs SET status='completed',finished_at=now(),scanned=$2,
       unique_skus=(SELECT count(*) FROM own_offer_stage WHERE run_id=$1),
       eligible=(SELECT count(*) FROM own_perfume_inventory WHERE run_id=$1),

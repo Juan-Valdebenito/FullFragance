@@ -1,10 +1,29 @@
 const { searchCatalog } = require('../models/catalogSearch');
 const { getBestDeals } = require('../models/bestDeals');
-const { getComparison, pricesForProduct } = require('../models/priceService');
+const { getComparison, pricesForProduct, SOURCE_STORES } = require('../models/priceService');
+const { searchInventory } = require('../data/telegramInventory');
+const { productSignature, samePerfumeSignatures } = require('../models/productMatcher');
+const { storeUrl } = require('./telegram');
 const { getProducts } = require('../models/catalogRepository');
 const { query } = require('../data/pgDatabase');
 
-async function search(q, pageSize) { return (await searchCatalog({ q, pageSize })).items; }
+async function search(q, pageSize = 5, attribution = { utmSource: 'telegram', utmMedium: 'bot' }) {
+  pageSize = Math.max(1, Math.min(10, Number.parseInt(pageSize, 10) || 5));
+  const matched = (await searchCatalog({ q, pageSize })).items.slice(0, pageSize);
+  if (matched.length >= pageSize) return matched;
+  const rows = await searchInventory(q, 20);
+  const signatures = matched.map(item => productSignature({ ...item.product, presentation: item.product.unit }));
+  const singles = rows.filter(row => !signatures.some(sig => samePerfumeSignatures(sig, productSignature(row))))
+    .slice(0, pageSize - matched.length).map(row => ({
+      kind: 'inventory',
+      product: { source: row.source, sku: row.sku, brand: row.brand, name: row.name,
+        unit: row.presentation, imageUrl: row.image_url, available: row.available },
+      storeName: SOURCE_STORES[row.source]?.storeName || row.source,
+      productUrl: storeUrl(row.product_url, row.source, attribution), minPrice: row.price, listPrice: row.list_price,
+      listPriceVerified: row.list_price_verified, priceCondition: row.price_condition,
+    }));
+  return [...matched, ...singles];
+}
 async function top() {
   return (await getBestDeals()).slice(0, 10).map(item => ({ ...item, prices: pricesForProduct(item.product) }));
 }

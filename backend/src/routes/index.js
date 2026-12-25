@@ -17,6 +17,7 @@ router.get("/", (_req, res) => res.json({ name: "FullFragance API", status: "ok"
 router.use("/auth", authRoutes);
 router.use("/users", userRoutes);
 router.use("/catalog", catalogRoutes);
+router.use('/assistant', require('./assistantRoutes'));
 router.use("/scrapers", scraperRoutes);
 router.use("/analytics", analyticsRoutes);
 router.use("/reviews", reviewRoutes);
