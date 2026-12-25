@@ -7,7 +7,7 @@ import type { ApiPrice, Comparison, PriceHistoryPoint, ProductDetailResult, Stor
 import { BrandIcon } from "@/shared/components/BrandIcon";
 import { useImageFallback } from "@/shared/hooks/useImageFallback";
 import { readCatalogReturn } from "@/shared/navigation/catalogReturn";
-import { isCollaboratorStore } from "../domain/stores";
+import { mercadoLibreLinks, isCollaboratorStore } from "../domain/stores";
 import { OutboundLink } from "@/shared/analytics/OutboundLink";
 import styles from "./ProductDetail.module.css";
 import d from "./detailV2.module.css";
@@ -346,8 +346,7 @@ export function ProductDetail({ productId, backHref: backHrefProp, initialResult
   // Mercado Libre va primero en la lista, tenga precio o no, y se ve igual que
   // las demás tiendas. Sus precios manuales nunca participan del comparador.
   const displayedOffers = [
-    ...(result?.affiliateLinks ?? [])
-      .filter(link => link.active && link.productId)
+    ...mercadoLibreLinks(result?.affiliateLinks)
       .map(link => ({
         key: `affiliate-${link.id}`,
         storeId: "mercadolibre",

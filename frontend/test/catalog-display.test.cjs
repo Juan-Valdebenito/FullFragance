@@ -8,6 +8,7 @@ test("shortName quita marca, concentración, género y tamaño", () => {
   assert.equal(shortName("Antonio Banderas Blue Seduction EDT 100 ml Hombre", "Antonio Banderas"), "Blue Seduction");
   assert.equal(shortName("Lattafa Khamrah Eau de Parfum 100ml", "Lattafa"), "Khamrah");
   assert.equal(shortName("Good Girl EDP 80 ml", "Carolina Herrera"), "Good Girl");
+  assert.equal(shortName("Perfume Lucky Number 6 EDP 30 ml de Liz Claiborne para Mujer", "Liz Claiborne"), "Lucky Number 6");
 });
 
 test("una tarjeta sólo queda sin stock cuando todas las tiendas están agotadas", () => {
