@@ -62,16 +62,6 @@ export function NichoBot() {
   return (
     <>
       <div className={styles.dock} data-raised={preview ? "" : undefined}>
-        {status === "error" ? (
-          <p className={styles.tip} role="alert"><span className={styles.tipText}>No se pudo abrir. Recarga la página.</span></p>
-        ) : tip && !open && (
-          <div className={styles.tip}>
-            <button type="button" className={styles.tipText} onClick={openPanel}>¿Buscas ofertas?</button>
-            <button type="button" className={styles.tipClose} aria-label="Ocultar mensaje" onClick={() => { setTip(false); launcherRef.current?.focus(); }}>
-              <CloseIcon size={14} />
-            </button>
-          </div>
-        )}
         <button
           ref={launcherRef}
           type="button"
@@ -85,6 +75,16 @@ export function NichoBot() {
         >
           <NichoBotMascot size={52} spraying={status === "loading"} />
         </button>
+        {status === "error" ? (
+          <p className={styles.tip} role="alert"><span className={styles.tipText}>No se pudo abrir. Recarga la página.</span></p>
+        ) : tip && !open && (
+          <div className={styles.tip}>
+            <button type="button" className={styles.tipText} onClick={openPanel}>¿Buscas ofertas?</button>
+            <button type="button" className={styles.tipClose} aria-label="Ocultar mensaje" onClick={() => { setTip(false); launcherRef.current?.focus(); }}>
+              <CloseIcon size={14} />
+            </button>
+          </div>
+        )}
       </div>
       {Panel && <Panel id={PANEL_ID} open={open} onClose={close} />}
     </>

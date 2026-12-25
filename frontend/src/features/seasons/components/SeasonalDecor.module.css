@@ -169,7 +169,8 @@
 .peek {
   position: fixed;
   bottom: 0;
-  left: 18px;
+  /* Deja libre NichoBot (izquierda) y la insignia de Netlify (178px a la derecha). */
+  right: 200px;
   z-index: 34;
   pointer-events: none;
   transform: translateY(110%);
