@@ -10,7 +10,8 @@
 .dock {
   position: fixed;
   z-index: 29;
-  right: calc(24px + env(safe-area-inset-right, 0px));
+  /* A la izquierda: abajo a la derecha Netlify pone su insignia. */
+  left: calc(24px + env(safe-area-inset-left, 0px));
   bottom: calc(24px + env(safe-area-inset-bottom, 0px));
   display: flex;
   align-items: center;
@@ -42,7 +43,7 @@
   display: flex;
   align-items: center;
   border: 1px solid var(--field-border);
-  border-radius: 14px 14px 4px;
+  border-radius: 14px 14px 14px 4px;
   background: var(--card-bg);
   color: var(--on-surface);
   box-shadow: var(--shadow);
@@ -79,7 +80,7 @@ p.tip .tipText { display: flex; align-items: center; padding-right: 16px; }
 
 .panel {
   position: absolute;
-  right: 24px;
+  left: 24px;
   bottom: 24px;
   display: flex;
   width: 388px;
@@ -391,7 +392,9 @@ p.tip .tipText { display: flex; align-items: center; padding-right: 16px; }
 
 /* ─── Móvil: hoja inferior ─── */
 @media (max-width: 600px) {
-  .dock { right: calc(16px + env(safe-area-inset-right, 0px)); bottom: calc(16px + env(safe-area-inset-bottom, 0px)); gap: 10px; }
+  .dock { left: calc(16px + env(safe-area-inset-left, 0px)); bottom: calc(16px + env(safe-area-inset-bottom, 0px)); align-items: flex-end; gap: 10px; }
+  /* En pantallas angostas la insignia llega hasta el mensaje: va por encima de ella. */
+  .tip { margin-bottom: 40px; }
   .launcher { width: 60px; height: 60px; }
   .backdrop { position: absolute; display: block; inset: 0; background: var(--overlay); pointer-events: auto; animation: fade .2s ease-out; }
   .panel {
