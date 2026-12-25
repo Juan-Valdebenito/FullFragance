@@ -1,13 +1,101 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const express = require('express');
-const { parseCommand, escapeHtml, validSecret, createBot, createTelegramApi, productMessage, offersMessage } = require('../src/services/telegram');
+const { parseCommand, escapeHtml, validSecret, createBot, createTelegramApi, productName, productMessage, offersMessage } = require('../src/services/telegram');
 const { createDaily, santiagoDay, claimDay } = require('../src/services/telegramDaily');
 const { createTelegramRouter } = require('../src/routes/telegramRoutes');
 const { register } = require('../scripts/telegram-set-webhook');
 
 const item = { product: { id: 'yara-100', name: 'Yara <Rose> & "Pink"', brand: 'Lattafa', unit: 'EDP 100 ml' }, minPrice: 24990, maxPrice: 39990,
   prices: [{ storeName: 'Silk', price: 39990, available: true }, { storeName: 'Alisha & Co', price: 24990, available: true }] };
+
+test('catalog names remove store prefixes, brand duplicates, presentation repeats and casing noise', () => {
+  for (const gender of ['Unisex', 'Hombre', 'Mujer']) {
+    assert.equal(productName({ brand: 'Lattafa', name: `Perfume ${gender} LATTAFA KHAMRAH EAU DE PARFUM 100ML 100 ml`, unit: 'EDP 100 ml' }), 'Lattafa Khamrah · EDP 100 ml');
+  }
+  assert.equal(productName({ brand: 'Dior', name: 'DIOR HOMME EDT 100ML', unit: '100ml' }), 'Dior Homme · EDT 100 ml');
+  assert.equal(productName({ brand: 'Acqua Di Parma', name: 'Acqua Di Parma Perfume Unisex Magnolia Infinita Edp 100 Ml' }), 'Acqua Di Parma Magnolia Infinita · EDP 100 ml');
+  assert.equal(productName({ brand: 'Lattafa', name: 'YARA', unit: '100 ml' }), 'Lattafa Yara · 100 ml');
+  assert.match(productName({ brand: 'Dior', name: 'Set Sauvage EDP 100 ml + 10 ml' }), /100 Ml \+ 10 Ml/);
+});
+
+test('all product messages show conservative amount and percentage rather than max store spread', () => {
+  const realistic = { ...item, prices: [...item.prices, { storeName: 'Placeholder', price: 315000, available: true }], maxPrice: 315000 };
+  assert.match(productMessage(realistic).text, /Ahorras \$15\.000 · -38%/);
+  assert.match(offersMessage([realistic]).text, /1\. <b>Lattafa Yara/);
+  assert.match(offersMessage([realistic]).text, /Busca tu perfume con @FullFraganceBot$/);
+  assert.doesNotMatch(offersMessage([realistic]).text, /290\.010/);
+  const outlier = { ...item, minPrice: 1, prices: [1, 24990, 39990].map((price, i) => ({ storeName: String(i), price, available: true })) };
+  assert.match(productMessage(outlier).text, /Sin ahorro comparable/);
+});
+
+test('buscar, precio, top and nuevas share clean names', async () => {
+  const dirty = { ...item, product: { ...item.product, brand: 'Lattafa', name: 'Perfume Unisex LATTAFA KHAMRAH EDP 100ML 100 ml' } };
+  const sent = [];
+  const bot = createBot({ api: async (method, body) => { if (method === 'sendMessage' && !body.text.startsWith('🔍')) sent.push(body); }, catalog: {
+    search: async () => [dirty], top: async () => [dirty], drops: async () => [{ ...dirty, pct: 0.375 }],
+  } });
+  for (const [i, text] of ['/buscar Khamrah', '/precio Khamrah', '/top', '/nuevas'].entries()) {
+    await bot({ update_id: i, message: { chat: { id: 1, type: 'private' }, text } });
+  }
+  assert.equal(sent.length, 4);
+  for (const message of sent) {
+    assert.match(message.text, /<b>Lattafa Khamrah · EDP 100 ml<\/b>/);
+    assert.doesNotMatch(message.text, /Perfume Unisex/);
+  }
+  assert.match(sent[3].text, /Ahorras \$15\.000 · -38%/);
+});
+
+test('channel posts, group commands and replies search with progress; unrelated chatter stays silent', async () => {
+  const calls = [];
+  const bot = createBot({ api: async (method, body) => calls.push([method, body]), catalog: { search: async () => [item] } });
+  let id = 0;
+  const send = (type, text, extra = {}) => bot({ update_id: ++id, [type === 'channel' ? 'channel_post' : 'message']: {
+    chat: { id: -100, type }, text, ...extra,
+  } });
+  for (const type of ['group', 'supergroup', 'channel']) {
+    await send(type, 'Yara');
+    await send(type, '/buscar@OtherBot Yara');
+  }
+  assert.equal(calls.length, 0);
+  for (const type of ['group', 'supergroup', 'channel']) await send(type, '/buscar@FullFraganceBot Yara');
+  await send('group', 'Yara', { reply_to_message: { from: { is_bot: true, username: 'FullFraganceBot' } } });
+  assert.equal(calls.length, 12);
+  for (let i = 0; i < calls.length; i += 3) {
+    assert.deepEqual(calls[i], ['sendChatAction', { chat_id: -100, action: 'typing' }]);
+    assert.match(calls[i + 1][1].text, /🔍 Buscando Yara en todas las tiendas…/);
+    assert.match(calls[i + 2][1].text, /Mercado Libre: Ver precio/);
+  }
+  // Per-chat budget counts queries, not individual progress/results/API calls.
+  for (let i = 0; i < 10; i++) await send('supergroup', '/buscar Yara');
+  assert.equal(calls.length, 30);
+});
+
+test('daily sends header then up to ten spaced photo offers with bounded captions and text without image', async () => {
+  const calls = [];
+  const pauses = [];
+  const pictured = { ...item, product: { ...item.product, imageUrl: 'https://example.test/yara.jpg' } };
+  const run = items => createDaily({ enabled: true, channel: '@test', claim: async () => true, top: async () => items,
+    pause: async ms => pauses.push(ms), api: async (method, body) => { calls.push([method, body]); return { message_id: calls.length }; } })();
+  await run(Array.from({ length: 11 }, (_, i) => i === 0 ? item : pictured));
+  assert.equal(calls.length, 11);
+  assert.match(calls[0][1].text, /se encontraron 10 ofertas hoy/);
+  assert.equal(calls[1][0], 'sendMessage');
+  assert.ok(calls.slice(2).every(([method, body]) => method === 'sendPhoto' && body.caption.length < 1024));
+  assert.match(calls[2][1].caption, /2\. <b>Lattafa Yara/);
+  assert.match(calls[2][1].caption, /Ahorras \$15\.000 · -38%/);
+  assert.ok(pauses.length === 10 && pauses.every(ms => ms >= 3100));
+});
+
+test('partial daily failure keeps claim and does not duplicate header or photos', async () => {
+  let claimed = false;
+  const calls = [];
+  const daily = createDaily({ enabled: true, channel: '@test', pause: async () => {}, claim: async () => { if (claimed) return false; claimed = true; return true; },
+    top: async () => [item], api: async method => { calls.push(method); if (calls.length === 2) throw new Error('timeout'); return { message_id: 1 }; } });
+  await assert.rejects(daily(), /timeout/);
+  assert.equal((await daily()).status, 'already_claimed');
+  assert.deepEqual(calls, ['sendMessage', 'sendMessage']);
+});
 
 test('parse commands, bot suffix, plain text, empty query and malformed input', () => {
   assert.deepEqual(parseCommand(' /buscar@FullFraganceBot Yara  '), { command: 'buscar', query: 'Yara' });
@@ -32,6 +120,9 @@ test('HTML formatting escapes data, sorts prices, and only links to FullFragance
   assert.match(result.text, /\$24\.990 en Alisha &amp; Co/);
   assert.match(result.text, /Ahorras \$15\.000.*2 tiendas/);
   assert.ok(result.text.lastIndexOf('Alisha') < result.text.lastIndexOf('Silk'));
+  assert.ok(result.text.indexOf('Mercado Libre') < result.text.lastIndexOf('Alisha'));
+  assert.equal(result.link_preview_options.prefer_large_media, true);
+  assert.equal(result.link_preview_options.show_above_text, false);
   assert.equal(result.reply_markup.inline_keyboard[0][0].url, 'https://fullfragance.cl/perfumes/yara-100?utm_source=telegram&utm_medium=bot');
   const top = offersMessage(Array.from({ length: 11 }, () => item));
   assert.equal((top.text.match(/<a /g) || []).length, 10);
@@ -41,7 +132,7 @@ test('HTML formatting escapes data, sorts prices, and only links to FullFragance
 test('bot commands use existing catalog, cap search, escape not found and fall back from nuevas', async () => {
   const sent = [];
   const searches = [];
-  const bot = createBot({ api: async (method, body) => { sent.push({ method, ...body }); }, catalog: {
+  const bot = createBot({ api: async (method, body) => { if (method === 'sendMessage' && !body.text.startsWith('🔍')) sent.push({ method, ...body }); }, catalog: {
     search: async (q, count) => { searches.push([q, count]); return q === '<none>' ? [] : [item]; },
     top: async () => [item], drops: async () => [], stores: async () => [['Alisha & Co', 12]],
   } });
@@ -66,7 +157,7 @@ test('per chat limit and update deduplication do not block another chat', async 
   await bot({ update_id: 1, message: { chat: { id: 1, type: 'private' }, text: '/ayuda' } });
   await bot({ update_id: 20, message: { chat: { id: 2, type: 'private' }, text: '/ayuda' } });
   await bot({ update_id: 21, message: { chat: { id: 2, type: 'group' }, text: '/ayuda' } });
-  assert.equal(count, 11);
+  assert.equal(count, 12);
 });
 
 test('API transport is mocked and sanitizes errors containing the token', async () => {
@@ -85,7 +176,7 @@ test('daily is disabled without channel; persistent claim prevents concurrency, 
   const keys = new Set();
   const claim = async key => { if (keys.has(key)) return false; keys.add(key); return true; };
   let count = 0;
-  const options = { enabled: true, channel: '@test', top: async () => [item], claim, now: () => new Date('2026-12-25T13:00:00Z'), api: async () => { count++; return { message_id: 42 }; } };
+  const options = { pause: async () => {}, enabled: true, channel: '@test', top: async () => [item], claim, now: () => new Date('2026-12-25T13:00:00Z'), api: async () => { count++; return { message_id: 42 }; } };
   let logged = false;
   assert.equal((await createDaily({ ...options, channel: '', log: () => { logged = true; } })()).status, 'disabled');
   assert.ok(logged);
@@ -93,11 +184,11 @@ test('daily is disabled without channel; persistent claim prevents concurrency, 
   const results = await Promise.all([daily(), daily()]);
   assert.deepEqual(results.map(r => r.status).sort(), ['already_claimed', 'posted']);
   assert.equal((await createDaily(options)()).status, 'already_claimed');
-  assert.equal(count, 1);
+  assert.equal(count, 2);
   const tomorrow = { ...options, now: () => new Date('2026-12-26T13:00:00Z'), api: async () => { count++; throw new Error('timeout'); } };
   await assert.rejects(createDaily(tomorrow)());
   assert.equal((await createDaily(tomorrow)()).status, 'already_claimed');
-  assert.equal(count, 2);
+  assert.equal(count, 3);
   assert.equal(santiagoDay(new Date('2026-12-25T01:00:00Z')), '2026-12-24');
   assert.equal(santiagoDay(new Date('2026-07-25T03:00:00Z')), '2026-07-24');
 });
@@ -133,7 +224,7 @@ test('webhook authenticates, acknowledges without awaiting work, and never uses 
 test('registration calls setWebhook and setMyCommands without real API', async () => {
   const calls = [];
   await register({ env: { BACKEND_PUBLIC_URL: 'https://backend.example', TELEGRAM_BOT_TOKEN: 'test', TELEGRAM_WEBHOOK_SECRET: 'test-secret' }, api: async (method, payload) => { calls.push([method, payload]); } });
-  assert.deepEqual(calls[0], ['setWebhook', { url: 'https://backend.example/api/telegram/webhook', secret_token: 'test-secret', allowed_updates: ['message'] }]);
+  assert.deepEqual(calls[0], ['setWebhook', { url: 'https://backend.example/api/telegram/webhook', secret_token: 'test-secret', allowed_updates: ['message', 'channel_post'] }]);
   assert.equal(calls[1][0], 'setMyCommands');
   assert.ok(calls[1][1].commands.some(c => c.command === 'nuevas'));
   await assert.rejects(register({ env: {}, api: async () => assert.fail('must not call API') }));
