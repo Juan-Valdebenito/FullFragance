@@ -1,0 +1,31 @@
+.donation {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-top: 32px;
+  padding: 14px 18px;
+  border: 1px solid rgb(226 185 122 / 40%);
+  border-radius: 16px;
+  background: #1f1b17;
+  color: #f7f1e8;
+}
+.donation p { font-size: 14px; line-height: 1.45; }
+.donation a {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 8px 16px;
+  border: 1px solid #e2b97a;
+  border-radius: 999px;
+  color: #e2b97a;
+  font-size: 14px;
+  font-weight: 600;
+}
+.donation a:hover { background: #e2b97a; color: #1f1b17; }
+.donation a:focus-visible { outline: 2px solid #e2b97a; outline-offset: 3px; }
+@media (max-width: 600px) {
+  .donation { align-items: flex-start; flex-direction: column; gap: 10px; padding: 14px; }
+}
