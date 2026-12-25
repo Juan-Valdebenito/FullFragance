@@ -294,7 +294,7 @@ function TurnView({ turn, storeCount, children }: { turn: Turn; storeCount?: num
           </>}
           {answer.storeCards && answer.storeCards.length > 0 && <>
             {main && <h3 className={styles.subhead}>En una sola tienda</h3>}
-            {answer.storeCards.map(card => <SingleStoreCard key={card.href} card={card} />)}
+            {answer.storeCards.map((card, index) => <SingleStoreCard key={index} card={card} />)}
           </>}
           {answer.link && <Link prefetch={false} className={answer.stores ? styles.secondary : styles.primary} href={answer.link.href}>{answer.link.label}</Link>}
           {turn.topic === "contact" && (
@@ -324,22 +324,26 @@ function Photo({ imageUrl, imageUrls }: ProductCard["image"]) {
 
 /** No tiene ficha en el sitio: el botón lleva directo a la tienda. */
 function SingleStoreCard({ card }: { card: StoreCard }) {
+  const store = card.store || "la tienda";
   return (
-    <div className={`${styles.card} ${styles.storeCard}`}>
+    <div className={`${styles.card} ${styles.storeCard}`} data-sold-out={card.soldOut || undefined}>
       <Photo imageUrl={card.imageUrl} />
       <div className={styles.cardBody}>
         <strong className={styles.cardTitle}>{card.title}</strong>
-        <span className={styles.cardMeta}>{card.meta ? `${card.meta}, en ${card.store}` : `en ${card.store}`}</span>
+        <span className={styles.cardMeta}>{[card.meta, card.store && `en ${card.store}`].filter(Boolean).join(", ")}</span>
         <span className={styles.cardPrice}>
-          <strong>{money.format(card.price)}</strong>
+          <strong>{card.price ? <>{card.soldOut && <span className={styles.srOnly}>Último precio </span>}{money.format(card.price)}</> : "Sin precio"}</strong>
           {card.listPrice && <del><span className={styles.srOnly}>Precio normal </span>{money.format(card.listPrice)}</del>}
           {card.discountPct > 0 && <span className={styles.cardSavings}>−{card.discountPct}%</span>}
+          {card.soldOut && <span>Sin stock</span>}
         </span>
-        {card.cardOnly && <span className={styles.cardMeta}>Precio con la tarjeta de {card.store}</span>}
+        {card.cardOnly && <span className={styles.cardMeta}>Precio con la tarjeta de {store}</span>}
       </div>
-      <a className={styles.secondary} href={card.href} target="_blank" rel="noopener noreferrer">
-        Ver en {card.store} →<span className={styles.srOnly}> (se abre en otra pestaña)</span>
-      </a>
+      {card.href && (
+        <a className={styles.secondary} href={card.href} target="_blank" rel="noopener noreferrer">
+          Ver en {store} →<span className={styles.srOnly}> (se abre en otra pestaña)</span>
+        </a>
+      )}
     </div>
   );
 }

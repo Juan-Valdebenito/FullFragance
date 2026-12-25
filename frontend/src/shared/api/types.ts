@@ -158,16 +158,17 @@ export type AssistantStoreItem = {
   type: "store";
   name: string;
   brand: string | null;
-  store: string;
-  price: number;
+  store: string | null;
+  price: number | null;
   list_price: number | null;
+  available: boolean;
   /** null si el precio normal no está verificado o no hay descuento. */
   discount_pct: number | null;
   list_price_verified: boolean;
   /** "card_only": sólo pagando con la tarjeta de la tienda. */
   price_condition: string | null;
   image_url: string | null;
-  product_url: string;
+  product_url: string | null;
 };
 export type AssistantResult = (Comparison & { type: "catalog" }) | AssistantStoreItem;
 

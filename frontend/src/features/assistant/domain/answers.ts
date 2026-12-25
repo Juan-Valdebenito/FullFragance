@@ -1,7 +1,7 @@
 import { api, ApiError } from "@/shared/api/client";
 import type { Comparison } from "@/shared/api/types";
 import { loadDeals } from "@/features/catalog/domain/homeData";
-import { bestMatchFirst, busyText, comparisonCard, dealCard, resultText, storeCard, storeRows, type Answer } from "./chat";
+import { bestMatchFirst, busyText, comparisonCard, dealCard, resultText, storeCard, storeCardsText, storeRows, type Answer } from "./chat";
 
 const VISIBLE = 3;
 const VISIBLE_STORE_CARDS = 4;
@@ -64,6 +64,8 @@ export async function searchAnswer(query: string, signal: AbortSignal, productId
     try {
       return await assistantAnswer(query, signal);
     } catch (reason) {
+      // 400: el texto no tiene nada que buscar, por ejemplo sólo signos.
+      if (reason instanceof ApiError && reason.status === 400) return noResults(query);
       if (!(reason instanceof ApiError && reason.status === 404)) throw reason;
       assistantMissing = true;
     }
@@ -76,14 +78,14 @@ const loadDetail = (id: string, signal: AbortSignal) => api.productPrices(encode
 async function assistantAnswer(query: string, signal: AbortSignal): Promise<Answer> {
   const results = await api.assistantSearch(query, SEARCH_LIMIT, signal);
   const catalog = bestMatchFirst(results.filter(item => item.type === "catalog"), query);
-  const storeCards = results.filter(item => item.type === "store").map(storeCard).filter(card => card !== null).slice(0, VISIBLE_STORE_CARDS);
+  const storeCards = results.filter(item => item.type === "store").map(storeCard).slice(0, VISIBLE_STORE_CARDS);
   if (catalog.length) return {
     ...await comparedAnswer(catalog, signal),
     storeCards,
     link: catalog.length > VISIBLE ? { href: catalogLink(query), label: "Ver más en el comparador" } : undefined,
   };
   if (!storeCards.length) return noResults(query);
-  return { text: storeCards.length === 1 ? "Lo encontré en una sola tienda." : `Encontré ${storeCards.length} opciones. Cada una está en una sola tienda.`, storeCards };
+  return { text: storeCardsText(storeCards), storeCards };
 }
 
 async function catalogAnswer(query: string, signal: AbortSignal): Promise<Answer> {

@@ -25,13 +25,15 @@ export type StoreCard = {
   meta: string;
   imageUrl: string | null;
   store: string;
-  price: number;
-  /** Precio normal, sólo si está verificado y es mayor que el actual. */
+  price: number | null;
+  soldOut: boolean;
+  /** Precio normal, sólo con stock, verificado y mayor que el actual. */
   listPrice: number | null;
   discountPct: number;
   /** El precio exige la tarjeta de la tienda. */
   cardOnly: boolean;
-  href: string;
+  /** null si la tienda no entregó un enlace válido. */
+  href: string | null;
 };
 
 export type StoreRow = { name: string; price: number | null };
@@ -196,21 +198,28 @@ export function bestMatchFirst(items: Comparison[], query: string) {
 // ---------- Búsqueda del asistente ----------
 
 /** El backend limpia el nombre como en Telegram: "Lattafa Yara · EDP 100 ml". */
-export function storeCard({ name, brand, store, price, list_price, list_price_verified, discount_pct, price_condition, image_url, product_url }: AssistantStoreItem): StoreCard | null {
-  // El enlace viene de datos de tiendas: sólo se abre si es una web de verdad.
-  if (!/^https?:\/\//i.test(product_url)) return null;
+export function storeCard({ name, brand, store, price, list_price, list_price_verified, discount_pct, price_condition, available, image_url, product_url }: AssistantStoreItem): StoreCard {
+  // Agotado, el precio es el último visto: no se anuncia como descuento.
+  const onSale = available && price !== null;
   const [title, ...meta] = name.split(" · ");
   return {
     title: !brand || plain(title).includes(plain(brand)) ? title : `${brand} ${title}`,
     meta: meta.join(" · "),
     imageUrl: image_url,
-    store: storeLabel(store),
+    store: store ? storeLabel(store) : "",
     price,
-    listPrice: list_price_verified && list_price && list_price > price ? list_price : null,
-    discountPct: Math.round(discount_pct ?? 0),
-    cardOnly: price_condition === "card_only",
-    href: product_url,
+    soldOut: !available,
+    listPrice: onSale && list_price_verified && list_price && list_price > price ? list_price : null,
+    discountPct: onSale ? discount_pct ?? 0 : 0,
+    cardOnly: onSale && price_condition === "card_only",
+    // El enlace viene de datos de tiendas: sólo se abre si es una web de verdad.
+    href: product_url && /^https?:\/\//i.test(product_url) ? product_url : null,
   };
+}
+
+export function storeCardsText(cards: StoreCard[]) {
+  if (cards.every(card => card.soldOut)) return cards.length === 1 ? "Lo encontré en una sola tienda, pero hoy está sin stock." : `Encontré ${cards.length} opciones, pero hoy están sin stock.`;
+  return cards.length === 1 ? "Lo encontré en una sola tienda." : `Encontré ${cards.length} opciones. Cada una está en una sola tienda.`;
 }
 
 export function resultText(card: ProductCard, prices: ApiPrice[], correctedQuery?: string | null) {

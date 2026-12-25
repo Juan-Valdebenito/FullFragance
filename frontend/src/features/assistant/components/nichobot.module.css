@@ -243,6 +243,8 @@ p.tip .tipText { display: flex; align-items: center; padding-right: 16px; }
 /* La tarjeta no es un enlace; sólo su botón lo es. */
 .storeCard { flex-wrap: wrap; }
 .storeCard:hover { border-color: var(--card-border); }
+.storeCard[data-sold-out] .cardPrice strong { color: var(--on-surface-muted); }
+.storeCard[data-sold-out] .photo img { opacity: .55; }
 .storeCard .cardBody { flex: 1; }
 .storeCard .secondary { width: 100%; min-height: 44px; border-radius: 10px; font-size: .875rem; }
 

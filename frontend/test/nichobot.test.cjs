@@ -17,7 +17,7 @@ const price = (storeName, value, available = true) => ({ storeId: storeName.toLo
 const product = (id, name, brand = "Lattafa") => ({ id, name, brand, unit: "100 ml", basePrice: 1 });
 const signal = new AbortController().signal;
 const notDeployed = async () => { throw new ApiError("Ruta no encontrada", 404); };
-const inStore = (name, extra = {}) => ({ type: "store", name, brand: "Lattafa", store: "Silk Perfumes", price: 20000, list_price: null, list_price_verified: false, discount_pct: null, price_condition: null, image_url: null, product_url: "https://tienda.cl/p", ...extra });
+const inStore = (name, extra = {}) => ({ type: "store", name, brand: "Lattafa", store: "Silk Perfumes", price: 20000, list_price: null, list_price_verified: false, discount_pct: null, price_condition: "internet", available: true, image_url: null, product_url: "https://tienda.cl/p", ...extra });
 const mock = (t, methods) => { for (const [name, fn] of Object.entries(methods)) t.mock.method(api, name, fn); };
 
 test("una pregunta pasa de cargando a respondida o a error", () => {
@@ -131,7 +131,6 @@ test("busca en todo el inventario: primero el comparador, después cada tienda",
       compared("moi", "Yara Moi EDP 100ml"),
       compared("yara", "LATTAFA YARA EDP 100ML"),
       inStore("Yara Candy · EDP 50 ml", { list_price: 40000, list_price_verified: true, discount_pct: 50, price_condition: "card_only" }),
-      inStore("Mala", { product_url: "javascript:alert(1)" }),
     ]; },
     productPrices: async id => compared(id, "Yara EDP 100ml"),
     searchCatalog: async () => assert.fail("no debe usar la búsqueda del catálogo"),
@@ -141,7 +140,7 @@ test("busca en todo el inventario: primero el comparador, después cada tienda",
   assert.equal(answer.cards[0].id, "yara");
   assert.equal(answer.stores.rows[0].name, "Silk");
   assert.deepEqual(answer.others.map(card => card.id), ["moi"]);
-  assert.deepEqual(answer.storeCards, [{ title: "Lattafa Yara Candy", meta: "EDP 50 ml", imageUrl: null, store: "Silk Perfumes", price: 20000, listPrice: 40000, discountPct: 50, cardOnly: true, href: "https://tienda.cl/p" }]);
+  assert.deepEqual(answer.storeCards, [{ title: "Lattafa Yara Candy", meta: "EDP 50 ml", imageUrl: null, store: "Silk Perfumes", price: 20000, soldOut: false, listPrice: 40000, discountPct: 50, cardOnly: true, href: "https://tienda.cl/p" }]);
 });
 
 test("sólo tiendas: no pide fichas, y el precio normal sin verificar no se muestra", async t => {
@@ -153,6 +152,21 @@ test("sólo tiendas: no pide fichas, y el precio normal sin verificar no se mues
   assert.deepEqual([answer.storeCards[0].listPrice, answer.storeCards[0].discountPct], [null, 0]);
   results = [];
   assert.equal((await searchAnswer("nada", signal)).empty, true);
+});
+
+test("una tarjeta de tienda aguanta campos vacíos, enlaces malos y productos agotados", () => {
+  const empty = chat.storeCard(inStore("Eclaire", { brand: null, store: null, price: null, product_url: null }));
+  assert.deepEqual([empty.title, empty.meta, empty.store, empty.price, empty.listPrice, empty.discountPct, empty.href], ["Eclaire", "", "", null, null, 0, null]);
+  assert.equal(chat.storeCard(inStore("Mala", { product_url: "javascript:alert(1)" })).href, null);
+  const soldOut = chat.storeCard(inStore("Agotado", { available: false, list_price: 40000, list_price_verified: true, discount_pct: 50, price_condition: "card_only" }));
+  assert.deepEqual([soldOut.soldOut, soldOut.price, soldOut.listPrice, soldOut.discountPct, soldOut.cardOnly], [true, 20000, null, 0, false]);
+  assert.match(chat.storeCardsText([soldOut]), /sin stock/);
+  assert.doesNotMatch(chat.storeCardsText([soldOut, empty]), /sin stock/);
+});
+
+test("un texto sin nada que buscar (400) se responde como sin resultados", async t => {
+  mock(t, { assistantSearch: async () => { throw new ApiError("q inválido", 400); }, searchCatalog: async () => assert.fail("no debe insistir") });
+  assert.equal((await freshAnswers().searchAnswer("++", signal)).empty, true);
 });
 
 test("sólo el 404 activa la búsqueda del catálogo, y se recuerda", async t => {
