@@ -1,6 +1,6 @@
 import type { AffiliateLink, ApiPrice, ApiProduct, AssistantStoreItem, Comparison, DealOfDay } from "@/shared/api/types";
 import { concentrationLabel, money, shortName, sizeLabel, summarizeOffers } from "@/features/catalog/domain/display";
-import { storeLabel } from "@/features/catalog/domain/stores";
+import { mercadoLibreLinks, storeLabel } from "@/features/catalog/domain/stores";
 
 // Estado y textos de NichoBot. Todo lo de este archivo es puro: las peticiones
 // viven en answers.ts y el DOM en los componentes.
@@ -168,9 +168,10 @@ export function comparisonCard({ product, prices }: Pick<Comparison, "product" |
 
 const VISIBLE_STORES = 4;
 
-/** Mercado Libre primero, tenga precio o no; después las demás con stock, de menor a mayor. */
-export function storeRows(prices: ApiPrice[], links: Pick<AffiliateLink, "active" | "manualPrice">[] = []) {
-  const manual = links.filter(link => link.active && link.manualPrice).map(link => link.manualPrice!);
+/** Mercado Libre primero sólo si el perfume tiene su enlace, con precio o sin él; después las demás con stock, de menor a mayor. */
+export function storeRows(prices: ApiPrice[], links?: Pick<AffiliateLink, "active" | "productId" | "manualPrice">[]) {
+  const linked = mercadoLibreLinks(links);
+  const manual = linked.filter(link => link.manualPrice).map(link => link.manualPrice!);
   const byStore = new Map<string, StoreRow>();
   for (const price of [...prices].sort((a, b) => a.price - b.price)) {
     if (price.available === false || !(price.price > 0) || /mercado\s*libre/i.test(price.storeName)) continue;
@@ -178,7 +179,7 @@ export function storeRows(prices: ApiPrice[], links: Pick<AffiliateLink, "active
   }
   const stores = [...byStore.values()];
   return {
-    rows: [{ name: "Mercado Libre", price: manual.length ? Math.min(...manual) : null }, ...stores.slice(0, VISIBLE_STORES)],
+    rows: [...(linked.length ? [{ name: "Mercado Libre", price: manual.length ? Math.min(...manual) : null }] : []), ...stores.slice(0, VISIBLE_STORES)],
     hidden: Math.max(0, stores.length - VISIBLE_STORES),
   };
 }

@@ -1,3 +1,5 @@
+import type { AffiliateLink } from "@/shared/api/types";
+
 // Nombre visible de cada fuente de catálogo. Es la única tabla del frontend:
 // al sumar una tienda nueva basta con agregarla aquí.
 export const storeLabels: Record<string, string> = {
@@ -19,6 +21,11 @@ export const storeLabels: Record<string, string> = {
 
 export function storeLabel(source: string) {
   return storeLabels[source] ?? source.replace(/-cl$/, "");
+}
+
+/** Enlaces de Mercado Libre que muestra un perfume; sin ninguno, no lleva esa fila. */
+export function mercadoLibreLinks<T extends Pick<AffiliateLink, "active" | "productId">>(links: T[] | null | undefined): T[] {
+  return (links ?? []).filter(link => link.active && link.productId);
 }
 
 // Tiendas que pagan por aparecer destacadas en el comparador. No afecta el

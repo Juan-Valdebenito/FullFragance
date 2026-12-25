@@ -271,12 +271,12 @@ function TurnView({ turn, storeCount, children }: { turn: Turn; storeCount?: num
         <div className={styles.answer}>
           <p className={styles.bubble}>{answer.text}</p>
           {answer.cards?.map(card => <Card key={card.id} card={card} />)}
-          {answer.stores && main && (
+          {answer.stores && answer.stores.rows.length > 0 && main && (
             <div className={styles.stores}>
               <h3>Comparar tiendas</h3>
               <ul>
-                {answer.stores.rows.map((row, index) => (
-                  <li key={row.name} data-best={index === 1 || undefined}>
+                {answer.stores.rows.map(row => (
+                  <li key={row.name} data-best={row.name === main.store || undefined}>
                     <span>{row.name}</span>
                     {row.price === null
                       ? <Link prefetch={false} href={productHref(main.id)} aria-label={`Ver precio en ${row.name}`}>Ver precio</Link>

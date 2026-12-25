@@ -78,10 +78,13 @@ test("el cupo de peticiones se agota, informa la espera y se recupera", () => {
   assert.equal(budget.take(2), 0);
 });
 
-test("Mercado Libre va primero, con precio manual o sin él, y el resto por precio con stock", () => {
+test("Mercado Libre va primero sólo con enlace, con precio manual o sin él, y el resto por precio con stock", () => {
   const prices = [price("Paris", 40000), price("Silk", 20000), price("Agotada", 100, false), price("Silk", 25000)];
-  assert.deepEqual(chat.storeRows(prices).rows, [{ name: "Mercado Libre", price: null }, { name: "Silk", price: 20000 }, { name: "Paris", price: 40000 }]);
-  const links = [{ active: true, manualPrice: 30000 }, { active: false, manualPrice: 1 }, { active: true, manualPrice: null }];
+  const link = (manualPrice, extra) => ({ active: true, productId: "p", manualPrice, ...extra });
+  const stores = [{ name: "Silk", price: 20000 }, { name: "Paris", price: 40000 }];
+  for (const none of [undefined, [], [link(1, { active: false })], [link(1, { productId: null })]]) assert.deepEqual(chat.storeRows(prices, none).rows, stores);
+  assert.deepEqual(chat.storeRows(prices, [link(null)]).rows, [{ name: "Mercado Libre", price: null }, { name: "Silk", price: 20000 }, { name: "Paris", price: 40000 }]);
+  const links = [link(30000), link(1, { active: false }), link(null)];
   assert.equal(chat.storeRows(prices, links).rows[0].price, 30000);
   assert.equal(chat.storeRows(["A", "B", "C", "D", "E", "F"].map((name, i) => price(name, 1000 + i))).hidden, 2);
 });
@@ -98,7 +101,7 @@ test("la búsqueda abre el nombre exacto y usa la ficha para Mercado Libre", asy
   mock(t, {
     assistantSearch: notDeployed,
     searchCatalog: async () => ({ items: [moi, yara], total: 10, text: "yara", correctedQuery: null }),
-    productPrices: async id => { assert.equal(id, "yara"); return { ...yara, affiliateLinks: [{ active: true, manualPrice: 27000 }] }; },
+    productPrices: async id => { assert.equal(id, "yara"); return { ...yara, affiliateLinks: [{ active: true, productId: "yara", manualPrice: 27000 }] }; },
   });
   const answer = await answers.searchAnswer("yara", signal);
   assert.equal(answer.cards[0].id, "yara");
@@ -112,7 +115,7 @@ test("la búsqueda responde aunque falle la ficha, y avisa cuando no hay resulta
   const item = { product: product("a", "Asad EDP 100ml"), prices: [price("Silk", 20000)] };
   let items = [item];
   mock(t, { assistantSearch: notDeployed, searchCatalog: async () => ({ items, total: items.length }), productPrices: async () => { throw new ApiError("caído", 500); } });
-  assert.deepEqual((await answers.searchAnswer("asad", signal)).stores.rows.map(row => row.name), ["Mercado Libre", "Silk"]);
+  assert.deepEqual((await answers.searchAnswer("asad", signal)).stores.rows.map(row => row.name), ["Silk"]);
   items = [];
   const none = await answers.searchAnswer("perfume imposible", signal);
   assert.equal(none.empty, true);
@@ -136,7 +139,7 @@ test("busca en todo el inventario: primero el comparador, después cada tienda",
   const answer = await searchAnswer("yara", signal);
   assert.deepEqual(asked, ["yara", 10]);
   assert.equal(answer.cards[0].id, "yara");
-  assert.equal(answer.stores.rows[0].name, "Mercado Libre");
+  assert.equal(answer.stores.rows[0].name, "Silk");
   assert.deepEqual(answer.others.map(card => card.id), ["moi"]);
   assert.deepEqual(answer.storeCards, [{ title: "Lattafa Yara Candy", meta: "EDP 50 ml", imageUrl: null, store: "Silk Perfumes", price: 20000, listPrice: 40000, discountPct: 50, cardOnly: true, href: "https://tienda.cl/p" }]);
 });
