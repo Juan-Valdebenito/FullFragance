@@ -283,6 +283,7 @@ function normalizeProduct(product) {
       ucpProductId: String(product.id),
       ucpVariantId: variant?.id ? String(variant.id) : null,
       compareAtPrice: parsePrice(variant?.list_price ?? product.list_price_range?.min),
+      referenceScope: variant?.list_price != null ? 'variant' : 'product_fallback',
       tags: Array.isArray(product.tags) ? product.tags : [],
       collections: (product.collections || []).map((collection) => collection.handle || collection.title).filter(Boolean),
       brandSource: brand.source,

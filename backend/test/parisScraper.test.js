@@ -39,6 +39,19 @@ const catalog = {
   },
 };
 
+test('API conserva precio regular en las mismas unidades CLP que el precio vigente', () => {
+  const { normalizeApiProduct } = require('../src/services/parisScraper');
+  const { normalizePrices } = require('../src/models/ownOffers');
+  const product = normalizeApiProduct({ id: '1', name: { es: 'Perfume EDP 100 ml' },
+    masterVariant: { sku: '1', prices: {
+      offer: { value: { centAmount: 40000, currencyCode: 'CLP' } },
+      regular: { value: { centAmount: 100000, currencyCode: 'CLP' } },
+    } },
+  });
+  assert.equal(product.price, 40000);
+  assert.equal(normalizePrices(product).list_price, 100000);
+});
+
 test("extrae los productos SSR de Paris desde el JSON-LD de Next", () => {
   const payload = JSON.stringify(catalog);
   const html = `<script>(self.__next_s=self.__next_s||[]).push([0,{"type":"application/ld+json","children":${JSON.stringify(payload)}}])</script><span data-testid="productsCount-loading">13.725<!-- --> </span>productos encontrados`;

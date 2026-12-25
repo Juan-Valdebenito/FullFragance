@@ -1,5 +1,6 @@
 const { Router } = require("express");
 const { requireAdmin } = require("../middleware/authMiddleware");
+const { observationReport } = require('../data/ownOffersDatabase');
 const scraperController = require("../controllers/scraperController");
 
 const router = Router();
@@ -46,5 +47,8 @@ router.get("/hites/products", requireAdmin, scraperController.listHites);
 router.post("/hites/sync", requireAdmin, scraperController.syncHites);
 router.post("/hites/sync-perfumes", requireAdmin, scraperController.syncHitesPerfumeCatalog);
 router.get("/sync-jobs/:jobId", requireAdmin, scraperController.getSyncJob);
+router.get('/own-offers/observations', requireAdmin, async (_req, res, next) => {
+  try { res.set('Cache-Control', 'private, no-store').json(await observationReport()); } catch (error) { next(error); }
+});
 
 module.exports = router;

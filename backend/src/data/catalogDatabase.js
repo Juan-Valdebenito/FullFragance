@@ -2,6 +2,7 @@ const { promisify } = require("util");
 const zlib = require("zlib");
 const { query, transaction } = require("./pgDatabase");
 const { priceHistoryRetentionDays } = require("../config/env");
+const { normalizePrices } = require('../models/ownOffers');
 
 const gzip = promisify(zlib.gzip);
 const gunzip = promisify(zlib.gunzip);
@@ -68,6 +69,14 @@ async function upsertProducts(products, run, now = new Date().toISOString()) {
       now,
     ])
   );
+
+  // Preserve explicit references without retaining the stores' bulky raw payloads.
+  await run(`UPDATE scraped_products p SET list_price=x.list_price,price_origin=x.price_origin,
+    price_condition=x.price_condition,list_price_verified=x.list_price_verified
+    FROM jsonb_to_recordset($1::jsonb) AS x(source text,sku text,list_price integer,
+      price_origin text,price_condition text,list_price_verified boolean)
+    WHERE p.source=x.source AND p.sku=x.sku`,
+  [JSON.stringify(products.map(p => ({ source: p.source, sku: String(p.sku), ...normalizePrices(p) })))]);
 
   // price_history guarda un precio por producto y día (el último de ese día).
   // Antes también se guardaba cada sincronización en price_observations, pero

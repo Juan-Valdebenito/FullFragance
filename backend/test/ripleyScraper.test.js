@@ -40,6 +40,15 @@ test("extrae precio Internet desde texto visible", () => {
   assert.equal(priceFromText("<div>Normal $39.990</div><div>Internet $29.990</div>"), 29990);
 });
 
+test('conserva Normal e Internet presentes en la tarjeta sin solicitudes de detalle', () => {
+  const { normalizePrices } = require('../src/models/ownOffers');
+  const product = normalizeCollectionProduct({ sku: '2000378702900P', name: 'Perfume EDP 100 ml',
+    priceNumber: 29990, normalPrice: '$59.990', internetPrice: '$29.990' }, 'https://simple.ripley.cl');
+  const normalized = normalizePrices(product);
+  assert.equal(normalized.list_price, 59990);
+  assert.equal(normalized.price_condition, 'internet');
+});
+
 test("crea un producto parcial desde la URL de Ripley", () => {
   const product = productFromUrl(
     "https://simple.ripley.cl/perfume-tommy-hilfiger-tommy-edt-100-ml-2000403434585p",
