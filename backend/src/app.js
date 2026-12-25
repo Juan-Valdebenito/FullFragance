@@ -25,6 +25,10 @@ app.use(cors(corsOptions()));
 app.use(express.json({ limit: "100kb", strict: true }));
 app.use(morgan("dev"));
 
+// Telegram se autentica con su propio secreto, antes del presupuesto público
+// por IP: sus servidores comparten un pequeño número de direcciones.
+app.use("/api/telegram", require("./routes/telegramRoutes").createTelegramRouter());
+
 const apiLimiter = createApiRateLimiter();
 const loginLimiter = createRateLimiter({
   windowMs: 15 * 60 * 1000,

@@ -16,7 +16,8 @@
     "sync:store": "node scripts/sync-store.js",
     "db:optimize": "node scripts/optimize-db.js",
     "db:prune": "node scripts/prune-single-store.js",
-    "test": "node --test"
+    "test": "node --test",
+    "telegram:set-webhook": "node scripts/telegram-set-webhook.js"
   },
   "dependencies": {
     "@neon/config": "^1.14.18",
