@@ -8,6 +8,7 @@ import { PageViewTracker } from "@/shared/analytics/PageViewTracker";
 import { SkipToContent } from "@/shared/components/SkipToContent";
 import { SeasonProvider } from "@/features/seasons/SeasonContext";
 import { SeasonalDecor } from "@/features/seasons/components/SeasonalDecor";
+import { NichoBot } from "@/features/assistant/components/NichoBot";
 import "./globals.css";
 
 // Fuentes servidas desde el propio dominio por next/font: no dependen de
@@ -129,7 +130,10 @@ export default function RootLayout({
         <SeasonProvider>
           <SeasonalDecor />
           <ThemeProvider>
-            <OptionalSessionProvider>{children}</OptionalSessionProvider>
+            <OptionalSessionProvider>
+              {children}
+              <NichoBot />
+            </OptionalSessionProvider>
             <PageViewTracker />
           </ThemeProvider>
         </SeasonProvider>

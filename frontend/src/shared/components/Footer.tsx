@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { DONATION_URL, SITE_INSTAGRAM } from "@/shared/social";
+import { DONATION_URL, SITE_EMAIL, SITE_INSTAGRAM } from "@/shared/social";
 import { Brand } from "./Brand";
 import { FooterPlatformLinks } from "./FooterPlatformLinks";
 import { AdBanner } from "./AdBanner";
@@ -58,7 +58,7 @@ export function Footer({ compact = false }: { compact?: boolean }) {
           <Brand />
           <p>Comparamos perfumes originales en tiendas de Chile.</p>
           <ul className={styles.footerContact}>
-            <li><a className={styles.footerSocial} href="mailto:fullfragance67@gmail.com"><Icon name="mail" size={16} /> fullfragance67@gmail.com</a></li>
+            <li><a className={styles.footerSocial} href={`mailto:${SITE_EMAIL}`}><Icon name="mail" size={16} /> {SITE_EMAIL}</a></li>
             <li><a className={styles.footerSocial} href="tel:+56984616551"><Icon name="phone" size={16} /> +56 9 8461 6551</a></li>
             <li>
               <a className={styles.footerSocial} href={SITE_INSTAGRAM.href} target="_blank" rel="noopener noreferrer" aria-label={`Instagram de FullFragance (@${SITE_INSTAGRAM.handle})`}>
@@ -82,8 +82,8 @@ export function Footer({ compact = false }: { compact?: boolean }) {
 
         <FooterGroup title="Ayuda">
           <a className={styles.footerDonation} href={DONATION_URL} target="_blank" rel="noopener noreferrer"><Icon name="heart" size={16} /> Apoya Full Fragance</a>
-          <a href="mailto:fullfragance67@gmail.com">Soporte</a>
-          <a href="mailto:fullfragance67@gmail.com?subject=Corrección de datos">Reportar un precio</a>
+          <a href={`mailto:${SITE_EMAIL}`}>Soporte</a>
+          <a href={`mailto:${SITE_EMAIL}?subject=Corrección de datos`}>Reportar un precio</a>
           <Link prefetch={false} href="/sobre-nosotros">Sobre nosotros</Link>
           <Link prefetch={false} href="/como-comparamos">Cómo comparamos</Link>
           <Link prefetch={false} href="/politica-de-datos">Política de datos</Link>

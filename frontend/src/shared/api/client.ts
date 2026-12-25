@@ -99,6 +99,7 @@ export const api = {
   similarProducts: (productId: string) => request<{ items: Comparison[] }>(`/catalog/similar/${encodeURIComponent(productId)}`).then(data => data.items),
   suggest: (query: string, signal?: AbortSignal) => request<import("./types").SuggestResult>(`/catalog/suggest?q=${encodeURIComponent(query)}`, { signal, authenticated: false }),
   searchCatalog: (params: URLSearchParams, init?: RequestOptions) => request<import("./types").CatalogSearchResult>(`/catalog/search?${params.toString()}`, init),
+  assistantSearch: (query: string, limit: number, signal?: AbortSignal) => request<import("./types").AssistantResult[]>(`/assistant/search?q=${encodeURIComponent(query)}&limit=${limit}`, { signal, authenticated: false }),
   // La ficha incluye enlaces activables y precios manuales: una visita nueva
   // debe reflejar las ediciones del administrador. El catálogo sigue cacheado
   // en memoria del backend y la página conserva el reintento para crawlers.

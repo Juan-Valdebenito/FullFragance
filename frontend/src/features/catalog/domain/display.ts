@@ -30,7 +30,8 @@ export function shortName(name: string, brand = "") {
     }
   }
   for (const pattern of NOISE) value = value.replace(pattern, " ");
-  value = value.replace(/\s+/g, " ").replace(/[\s\-–|·,.:]+$/g, "").replace(/^[\s\-–|·,.:]+/g, "").trim();
+  // "Lucky Number 6 EDP 30 ml de Liz Claiborne" deja un "de" suelto al final.
+  value = value.replace(/\s+/g, " ").replace(/\s+de\s*$/i, "").replace(/[\s\-–|·,.:]+$/g, "").replace(/^[\s\-–|·,.:]+/g, "").trim();
   if (value.length < 2) return name.trim();
   // Respeta mayúsculas originales salvo que todo venga en mayúsculas.
   return value === value.toUpperCase() && /[A-Z]{4}/.test(value)

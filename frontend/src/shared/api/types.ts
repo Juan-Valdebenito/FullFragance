@@ -150,6 +150,27 @@ export type SuggestResult = {
   products: SuggestProduct[];
 };
 
+/**
+ * Búsqueda de NichoBot sobre todo el inventario: primero los perfumes del
+ * comparador y después los que tiene una sola tienda, que no tienen ficha aquí.
+ */
+export type AssistantStoreItem = {
+  type: "store";
+  name: string;
+  brand: string | null;
+  store: string;
+  price: number;
+  list_price: number | null;
+  /** null si el precio normal no está verificado o no hay descuento. */
+  discount_pct: number | null;
+  list_price_verified: boolean;
+  /** "card_only": sólo pagando con la tarjeta de la tienda. */
+  price_condition: string | null;
+  image_url: string | null;
+  product_url: string;
+};
+export type AssistantResult = (Comparison & { type: "catalog" }) | AssistantStoreItem;
+
 export type Recommendation = { product: ApiProduct; score: number | null; matchedNotes: ApiNote[]; reason: string };
 export type SyncJob = { id: string; source: string; status: "running" | "completed" | "failed"; currentPage: number; totalPages: number; scanned: number; imported: number; targetProducts: number | null; error: string | null; phase?: "queued" | "scraping" | "saving" | "completed" | "failed"; scrapeDurationMs?: number | null; saveDurationMs?: number | null };
 export type OutboundClickMetrics = {
