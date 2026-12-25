@@ -14,6 +14,7 @@ import d from "./detailV2.module.css";
 import { DupePanel } from "./DupePanel";
 import { FavoriteButton } from "./FavoriteButton";
 import { WatchButton } from "./CatalogCard";
+import { ACCOUNTS_ENABLED } from "@/shared/auth/accounts";
 import { concentrationLabel, genderLabel, segmentLabel, shortName, sizeLabel } from "../domain/display";
 import { perfumeSegmentForBrand, perfumeSegments } from "../domain/segment";
 
@@ -485,7 +486,7 @@ export function ProductDetail({ productId, backHref: backHrefProp, initialResult
             <div className={d.bestBox}>
               <div className={d.bestText}>
                 <span className={d.bestLabel}>{offers.length ? "Sin stock por ahora" : "Aún sin precios para comparar"}</span>
-                <span className={d.bestNote}>{offers.length ? "Ninguna tienda lo tiene disponible hoy. Guárdalo y te mostramos si vuelve o baja." : "Todavía no encontramos este perfume en las tiendas que seguimos."}</span>
+                <span className={d.bestNote}>{offers.length ? (ACCOUNTS_ENABLED ? "Ninguna tienda lo tiene disponible hoy. Guárdalo y te mostramos si vuelve o baja." : "Ninguna tienda lo tiene disponible hoy. Guárdalo en favoritos para encontrarlo fácilmente más adelante.") : "Todavía no encontramos este perfume en las tiendas que seguimos."}</span>
               </div>
               <div className={d.bestActions}>
                 <FavoriteButton productId={product.id} aliases={product.aliases} large overlay={false} />

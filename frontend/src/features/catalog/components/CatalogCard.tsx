@@ -6,6 +6,7 @@ import Link from "next/link";
 import { productImageCandidates } from "@/shared/api/client";
 import type { Comparison } from "@/shared/api/types";
 import { useOptionalSession } from "@/shared/auth/SessionContext";
+import { ACCOUNTS_ENABLED } from "@/shared/auth/accounts";
 import { BrandIcon } from "@/shared/components/BrandIcon";
 import { useImageFallback } from "@/shared/hooks/useImageFallback";
 import { metaLine, money, segmentLabel, shortName, summarizeOffers } from "../domain/display";
@@ -25,6 +26,8 @@ function BellIcon() {
 export function WatchButton({ id, aliases, price, compact = false }: { id: string; aliases?: string[]; price?: number | null; compact?: boolean }) {
   const session = useOptionalSession();
   const [busy, setBusy] = useState(false);
+  // Keep tracking available for the future public-account rollout.
+  if (!ACCOUNTS_ENABLED) return null;
   const watching = session?.isFavorite(id, aliases) ?? false;
   const label = watching ? "Siguiendo precio" : "Avísame si baja";
   return (
@@ -82,9 +85,9 @@ export function CatalogCard({ item, onOpen }: { item: Comparison; onOpen?: () =>
         )}
         {soldOut && <span className={styles.soldOut}>Sin stock</span>}
         <FavoriteButton productId={product.id} aliases={product.aliases} />
-        <div className={styles.watchSlot}>
+        {ACCOUNTS_ENABLED && <div className={styles.watchSlot}>
           <WatchButton id={product.id} aliases={product.aliases} price={soldOut ? null : best?.price} />
-        </div>
+        </div>}
         {storeCount > 0 && <span className={styles.storesPill}>{stores}</span>}
       </div>
 

@@ -6,6 +6,7 @@ import Link from "next/link";
 import { api, productImageCandidates } from "@/shared/api/client";
 import type { Comparison } from "@/shared/api/types";
 import { useOptionalSession } from "@/shared/auth/SessionContext";
+import { ACCOUNTS_ENABLED } from "@/shared/auth/accounts";
 import { BrandIcon } from "@/shared/components/BrandIcon";
 import { useImageFallback } from "@/shared/hooks/useImageFallback";
 import { money, shortName } from "../domain/display";
@@ -34,7 +35,7 @@ export function SinceLastVisit() {
   const [drops, setDrops] = useState<PriceDrop[]>([]);
 
   useEffect(() => {
-    if (!favorites) return;
+    if (!ACCOUNTS_ENABLED || !favorites) return;
     let cancelled = false;
     const known = visitState();
     // Sin favoritos no hay nada que comparar (ni se fija la visita: los
@@ -52,7 +53,7 @@ export function SinceLastVisit() {
     return () => { cancelled = true; };
   }, [favorites]);
 
-  if (!drops.length) return null;
+  if (!ACCOUNTS_ENABLED || !drops.length) return null;
   const shown = drops.slice(0, MAX_SHOWN);
   return (
     <section className={styles.since} aria-labelledby="since-title">
