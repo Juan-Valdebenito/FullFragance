@@ -1,0 +1,40 @@
+name: Ofertas diarias Telegram
+
+on:
+  workflow_dispatch:
+  schedule:
+    # Santiago alterna UTC-3 / UTC-4; el paso horario elige las 10:00 locales.
+    - cron: '0 13,14 * * *'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: telegram-daily
+  cancel-in-progress: false
+
+jobs:
+  post:
+    if: vars.TELEGRAM_DAILY_ENABLED == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Publicar a las 10 de Santiago
+        env:
+          BACKEND_PUBLIC_URL: ${{ secrets.BACKEND_PUBLIC_URL }}
+          TELEGRAM_WEBHOOK_SECRET: ${{ secrets.TELEGRAM_WEBHOOK_SECRET }}
+          EVENT_NAME: ${{ github.event_name }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [[ "$EVENT_NAME" != 'workflow_dispatch' && "$(TZ=America/Santiago date +%H)" != '10' ]]; then
+            exit 0
+          fi
+          if [[ -z "$BACKEND_PUBLIC_URL" || -z "$TELEGRAM_WEBHOOK_SECRET" ]]; then
+            echo 'Faltan secrets BACKEND_PUBLIC_URL o TELEGRAM_WEBHOOK_SECRET'
+            exit 1
+          fi
+          curl --silent --show-error --fail --max-time 120 --retry 2 --retry-all-errors \
+            --request POST \
+            --header "X-Telegram-Bot-Api-Secret-Token: $TELEGRAM_WEBHOOK_SECRET" \
+            "${BACKEND_PUBLIC_URL%/}/api/telegram/daily"

@@ -574,7 +574,7 @@ function memoryQuery(text, params = []) {
     if (sql.includes("DO NOTHING") && memoryStore.appMetadata.has(params[0])) return { rows: [] };
     memoryStore.appMetadata.set(params[0], params[1]);
     savePersistentFallback();
-    return { rows: [] };
+    return { rows: sql.includes("RETURNING key") ? [{ key: params[0] }] : [] };
   }
   if (sql.includes("INSERT INTO users")) {
     const hasGoogleFields = sql.includes("google_id");
@@ -686,6 +686,20 @@ function memoryQuery(text, params = []) {
       .filter((p) => p.source === source)
       .slice(0, limit);
     return { rows: list };
+  }
+  if (sql.includes("LAG(price)") && sql.includes("FROM price_history")) {
+    const grouped = new Map();
+    for (const row of memoryStore.priceHistory.values()) {
+      if (!row.available || !(row.price > 0)) continue;
+      const key = `${row.source}:${row.sku}`;
+      const rows = grouped.get(key) || [];
+      rows.push(row);
+      grouped.set(key, rows);
+    }
+    return { rows: [...grouped.values()].map(rows => {
+      rows.sort((a, b) => String(b.observed_on).localeCompare(String(a.observed_on)));
+      return { ...rows[0], previous_price: rows[1]?.price ?? null };
+    }) };
   }
   if (sql.includes("FROM price_history WHERE source = $1 AND sku = $2")) {
     const [source, sku, days] = params;
