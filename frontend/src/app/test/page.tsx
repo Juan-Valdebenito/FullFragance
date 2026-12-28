@@ -14,7 +14,7 @@ export default function TestPage() {
         <FeatureTabs active="test" />
       </div>
       <OlfactoryQuiz />
-      <Footer />
+      <Footer compact />
     </>
   );
 }

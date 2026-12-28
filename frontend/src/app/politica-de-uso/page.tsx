@@ -18,7 +18,7 @@ export default function UsePolicyPage() {
         <p className="eyebrow">Legal</p>
         <h1>Política de uso de la web</h1>
         <p>FullFragance es una herramienta informativa para comparar perfumes y precios publicados por tiendas. Estas condiciones explican qué hacemos, qué no hacemos y las reglas para utilizar la plataforma de forma segura.</p>
-        <div className={styles.meta}><span>Versión 1.1 · 9 de diciembre de 2026</span><span>Aplica a visitantes y cuentas registradas</span></div>
+        <div className={styles.meta}><span>Versión 1.2 · 28 de diciembre de 2026</span><span>Aplica a visitantes y cuentas registradas</span></div>
       </section>
 
       <section className={styles.content}>
@@ -40,7 +40,7 @@ export default function UsePolicyPage() {
 
         <article className={styles.section}>
           <h2>3. Enlaces, marcas y contenido de terceros</h2>
-          <p>Incluimos enlaces a sitios de terceros para facilitar la consulta de una oferta. Al salir de FullFragance se aplican las condiciones, privacidad, seguridad y prácticas del sitio de destino, sobre las que no tenemos control ni responsabilidad. Las marcas, nombres comerciales, imágenes y contenidos de tiendas pertenecen a sus respectivos titulares; su presencia sirve únicamente para identificar y comparar productos, y no implica patrocinio, afiliación, aprobación, sociedad ni relación comercial alguna entre esa tienda y FullFragance.</p>
+          <p>Incluimos enlaces a sitios de terceros para facilitar la consulta de una oferta. Al salir de FullFragance se aplican las condiciones, privacidad, seguridad y prácticas del sitio de destino, sobre las que no tenemos control ni responsabilidad. Las marcas, nombres comerciales, imágenes y contenidos de tiendas pertenecen a sus respectivos titulares; su presencia sirve únicamente para identificar y comparar productos, y no implica patrocinio, afiliación, aprobación, sociedad ni relación comercial entre esa tienda y FullFragance, salvo los enlaces de afiliado de Mercado Libre y las tiendas con la etiqueta &quot;Colaboradora&quot;, que detallamos en <Link href="/sobre-nosotros">Sobre nosotros</Link>.</p>
         </article>
 
         <article className={styles.section}>

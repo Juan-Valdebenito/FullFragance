@@ -47,9 +47,9 @@ export default function AboutPage() {
 
         <article className={styles.section}>
           <h2>Cómo se financia</h2>
-          <p>FullFragance es gratuito y se financia con publicidad de Google AdSense, que aparece identificada como &quot;Publicidad&quot;. No vendemos perfumes ni procesamos pagos: cuando eliges una tienda, la compra se hace directamente en su sitio.</p>
+          <p>FullFragance es gratuito y se financia de tres maneras: publicidad de Google AdSense, identificada como &quot;Publicidad&quot;; enlaces de afiliado de Mercado Libre, por los que podemos recibir una comisión si compras; y acuerdos con tiendas que llevan la etiqueta &quot;Colaboradora&quot;. No vendemos perfumes ni procesamos pagos: cuando eliges una tienda, la compra se hace directamente en su sitio.</p>
           <p>También puedes apoyarnos con una donación para mantener el sitio gratis y los precios actualizados. <a href={DONATION_URL} target="_blank" rel="noopener noreferrer">Invítanos un café</a>.</p>
-          <p>El orden de las tiendas en cada perfume depende sólo del precio y del stock publicados. Ninguna tienda paga por aparecer ni por quedar más arriba.</p>
+          <p>Mercado Libre, cuando está disponible, aparece primero en la lista. Las demás tiendas se ordenan sólo por stock y precio, incluidas las colaboradoras: el acuerdo les da la etiqueta, no una mejor posición. El &quot;mejor precio&quot; nunca considera a Mercado Libre.</p>
         </article>
 
         <article className={`${styles.section} ${styles.callout}`}>

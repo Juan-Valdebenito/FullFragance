@@ -1,5 +1,5 @@
 /**
- * Páginas de ofertas por fecha comercial (Navidad, Black Friday, CyberDay…).
+ * Páginas de ofertas por fecha comercial (Navidad, Cyber y Black Friday…).
  *
  * Cada campaña tiene una URL fija (/ofertas/<slug>) que no cambia de un año a
  * otro: así Google acumula la autoridad de la página temporada tras temporada
@@ -38,8 +38,8 @@ export type Campaign = {
   faq: CampaignFaq[];
   /** Guías relacionadas (slugs de /guias). */
   guides: string[];
-  /** Ventana [inicio, fin] (ambos incluidos) en que la campaña está activa. */
-  window: (year: number) => [Date, Date];
+  /** Ventanas [inicio, fin] (ambos incluidos) del año, en orden de fecha. */
+  windows: (year: number) => [Date, Date][];
 };
 
 const day = (year: number, month: number, date: number) => new Date(year, month, date);
@@ -72,17 +72,6 @@ const GIFT_RAILS = (occasion: string): CampaignRail[] => [
     title: `Regalos de ${occasion} bajo $60.000`,
     params: { comparison: "multiple", sort: "savings", minPrice: "30000", maxPrice: "60000" },
     href: "/dashboard?sort=savings&minPrice=30000&maxPrice=60000",
-  },
-];
-
-const COMMON_FAQ: CampaignFaq[] = [
-  {
-    question: "¿FullFragance vende perfumes?",
-    answer: "No. FullFragance es un comparador: revisamos los precios de perfumes originales en tiendas de Chile como Falabella, Ripley, Paris, Preunic y perfumerías especializadas, y te llevamos a la tienda para que compres directo ahí.",
-  },
-  {
-    question: "¿Cada cuánto se actualizan los precios?",
-    answer: "El catálogo se sincroniza con las tiendas todos los días. En fechas de ofertas los precios cambian rápido, así que antes de pagar confirma el valor final en la tienda.",
   },
 ];
 
@@ -124,112 +113,53 @@ export const CAMPAIGNS: Campaign[] = [
         question: "¿Qué perfume regalar para el amigo secreto?",
         answer: "Con un presupuesto de $10.000 a $30.000 hay perfumes originales, sobre todo de marcas árabes y en tamaños de 30 a 50 ml. Usa la fila de perfumes bajo $30.000 de esta página para ver los que hoy tienen mejor precio.",
       },
-      ...COMMON_FAQ,
     ],
     guides: ["como-elegir-un-perfume-para-regalo", "sets-de-perfume-cuando-conviene", "perfumes-de-hombre-baratos", "perfumes-de-mujer-baratos"],
-    window: year => [day(year, 11, 1), day(year, 11, 24)],
+    windows: year => [[day(year, 11, 1), day(year, 11, 24)]],
   },
   {
-    slug: "black-friday",
-    name: "Black Friday",
-    when: "Fin de semana después del cuarto jueves de noviembre",
-    title: "Black Friday perfumes {year}: ofertas reales en Chile",
-    heading: "Black Friday de perfumes {year}",
+    slug: "cyber-y-black-friday",
+    name: "Cyber y Black Friday",
+    when: "Junio, octubre y noviembre",
+    title: "Perfumes en CyberDay, Cyber Monday y Black Friday {year} en Chile",
+    heading: "Perfumes en CyberDay, Cyber Monday y Black Friday {year}",
     description:
-      "Ofertas de perfumes del Black Friday en Chile: compara el precio de cada perfume entre tiendas y revisa si el descuento es real frente a su precio habitual.",
-    keywords: ["black friday perfumes", "black friday perfumes chile", "ofertas perfumes black friday", "descuentos perfumes", "perfumes baratos"],
+      "Cuándo son el CyberDay, el Cyber Monday y el Black Friday en Chile, y cómo saber con el historial de precios si el descuento de un perfume es real.",
+    keywords: ["cyberday perfumes", "cyber monday perfumes chile", "black friday perfumes chile", "ofertas perfumes cyber"],
     intro:
-      "En Black Friday casi todas las tiendas publican descuentos, pero no todos son reales: a veces el \"precio antes\" se subió días antes. Como seguimos los precios de cada perfume todos los días, aquí ves las ofertas con mayor diferencia de precio entre tiendas y puedes revisar el historial en cada ficha.",
+      "Son tres eventos distintos, pero para comprar perfumes la pregunta es la misma: si el descuento es real. Aquí explicamos en qué se diferencian, cómo revisarlo con el historial de cada ficha y qué perfumes tienen hoy la mayor diferencia de precio entre tiendas.",
     rails: [
-      ...GIFT_RAILS("Black Friday").slice(0, 1),
-      { title: "Perfumes de diseñador en oferta", params: { comparison: "multiple", sort: "savings", segment: "designer" }, href: "/dashboard?sort=savings&segment=designer" },
-      { title: "Perfumes árabes en oferta", params: { comparison: "multiple", sort: "savings", segment: "arabic" }, href: "/dashboard?sort=savings&segment=arabic" },
-      { title: "Perfumes de nicho en oferta", params: { comparison: "multiple", sort: "savings", segment: "niche" }, href: "/dashboard?sort=savings&segment=niche" },
+      ...GIFT_RAILS("Cyber").slice(0, 1),
+      { title: "Perfumes de diseñador", params: { comparison: "multiple", sort: "savings", segment: "designer" }, href: "/dashboard?sort=savings&segment=designer" },
+      { title: "Perfumes árabes", params: { comparison: "multiple", sort: "savings", segment: "arabic" }, href: "/dashboard?sort=savings&segment=arabic" },
     ],
     tips: {
-      heading: "Cómo saber si una oferta de Black Friday es real",
-      paragraphs: ["Antes de comprar, revisa la ficha del perfume en FullFragance:"],
+      heading: "Cómo saber si el descuento es real",
+      paragraphs: [
+        "El porcentaje que anuncia la tienda se calcula sobre su propio \"precio antes\", que puede ser más alto que lo que el perfume costaba la semana anterior. Por eso conviene mirar el precio final y no el porcentaje.",
+        "En cada ficha con historial suficiente mostramos el precio habitual, el más bajo y el más alto que registramos. Si la oferta queda cerca del precio habitual, el evento no está aportando una rebaja.",
+      ],
       list: [
-        "Compara el precio de oferta con el de las otras tiendas el mismo día.",
-        "Mira si el precio actual es el más bajo de los últimos 30 días.",
+        "Antes del evento, anota el precio habitual del perfume que quieres.",
+        "Compara el mismo volumen y concentración entre tiendas, y mira el precio por ml si hay varios tamaños.",
+        "Suma el despacho: puede borrar una diferencia pequeña.",
         "Desconfía de descuentos de 70% u 80% en perfumes de diseñador en tiendas desconocidas.",
       ],
     },
     faq: [
-      {
-        question: "¿Cuándo es el Black Friday en Chile?",
-        answer: "Se celebra el último viernes de noviembre, y muchas tiendas extienden las ofertas durante el fin de semana hasta el lunes siguiente.",
-      },
-      ...COMMON_FAQ,
+      { question: "¿Cuándo es el CyberDay en Chile?", answer: "Lo organiza la Cámara de Comercio de Santiago y suele realizarse a comienzos de junio durante tres días. La fecha exacta se anuncia cada año." },
+      { question: "¿Cuándo es el Cyber Monday en Chile?", answer: "Suele realizarse a comienzos de octubre, también organizado por la Cámara de Comercio de Santiago. No coincide con el Cyber Monday de Estados Unidos." },
+      { question: "¿Cuándo es el Black Friday en Chile?", answer: "Es el viernes que sigue al cuarto jueves de noviembre, y muchas tiendas extienden las ofertas durante el fin de semana." },
     ],
     guides: ["comparar-precio-por-ml-perfume", "como-saber-si-un-perfume-es-original", "tiendas-de-perfumes-en-chile"],
-    window: year => { const friday = blackFriday(year); return [addDays(friday, -7), addDays(friday, 3)]; },
-  },
-  {
-    slug: "cyberday",
-    name: "CyberDay",
-    when: "Primera semana de junio (aprox.)",
-    title: "CyberDay perfumes {year}: compara ofertas en Chile",
-    heading: "Ofertas de perfumes en el CyberDay {year}",
-    description:
-      "Perfumes en oferta en el CyberDay Chile: compara precios entre las tiendas participantes y encuentra dónde está más barato cada perfume original.",
-    keywords: ["cyberday perfumes", "cyber day perfumes chile", "ofertas perfumes cyberday", "cyber perfumes"],
-    intro:
-      "Durante el CyberDay las tiendas chilenas publican cientos de descuentos en perfumería al mismo tiempo. Aquí ves qué perfumes tienen hoy la mayor diferencia de precio entre tiendas, para que no compres en la primera oferta que veas.",
-    rails: [
-      ...GIFT_RAILS("CyberDay").slice(0, 1),
-      { title: "Perfumes de diseñador en oferta", params: { comparison: "multiple", sort: "savings", segment: "designer" }, href: "/dashboard?sort=savings&segment=designer" },
-      { title: "Perfumes árabes en oferta", params: { comparison: "multiple", sort: "savings", segment: "arabic" }, href: "/dashboard?sort=savings&segment=arabic" },
-      { title: "Perfumes bajo $30.000", params: { comparison: "multiple", sort: "savings", maxPrice: "30000" }, href: "/dashboard?sort=savings&maxPrice=30000" },
-    ],
-    tips: {
-      heading: "Consejos para el CyberDay",
-      paragraphs: ["Las ofertas del CyberDay duran pocos días y el stock se agota rápido."],
-      list: [
-        "Guarda tus perfumes en favoritos antes del evento para comparar apenas empiece.",
-        "Compara el precio final con despacho incluido.",
-        "Revisa el historial de precio en la ficha: si bajó justo antes, quizás no es la mejor oferta.",
-      ],
+    windows: year => {
+      const friday = blackFriday(year);
+      return [
+        [day(year, 4, 25), day(year, 5, 10)],
+        [day(year, 8, 25), day(year, 9, 12)],
+        [addDays(friday, -7), addDays(friday, 3)],
+      ];
     },
-    faq: [
-      { question: "¿Cuándo es el CyberDay en Chile?", answer: "Lo organiza la Cámara de Comercio de Santiago y suele realizarse a comienzos de junio durante tres días. La fecha exacta se anuncia cada año." },
-      ...COMMON_FAQ,
-    ],
-    guides: ["tiendas-de-perfumes-en-chile", "comparar-precio-por-ml-perfume", "como-saber-si-un-perfume-es-original"],
-    window: year => [day(year, 4, 25), day(year, 5, 10)],
-  },
-  {
-    slug: "cyber-monday",
-    name: "Cyber Monday",
-    when: "Comienzos de octubre (aprox.)",
-    title: "Cyber Monday perfumes {year}: ofertas en Chile",
-    heading: "Perfumes en el Cyber Monday {year}",
-    description:
-      "Ofertas de perfumes del Cyber Monday Chile: compara precios de perfumes originales entre tiendas y encuentra el descuento más alto en cada uno.",
-    keywords: ["cyber monday perfumes", "cyber monday chile perfumes", "ofertas perfumes cyber monday", "descuentos perfumes cyber"],
-    intro:
-      "El Cyber Monday chileno reúne descuentos de muchas tiendas en los mismos días. Esta página muestra, con datos del comparador, los perfumes que hoy tienen mayor diferencia de precio entre tiendas.",
-    rails: [
-      ...GIFT_RAILS("Cyber Monday").slice(0, 1),
-      { title: "Perfumes de hombre en oferta", params: { comparison: "multiple", sort: "savings", gender: "Masculino" }, href: "/dashboard?sort=savings&gender=Masculino" },
-      { title: "Perfumes de mujer en oferta", params: { comparison: "multiple", sort: "savings", gender: "Femenino" }, href: "/dashboard?sort=savings&gender=Femenino" },
-      { title: "Perfumes árabes en oferta", params: { comparison: "multiple", sort: "savings", segment: "arabic" }, href: "/dashboard?sort=savings&segment=arabic" },
-    ],
-    tips: {
-      heading: "Cómo aprovechar el Cyber Monday",
-      paragraphs: ["Las mismas reglas del CyberDay sirven aquí:"],
-      list: [
-        "Compara el mismo perfume, volumen y concentración entre tiendas.",
-        "Mira el precio por ml cuando haya varios tamaños en oferta.",
-        "Revisa el stock: una oferta agotada no sirve.",
-      ],
-    },
-    faq: [
-      { question: "¿Cuándo es el Cyber Monday en Chile?", answer: "Suele realizarse a comienzos de octubre, organizado por la Cámara de Comercio de Santiago. La fecha exacta se anuncia cada año." },
-      ...COMMON_FAQ,
-    ],
-    guides: ["comparar-precio-por-ml-perfume", "perfumes-lattafa-en-chile", "perfumes-arabes-en-chile"],
-    window: year => [day(year, 8, 25), day(year, 9, 12)],
   },
   {
     slug: "dia-de-la-madre",
@@ -254,10 +184,9 @@ export const CAMPAIGNS: Campaign[] = [
     },
     faq: [
       { question: "¿Cuándo es el Día de la Madre en Chile?", answer: "Se celebra el segundo domingo de mayo." },
-      ...COMMON_FAQ,
     ],
     guides: ["como-elegir-un-perfume-para-regalo", "perfumes-de-mujer-baratos", "sets-de-perfume-cuando-conviene"],
-    window: year => { const sunday = nthWeekday(year, 4, 0, 2); return [addDays(sunday, -21), sunday]; },
+    windows: year => { const sunday = nthWeekday(year, 4, 0, 2); return [[addDays(sunday, -21), sunday]]; },
   },
   {
     slug: "dia-del-padre",
@@ -282,10 +211,9 @@ export const CAMPAIGNS: Campaign[] = [
     },
     faq: [
       { question: "¿Cuándo es el Día del Padre en Chile?", answer: "Se celebra el tercer domingo de junio." },
-      ...COMMON_FAQ,
     ],
     guides: ["como-elegir-un-perfume-para-regalo", "perfumes-de-hombre-baratos", "perfumes-arabes-inspirados-en-disenador"],
-    window: year => { const sunday = nthWeekday(year, 5, 0, 3); return [addDays(sunday, -21), sunday]; },
+    windows: year => { const sunday = nthWeekday(year, 5, 0, 3); return [[addDays(sunday, -21), sunday]]; },
   },
   {
     slug: "san-valentin",
@@ -308,9 +236,9 @@ export const CAMPAIGNS: Campaign[] = [
       paragraphs: ["Los perfumes dulces (gourmand) y los ámbar son de los más regalados en esta fecha."],
       list: ["Si tu pareja ya tiene un perfume favorito, regalar el mismo es una apuesta segura.", "Los sets con miniatura o crema suelen tener mejor precio que el frasco solo."],
     },
-    faq: [...COMMON_FAQ],
+    faq: [],
     guides: ["como-elegir-un-perfume-para-regalo", "notas-olfativas-salida-corazon-fondo", "cuanto-dura-un-perfume-y-como-aplicarlo"],
-    window: year => [day(year, 1, 1), day(year, 1, 14)],
+    windows: year => [[day(year, 1, 1), day(year, 1, 14)]],
   },
 ];
 
@@ -336,10 +264,12 @@ export type CampaignStatus = {
 export function campaignStatus(campaign: Campaign, now: Date): CampaignStatus {
   const today = startOfDay(now).getTime();
   const year = now.getFullYear();
-  const windows = [year - 1, year, year + 1].map(y => ({ year: y, range: campaign.window(y) }));
+  const windows = [year - 1, year, year + 1].flatMap(y => campaign.windows(y).map(range => ({ year: y, range })));
   const active = windows.find(({ range: [start, end] }) => today >= start.getTime() && today <= end.getTime());
   if (active) return { active: true, year: active.year, start: active.range[0], end: active.range[1] };
-  const recent = windows.find(({ range: [, end] }) => today > end.getTime() && today <= addDays(end, GRACE_DAYS).getTime());
+  // Si queda otra fecha este mismo año, la temporada todavía no termina.
+  const recent = windows.find(({ year: y, range: [, end] }) => today > end.getTime() && today <= addDays(end, GRACE_DAYS).getTime()
+    && !windows.some(other => other.year === y && other.range[0].getTime() > today));
   const chosen = recent ?? windows.find(({ range: [start] }) => start.getTime() > today)!;
   return { active: false, year: chosen.year, start: chosen.range[0], end: chosen.range[1] };
 }
@@ -356,7 +286,7 @@ export function campaignsByRelevance(now: Date) {
 function nextStartTime(campaign: Campaign, now: Date) {
   const today = startOfDay(now).getTime();
   const year = now.getFullYear();
-  return [year, year + 1].map(y => campaign.window(y)).find(([, end]) => end.getTime() >= today)![0].getTime();
+  return [year, year + 1].flatMap(y => campaign.windows(y)).find(([, end]) => end.getTime() >= today)![0].getTime();
 }
 
 /** Campaña activa hoy (para enlazarla desde la home y el menú), o null. */

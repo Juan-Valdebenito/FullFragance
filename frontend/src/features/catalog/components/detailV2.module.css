@@ -43,6 +43,9 @@
 .buyButtonGold { border: 1px solid var(--border-gold-hover); }
 .buyButton:focus-visible, .offerLink:focus-visible, .moreStores:focus-visible, .back:focus-visible { outline: 3px solid var(--accent-text); outline-offset: 2px; }
 
+.insight h2 { margin: 0 0 10px; font-family: var(--font-display), sans-serif; font-size: 20px; color: var(--text); }
+.insight > p { margin: 0 0 14px; line-height: 1.6; color: var(--text); }
+
 .offers { display: flex; flex-direction: column; }
 .offersHead { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; margin-bottom: 10px; flex-wrap: wrap; }
 .offersHead h2 { margin: 0; font-family: var(--font-display), sans-serif; font-size: 20px; color: var(--text); }

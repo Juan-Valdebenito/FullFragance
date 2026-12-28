@@ -15,14 +15,26 @@ const connectSources = [
   apiOrigin,
 ].filter(Boolean).join(" ");
 
+// Google cambia los dominios de AdSense y sólo garantiza una CSP con nonce, que
+// obligaría a renderizar cada página por visita. Se permiten sus familias de
+// dominios; si un anuncio no carga, revisar los bloqueos de CSP en la consola.
+const adSources = [
+  "https://*.googlesyndication.com",
+  "https://*.googleadservices.com",
+  "https://*.doubleclick.net",
+  "https://*.adtrafficquality.google",
+  "https://fundingchoicesmessages.google.com",
+  "https://www.google.com",
+].join(" ");
+
 const contentSecurityPolicy = [
   "default-src 'self'",
-  `script-src 'self' 'unsafe-inline'${isDev ? " 'unsafe-eval'" : ""} https://challenges.cloudflare.com https://accounts.google.com https://pagead2.googlesyndication.com https://partner.googleadservices.com`,
+  `script-src 'self' 'unsafe-inline'${isDev ? " 'unsafe-eval'" : ""} https://challenges.cloudflare.com https://accounts.google.com ${adSources}`,
   "style-src 'self' 'unsafe-inline'",
   "img-src 'self' data: blob: https:",
   "font-src 'self' data:",
-  `connect-src ${connectSources} https://challenges.cloudflare.com https://accounts.google.com https://pagead2.googlesyndication.com`,
-  "frame-src https://challenges.cloudflare.com https://accounts.google.com https://googleads.g.doubleclick.net https://tpc.googlesyndication.com",
+  `connect-src ${connectSources} https://challenges.cloudflare.com https://accounts.google.com ${adSources}`,
+  `frame-src https://challenges.cloudflare.com https://accounts.google.com ${adSources}`,
   "object-src 'none'",
   "base-uri 'self'",
   "form-action 'self'",
@@ -50,7 +62,13 @@ const nextConfig: NextConfig = {
       has: [{ type: "host", value: "www.fullfragance.cl" }],
       destination: "https://fullfragance.cl/:path*",
       permanent: true,
-    }];
+    },
+    // Las tres páginas decían casi lo mismo: se unieron en una sola.
+    ...["cyberday", "cyber-monday", "black-friday"].map(slug => ({
+      source: `/ofertas/${slug}`,
+      destination: "/ofertas/cyber-y-black-friday",
+      permanent: true,
+    }))];
   },
   async headers() {
     return [{

@@ -26,7 +26,7 @@ export function AuthDisabled() {
           <Link className={styles.secondary} href="/dashboard?sort=savings">Ver ofertas de hoy</Link>
         </div>
       </main>
-      <Footer />
+      <Footer compact />
     </>
   );
 }

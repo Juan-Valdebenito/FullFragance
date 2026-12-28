@@ -13,6 +13,7 @@ import styles from "./ProductDetail.module.css";
 import d from "./detailV2.module.css";
 import { DupePanel } from "./DupePanel";
 import { FavoriteButton } from "./FavoriteButton";
+import { PriceInsightPanel } from "./PriceInsightPanel";
 import { WatchButton } from "./CatalogCard";
 import { ACCOUNTS_ENABLED } from "@/shared/auth/accounts";
 import { concentrationLabel, genderLabel, segmentLabel, shortName, sizeLabel } from "../domain/display";
@@ -272,6 +273,9 @@ function OfferList({ offers, productId, productName, updated, total, verified }:
       {verified && (
         <p className={d.matchNote}>Verificamos que es el mismo perfume, formato y concentración en cada tienda.</p>
       )}
+      {offers.some(offer => offer.affiliate) && (
+        <p className={d.matchNote}>Mercado Libre aparece primero y su enlace es de afiliado: podemos recibir una comisión si compras ahí. No cambia el precio que pagas ni participa en el mejor precio.</p>
+      )}
     </section>
   );
 }
@@ -366,9 +370,8 @@ export function ProductDetail({ productId, backHref: backHrefProp, initialResult
       href: storeUrl(price, fullName),
     })),
   ];
-  // Sólo datos reales: la descripción viene del perfil o de la tienda, y las
-  // notas deducidas del nombre (notesInferred) no se presentan como hechos.
-  const description = product.description?.trim() || null;
+  // La descripción de la tienda no se muestra: es texto ajeno y repetido en
+  // otros sitios. Las notas deducidas del nombre (notesInferred) tampoco.
   const notes = product.notesInferred ? [] : product.olfactoryNotes ?? [];
   const facts = [
     { label: "Marca", value: product.brand !== "Sin marca" ? product.brand : null },
@@ -426,16 +429,13 @@ export function ProductDetail({ productId, backHref: backHrefProp, initialResult
             )}
           </div>
         </div>
-          {(description || facts.length > 0) && <section className={`${styles.details} ${d.about}`} aria-labelledby="about-title">
+          {facts.length > 0 && <section className={`${styles.details} ${d.about}`} aria-labelledby="about-title">
             <h2 id="about-title">Sobre este perfume</h2>
             <div className={styles.about}>
               <div className={styles.aboutText}>
-                {description && <p>{description}</p>}
-                {facts.length > 0 && (
-                  <dl className={styles.facts}>
-                    {facts.map(fact => <div key={fact.label}><dt>{fact.label}</dt><dd>{fact.value}</dd></div>)}
-                  </dl>
-                )}
+                <dl className={styles.facts}>
+                  {facts.map(fact => <div key={fact.label}><dt>{fact.label}</dt><dd>{fact.value}</dd></div>)}
+                </dl>
               </div>
             </div>
           </section>}
@@ -503,10 +503,12 @@ export function ProductDetail({ productId, backHref: backHrefProp, initialResult
             total={storeTotal}
             verified={hasComparison}
           />
+
+          <PriceInsightPanel prices={offers} storeHistory={result?.storeHistory ?? []} />
         </div>
         </div>
 
-        {(notes.length > 0 || (result?.dupes && (result.dupes.alternatives.length || result.dupes.inspirations.length))) && (
+        {(notes.length > 0 || Boolean(result?.dupes?.alternatives.length || result?.dupes?.inspirations.length)) && (
           <div className={d.lower}>
             {notes.length > 0 && (
               <section className={d.notes} aria-labelledby="notes-title">

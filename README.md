@@ -8,7 +8,7 @@ Comparador de precios de perfumes originales en Chile. Reúne el mismo perfume p
 ## Qué hace
 
 - **Catálogo y comparador** (`/dashboard`): búsqueda con corrección de tipeo, filtros por marca, género, segmento (diseñador, nicho, árabe), tienda, precio y presentación.
-- **Ficha de perfume** (`/perfumes/[id]`): precios por tienda (con stock primero), datos del perfume y enlace directo a cada tienda. Sólo las comparaciones en tres o más tiendas se indexan y muestran anuncios.
+- **Ficha de perfume** (`/perfumes/[id]`): precios por tienda (con stock primero), datos del perfume y enlace directo a cada tienda. Sólo las comparaciones en siete o más tiendas se indexan y muestran anuncios.
 - **Guías** (`/guias`): artículos propios con filas de perfumes cargadas en vivo desde el catálogo. Se agregan en `frontend/src/features/guides/guides.ts`.
 - **Páginas institucionales**: `/sobre-nosotros`, `/como-comparamos`, `/politica-de-datos`, `/politica-de-uso`.
 - **Cuentas** (opcionales): registro, login con Google, favoritos, test olfativo y recomendaciones.

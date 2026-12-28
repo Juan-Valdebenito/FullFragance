@@ -35,7 +35,7 @@ export default async function DashboardPage({
     <>
       <Header active="catalog" />
       <DashboardContent initialResult={initialResult} initialSearchKey={catalogParams.toString()} />
-      <Footer />
+      <Footer compact={!initialResult?.items.length} />
     </>
   );
 }

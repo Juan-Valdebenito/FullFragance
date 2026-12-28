@@ -67,7 +67,8 @@ export default async function MethodologyPage() {
 
         <article className={styles.section}>
           <h2>4. Cómo ordenamos las tiendas</h2>
-          <p>En cada perfume las tiendas con stock aparecen primero, de la más barata a la más cara; las que están agotadas quedan al final. El orden depende sólo del precio y la disponibilidad publicados: ninguna tienda paga por aparecer más arriba.</p>
+          <p>En cada perfume las tiendas con stock aparecen primero, de la más barata a la más cara; las que están agotadas quedan al final. La etiqueta &quot;Colaboradora&quot; indica un acuerdo comercial y no cambia la posición de la tienda.</p>
+          <p>La excepción es Mercado Libre: cuando tenemos un enlace para ese perfume lo mostramos primero. Es un enlace de afiliado, por el que podemos recibir una comisión, y su precio no participa en el &quot;mejor precio&quot; ni en el historial.</p>
           <p>Los perfumes que hoy están en una sola tienda también aparecen en el catálogo, pero marcados como tales; cuando existe, te sugerimos otra versión de la misma fragancia que sí se puede comparar.</p>
         </article>
 

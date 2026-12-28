@@ -319,7 +319,7 @@ export function CatalogExplorer({
         </div>
       </div>
 
-      <AdSidebarLayout>
+      <AdSidebarLayout left={Boolean(result?.items.length)} right={Boolean(result?.items.length)}>
         <div className={styles.explorer} data-catalog-ready={pending ? undefined : ""} aria-busy={pending}>
           <header className={styles.intro}>
             <span className={styles.greeting}>{returning ? "Hola de nuevo" : "Bienvenido"}</span>

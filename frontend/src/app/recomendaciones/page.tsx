@@ -47,7 +47,7 @@ export default function RecommendationsPage() {
           </section>
         </div>
       </main>
-      <Footer />
+      <Footer compact />
     </>
   );
 }

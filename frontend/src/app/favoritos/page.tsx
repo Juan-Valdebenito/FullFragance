@@ -22,7 +22,7 @@ export default function FavoritesPage() {
           <FavoritesCatalog className={styles.grid} />
         </div>
       </main>
-      <Footer />
+      <Footer compact />
     </>
   );
 }

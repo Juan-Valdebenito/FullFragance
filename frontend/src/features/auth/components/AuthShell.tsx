@@ -35,7 +35,7 @@ export function AuthShell({ mode }: { mode: "register" | "login" }) {
         </section>
         <AuthPanel mode={mode} />
       </main>
-      <Footer />
+      <Footer compact />
     </>
   );
 }

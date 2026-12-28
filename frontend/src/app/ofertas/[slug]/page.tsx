@@ -70,7 +70,9 @@ function structuredData(campaign: Campaign, heading: string, featured: RailItem[
         { "@type": "ListItem", position: 3, name: heading, item: url },
       ],
     },
-    {
+  ];
+  if (campaign.faq.length) {
+    data.push({
       "@context": "https://schema.org",
       "@type": "FAQPage",
       mainEntity: campaign.faq.map(item => ({
@@ -78,8 +80,8 @@ function structuredData(campaign: Campaign, heading: string, featured: RailItem[
         name: item.question,
         acceptedAnswer: { "@type": "Answer", text: item.answer },
       })),
-    },
-  ];
+    });
+  }
   if (featured.length) {
     data.push({
       "@context": "https://schema.org",
@@ -141,7 +143,7 @@ export default async function CampaignPage({ params }: { params: Promise<{ slug:
         {campaign.tips.paragraphs.map(paragraph => <p key={paragraph}>{paragraph}</p>)}
         {campaign.tips.list && <ul>{campaign.tips.list.map(item => <li key={item}>{item}</li>)}</ul>}
 
-        <h2>Preguntas frecuentes</h2>
+        {campaign.faq.length > 0 && <h2>Preguntas frecuentes</h2>}
         <div className={styles.faq}>
           {campaign.faq.map(item => (
             <details key={item.question}>

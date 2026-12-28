@@ -102,7 +102,7 @@ export function BlackFridayCopy({ state }: { state: BlackFridayState }) {
           : "Nos estamos preparando con todo para el cyber: vamos a comparar las ofertas de todas las tiendas para que sepas qué descuento es real y dónde está más barato."}
       </p>
       <div className={styles.actions}>
-        <Link className={styles.primary} href="/ofertas/black-friday">
+        <Link className={styles.primary} href="/ofertas/cyber-y-black-friday">
           {live ? "Ver ofertas Black Friday" : "Ver ofertas de hoy"} <Icon name="arrow" size={18} />
         </Link>
         <a className={styles.secondary} href={SITE_INSTAGRAM.href} target="_blank" rel="noopener noreferrer">

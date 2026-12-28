@@ -17,7 +17,7 @@ export default function NotFound() {
           <Link className={styles.secondary} href="/">Ir al inicio</Link>
         </div>
       </main>
-      <Footer />
+      <Footer compact />
     </>
   );
 }

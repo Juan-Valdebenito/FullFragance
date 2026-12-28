@@ -39,7 +39,8 @@ async function fetchProduct(id: string): Promise<ProductLoad> {
   try {
     const init = { headers: internalHeaders(await headers()) };
     const [data, dupes] = await Promise.all([api.productPrices(id, init), api.productDupes(id, init).catch(() => null)]);
-    return { data: { ...data, dupes }, status: 200 };
+    // La descripción es texto de la tienda: no se publica ni viaja en el HTML.
+    return { data: { ...data, product: { ...data.product, description: undefined }, dupes }, status: 200 };
   } catch (reason) {
     return { data: null, status: reason instanceof ApiError ? reason.status : 0 };
   }
@@ -107,10 +108,10 @@ export async function generateMetadata({
   const { product, minPrice } = data;
   const title = `${product.brand} ${product.name}`.trim();
   const priceText = minPrice > 0 ? ` desde ${money.format(minPrice)}` : "";
-  const description = `Compara el precio de ${title}${priceText} entre tiendas verificadas de Chile. ${product.description || ""}`.trim().slice(0, 300);
   const image = productImageUrl(product.imageUrl);
   const url = `/perfumes/${id}`;
   const storeCount = productStoreCount(data);
+  const description = `Compara ${title} en ${storeCount} ${storeCount === 1 ? "tienda" : "tiendas"} de Chile${priceText}. Revisa su historial de precios y si hoy está más barato que de costumbre.`;
   return {
     // "<perfume> precio" es la búsqueda más común de quien ya eligió perfume.
     title: `${title}: precio en Chile`,
@@ -147,7 +148,6 @@ function structuredData(id: string, { product, prices, dupes }: ProductDetailRes
     "@type": "Product",
     name,
     url,
-    description: product.description || undefined,
     brand: { "@type": "Brand", name: product.brand },
     isSimilarTo: dupes && [...dupes.inspirations, ...dupes.alternatives].length ?
       [...dupes.inspirations, ...dupes.alternatives].map(({ product: related }) => ({
